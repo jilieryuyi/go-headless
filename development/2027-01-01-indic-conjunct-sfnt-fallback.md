@@ -74,3 +74,12 @@ The GB9c backward scan now accepts only code points explicitly assigned InCB=Ext
 - [ ] Inspect the next root debug*.log and correlate it with the exact tested commit; ignore CI results.
 
 **Implementation note:** ZWJ itself still attaches to the preceding cluster under the existing GB9 behavior. The following code point now joins only when the full GB11 Extended_Pictographic pattern matches; ordinary text no longer gets merged merely because it follows ZWJ. This is a targeted rule correction, not a claim of complete UAX #29 conformance.
+
+
+## GB11 negative-path and range-table regression coverage — 2027-01-01
+
+- [x] Add a negative case where a non-pictographic base plus combining mark precedes ZWJ and an emoji; the emoji must remain a separate fallback cluster.
+- [x] Add family-sequence and multi-Extend positive cases to exercise repeated GB11 joining.
+- [x] Add table invariants for sorted, disjoint, searchable Extended_Pictographic ranges and negative lookup behavior.
+- [ ] Run the focused GB11/Indic/SFNT fallback tests locally.
+- [ ] Run the full local Go suite and inspect the next root debug*.log.
