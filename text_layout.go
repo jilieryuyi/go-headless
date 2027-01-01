@@ -45,6 +45,7 @@ type TextSourceSpan struct {
 	GlyphID                  uint16
 	HasGlyph                 bool
 	Font                     *FontContainer
+	VariationCoordinates    map[string]float64
 	LigatureComponents       []string
 	LigatureSpanContinuation bool
 	// SourceRanges resolve this normalized cluster range to original DOM
@@ -775,7 +776,7 @@ func (b *textLineBuilder) emit(count int) {
 				X: fragment.Width, Width: item.cluster.Advance,
 				GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 				VerticalAdvance: item.cluster.YAdvance,
-				BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
+				BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font, VariationCoordinates: cloneSFNTVariationCoordinates(item.cluster.VariationCoordinates),
 				LigatureComponents:       append([]string(nil), item.cluster.LigatureComponents...),
 				LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
 				SourceRanges:             sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
@@ -798,7 +799,7 @@ func (b *textLineBuilder) emit(count int) {
 					Width:        item.cluster.Advance,
 					GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 					VerticalAdvance: item.cluster.YAdvance,
-					BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
+					BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font, VariationCoordinates: cloneSFNTVariationCoordinates(item.cluster.VariationCoordinates),
 					LigatureComponents:       append([]string(nil), item.cluster.LigatureComponents...),
 					LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
 					SourceRanges:             sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
