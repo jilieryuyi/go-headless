@@ -414,3 +414,21 @@ func TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatTextRunsTextTransformKeepsApostrophesInsideWords(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "capitalize"}
+	for _, tt := range []struct {
+		input string
+		want  string
+	}{
+		{input: "don't stop", want: "Don't Stop"},
+		{input: "l'esprit d'accord", want: "L'esprit D'accord"},
+		{input: "rock’n’roll", want: "Rock’n’roll"},
+		{input: "hello-world", want: "Hello-World"},
+	} {
+		got := FormatTextRuns([]TextRun{{Text: tt.input, Style: style}})
+		if len(got) != 1 || got[0].Text != tt.want {
+			t.Errorf("capitalize %q = %#v, want %q", tt.input, got, tt.want)
+		}
+	}
+}

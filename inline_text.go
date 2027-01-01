@@ -266,7 +266,7 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 		}
 		if unicode.IsNumber(r) {
 			*capitalizeNext = false
-		} else if !unicode.IsMark(r) {
+		} else if !unicode.IsMark(r) && !isCapitalizeWordJoiner(r) {
 			*capitalizeNext = true
 		}
 	}
@@ -313,6 +313,17 @@ func isCaseIgnorable(r rune) bool {
 	case '\'', '\u2019', '\u00ad',
 		'.', ',', ':', '\u00b7', '\u0387', '\u05f4', '\u2027',
 		'\ufe13', '\ufe55', '\uff0e', '\uff1a', '\uff07':
+		return true
+	default:
+		return false
+	}
+}
+
+// isCapitalizeWordJoiner reports apostrophes that keep adjacent letters in the
+// same word for CSS text-transform: capitalize.
+func isCapitalizeWordJoiner(r rune) bool {
+	switch r {
+	case '\'', '\u2019', '\u02bc':
 		return true
 	default:
 		return false
