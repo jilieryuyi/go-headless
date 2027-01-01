@@ -268,6 +268,8 @@ type sfntFaceInfo struct {
 	subfamily     string
 	genericFamily string
 	weight        int
+	weightMin     int
+	weightMax     int
 	stretch       int
 	stretchMin    int
 	stretchMax    int
@@ -318,13 +320,10 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		if style := strings.ToLower(strings.TrimSpace(registration.Style)); style == "normal" || style == "italic" || style == "oblique" {
 			face.style = style
 		}
-		weight := strings.ToLower(strings.TrimSpace(registration.Weight))
-		if weight == "normal" {
-			face.weight = 400
-		} else if weight == "bold" {
-			face.weight = 700
-		} else if value, parseErr := strconv.Atoi(weight); parseErr == nil && value >= 1 && value <= 1000 {
-			face.weight = value
+		if weightMin, weightMax, ok := cssFontWeightRange(registration.Weight); ok {
+			face.weightMin = weightMin
+			face.weightMax = weightMax
+			face.weight = weightMin + (weightMax-weightMin)/2
 		}
 		if stretchMin, stretchMax, ok := cssFontStretchRange(registration.Stretch); ok {
 			face.stretchMin = stretchMin
@@ -423,6 +422,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				face.style = "italic"
 			}
 		}
+		face.weightMin, face.weightMax = face.weight, face.weight
 		face.genericFamily = sfntGenericFamily(font)
 		subfamily := strings.ToLower(face.subfamily)
 		if strings.Contains(subfamily, "oblique") {
@@ -774,7 +774,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			if wa != wb {
 				return wa < wb
 			}
-			da, db := cssFontWeightDistance(weight, a.weight), cssFontWeightDistance(weight, b.weight)
+			da, db := cssFontWeightRangeDistance(weight, a.weightMin, a.weightMax), cssFontWeightRangeDistance(weight, b.weightMin, b.weightMax)
 			if da != db {
 				return da < db
 			}
@@ -951,6 +951,51 @@ func cssFontStretchDistance(requested, available int) int {
 		return available - requested
 	}
 	return 10000 + requested - available
+}
+
+// cssFontWeightRange parses the @font-face font-weight descriptor. A
+// single normal/bold/numeric value defines an exact face; two numeric values
+// define an inclusive variable-font range.
+func cssFontWeightRange(value string) (int, int, bool) {
+	parts := strings.Fields(strings.ToLower(strings.TrimSpace(value)))
+	if len(parts) < 1 || len(parts) > 2 {
+		return 0, 0, false
+	}
+	parse := func(part string) (int, bool) {
+		switch part {
+		case "normal":
+			return 400, true
+		case "bold":
+			return 700, true
+		}
+		weight, err := strconv.Atoi(part)
+		return weight, err == nil && weight >= 1 && weight <= 1000
+	}
+	minimum, ok := parse(parts[0])
+	if !ok {
+		return 0, 0, false
+	}
+	maximum := minimum
+	if len(parts) == 2 {
+		maximum, ok = parse(parts[1])
+		if !ok || maximum < minimum {
+			return 0, 0, false
+		}
+	}
+	return minimum, maximum, true
+}
+
+func cssFontWeightRangeDistance(requested, minimum, maximum int) int {
+	if minimum <= 0 || maximum < minimum {
+		return cssFontWeightDistance(requested, 400)
+	}
+	if requested >= minimum && requested <= maximum {
+		return 0
+	}
+	if requested < minimum {
+		return cssFontWeightDistance(requested, minimum)
+	}
+	return cssFontWeightDistance(requested, maximum)
 }
 
 func cssFontWeight(value string) int {
