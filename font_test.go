@@ -80059,3 +80059,70 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 		t.Fatalf("clusters share mutable variation-coordinate maps: second wght=%v, want 650", got)
 	}
 }
+
+
+func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
+	primary, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fallback, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Give only the primary face a variable weight axis. The fallback face is
+	// intentionally static, as is common in mixed-family font stacks.
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	primary.data = append(primary.data, fvar...)
+	primary.tables["fvar"] = FontTable{
+		Offset: uint32(len(primary.data) - len(fvar)),
+		Length: uint32(len(fvar)),
+	}
+
+	set, err := NewSFNTFontSet(primary, fallback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.shaper = SFNTShaper{VariationCoordinates: map[string]float64{"wght": 650}}
+
+	var fallbackRune rune
+	for candidate := rune(0x2000); candidate <= 0x2fff; candidate++ {
+		firstGlyph, firstErr := primary.GlyphIndex(candidate)
+		secondGlyph, secondErr := fallback.GlyphIndex(candidate)
+		if firstErr == nil && secondErr == nil && firstGlyph == 0 && secondGlyph != 0 {
+			fallbackRune = candidate
+			break
+		}
+	}
+	if fallbackRune == 0 {
+		t.Fatal("font fixtures have no discoverable fallback-only Unicode scalar")
+	}
+
+	input := string(fallbackRune)
+	style := TextStyle{FontSize: "16px"}
+	shaped, err := set.ShapeText(input, style)
+	if err != nil {
+		t.Fatalf("ShapeText with unsupported fallback axis: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != fallback {
+		t.Fatalf("fallback cluster font = %#v, want static fallback face", shaped.Clusters)
+	}
+	if shaped.Clusters[0].VariationCoordinates != nil {
+		if _, ok := shaped.Clusters[0].VariationCoordinates["wght"]; ok {
+			t.Fatalf("fallback cluster retained unsupported wght coordinate: %#v", shaped.Clusters[0].VariationCoordinates)
+		}
+	}
+	if _, err := set.RasterizeShapedText(input, style, shaped); err != nil {
+		t.Fatalf("RasterizeShapedText with static fallback face: %v", err)
+	}
+}
