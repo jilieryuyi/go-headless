@@ -80191,6 +80191,11 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 		t.Fatalf("parseCSSFontFamilyList() = %#v, want %#v", got, want)
 	}
 
+	bareNames := parseCSSFontFamilyList("Arial, Broken")
+	if want := []string{"Arial", "Broken"}; !reflect.DeepEqual(bareNames, want) {
+		t.Fatalf("bare CSS font families = %#v, want %#v", bareNames, want)
+	}
+
 	escaped := parseCSSFontFamilyList("Example\\, Serif, 'Quoted\\, Family', Example\\2c Serif")
 	escapedWant := []string{"Example, Serif", "Quoted, Family", "Example,Serif"}
 	if !reflect.DeepEqual(escaped, escapedWant) {
@@ -80203,7 +80208,7 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	}{
 		{input: `Arial, "Broken Family`, want: []string{"Arial"}},
 		{input: `Arial, 'Broken Family`, want: []string{"Arial"}},
-		{input: `Arial, Broken`, want: []string{"Arial"}},
+		{input: `Arial, Broken\\`, want: []string{"Arial"}},
 	} {
 		if got := parseCSSFontFamilyList(malformed.input); !reflect.DeepEqual(got, malformed.want) {
 			t.Errorf("parseCSSFontFamilyList(%q) = %#v, want %#v", malformed.input, got, malformed.want)
