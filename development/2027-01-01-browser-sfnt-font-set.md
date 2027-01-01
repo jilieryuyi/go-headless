@@ -175,3 +175,17 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [ ] Run gofmt and the focused unicode-range/font registration tests locally; validate using a debug log pulled from this commit.
 
 **Status:** IN_PROGRESS — regression fix committed; local validation pending. Ignore CI results.
+
+
+## Unicode-range shaping-control fallback — 2027-01-01
+
+- [x] Reconcile the lowercase-`g` failure logged against `36e60c46`: newer main commit `9c64ea8853cdcdafb2e2227799f178c281432114` filters by stable face index rather than ambiguous `*FontContainer` pointer identity.
+- [x] Preserve and directly assert per-face unicode-range metadata and eligibility in the existing font regression.
+- [x] Ignore ZWJ and Unicode variation selectors during unicode-range eligibility so shaping controls do not force an unrelated fallback face.
+- [x] Extend the existing regression to verify actual ZWJ font selection; no new test file.
+- [ ] Run gofmt and focused unicode-range/font-registration/navigation tests.
+- [ ] Inspect every root `debug.log` and `debug*.log`, record blob SHAs, and correlate results with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. The existing root log is from older source `36e60c46` and cannot validate the newer stable-face-index or shaping-control changes.
+
+**Commits:** `4168beab927e46b19785efa708316ea1d8eb009e` (production), `f0cbf85bdd7d4d6e1402aefbe03d0bc91d41ea67` and `4b2b59c3c080fc0e8d9651def8fc80cf95dd616a` (regressions).
