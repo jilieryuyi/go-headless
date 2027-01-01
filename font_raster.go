@@ -1801,10 +1801,10 @@ func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) boo
 		return true
 	}
 	for _, char := range grapheme {
-		// Variation selectors and ZWJ are shaping controls, not independently
-		// rendered characters. They must not disqualify a face whose unicode-range
-		// covers the visible base characters in the grapheme.
-		if char == '\u200d' || isUnicodeVariationSelector(char) {
+		// Join controls and variation selectors affect shaping but are not
+		// independently rendered characters. They must not disqualify a face
+		// whose unicode-range covers the visible base characters in the grapheme.
+		if char == '\u200c' || char == '\u200d' || isUnicodeVariationSelector(char) {
 			continue
 		}
 		index := sort.Search(len(ranges), func(i int) bool {
