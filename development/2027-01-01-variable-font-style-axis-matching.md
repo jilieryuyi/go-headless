@@ -94,3 +94,15 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Inspect all root debug*.log files and verify the tested source revision.
  
 **Status:** IMPLEMENTED; local validation pending. CI results are ignored.
+
+
+## Zero and unbounded CSS/OpenType font-stretch ranges
+
+- [x] Inspect root `debug.log` blob `6d4ca0675ddd0e3a35e8c46e6615bf1c833cd692`: formatting passed, but the focused test command failed to compile because the new percentage-domain test still used the old two-result signature of `cssFontStretchRangeCoordinates`.
+- [x] Correct the test to receive minimum, maximum, and validity; retain this compile regression in the existing `font_test.go`.
+- [x] Fix a production metadata ambiguity: a legitimate exact `0%..0%` stretch range was indistinguishable from unset metadata and was overwritten by the legacy integer fallback (0.5%). Track whether exact stretch bounds were explicitly populated.
+- [x] Accept zero and finite unbounded values on variable OpenType `wdth` axes, and use the overflow-safe compatibility conversion instead of rejecting zero or imposing an arbitrary 2000% cap.
+- [x] Add registration and variable-axis regressions for exact zero and a 2500.25% upper bound in the existing `font_test.go`.
+- [ ] Run gofmt and focused font-stretch, variable-axis, descriptor matching, and fallback tests locally; inspect every root `debug*.log` and correlate results with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. Production commit: `0863cc8`; test commits: `21d8884`, `8a7c831`. The previous debug log predates these changes and is not validation for them.
