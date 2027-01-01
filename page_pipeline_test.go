@@ -28350,7 +28350,6 @@ func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
 	}
 }
 
-
 func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
