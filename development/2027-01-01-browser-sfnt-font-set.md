@@ -147,5 +147,6 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `deaf29c5ed40c0ede86a95e7127a2107d931454b` — record unicode-range implementation.
 - `2540779f9f497abe3f1c33f32980c9fc9e539ae6` — harden fallback regression assertions.
 - `f9fb657a87289bb17879c1c2f1a3764a322dc418` — test descriptor propagation from stylesheet to registration.
+- `441bb6268899f01a1051c331934a25aed5a720ef` — correct the Unicode fallback regression assertion.
 
 **Current main HEAD before this plan update:** `f9fb657a87289bb17879c1c2f1a3764a322dc418`.
