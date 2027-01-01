@@ -627,16 +627,28 @@ func (s *SFNTFontSet) localFont(name string) *FontContainer {
 		return nil
 	}
 	index, ok := s.localNames[key]
-	if !ok || index < 0 || index >= len(s.fonts) {
-		return nil
+	if ok && index >= 0 && index < len(s.fonts) {
+		face := s.faces[index]
+		if strings.EqualFold(name, face.localFamilyName) ||
+			(face.localFullName != "" && strings.EqualFold(name, face.localFullName)) ||
+			(face.localPostScriptName != "" && strings.EqualFold(name, face.localPostScriptName)) {
+			return s.fonts[index]
+		}
 	}
-	face := s.faces[index]
-	if !strings.EqualFold(key, strings.ToLower(face.localFamilyName)) &&
-		!strings.EqualFold(key, strings.ToLower(face.localFullName)) &&
-		!strings.EqualFold(key, strings.ToLower(face.localPostScriptName)) {
-		return nil
+	// strings.ToLower is a fast index key, but EqualFold also recognizes
+	// Unicode simple-fold pairs whose lowercase spellings differ (for example,
+	// the long s). Retain the old matching semantics for those uncommon names.
+	for i, face := range s.faces {
+		if i >= len(s.fonts) || s.fonts[i] == nil {
+			continue
+		}
+		if strings.EqualFold(name, face.localFamilyName) ||
+			(face.localFullName != "" && strings.EqualFold(name, face.localFullName)) ||
+			(face.localPostScriptName != "" && strings.EqualFold(name, face.localPostScriptName)) {
+			return s.fonts[i]
+		}
 	}
-	return s.fonts[index]
+	return nil
 }
 
 // fontForText selects the first candidate that covers the complete fragment.

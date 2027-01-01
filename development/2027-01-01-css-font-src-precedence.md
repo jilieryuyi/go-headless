@@ -662,3 +662,6 @@ The cached aliases intentionally describe the physical SFNT name table, not the 
 - [ ] Run gofmt and focused SFNT/local() tests against this commit.
 
 The alias index is immutable after construction. The first configured font remains the winner for colliding names, preserving the previous ordered-scan behavior.
+
+
+- [x] Preserve Go's full Unicode `strings.EqualFold` behavior for uncommon simple-fold pairs: use the lowercase alias index as the fast path, then fall back to the prior ordered comparison only when the indexed candidate does not match. This prevents the optimization from narrowing accepted local font names.
