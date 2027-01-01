@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c0767fce5..e5d086421  main       -> origin/main
-Updating c0767fce5..e5d086421
+   2ca395e27..47a273f8c  main       -> origin/main
+Updating 2ca395e27..47a273f8c
 Fast-forward
- development/2027-01-02-font-stage-4612.md | 27 +++++++++++++++++++++++++++
- inline_text_test.go                       | 21 +++++++++++++++++++++
- 2 files changed, 48 insertions(+)
- create mode 100644 development/2027-01-02-font-stage-4612.md
+ development/2027-01-02-font-stage-4613.md | 29 +++++++++++++++++++++++++++++
+ inline_text.go                            |  4 +++-
+ inline_text_test.go                       |  2 ++
+ 3 files changed, 34 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-02-font-stage-4613.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w inline_text_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w inline_text.go inline_text_test.go =====
 
 ===== exit 0 =====
 
@@ -110,18 +111,22 @@ Fast-forward
 === RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_katakana
 === RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_katakana_phonetic_extensions
 === RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/half-width_small_katakana
+=== RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_ordinary_half-width_katakana
+=== RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_half-width_voiced_kana_sequence
 === RUN   TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_full-size_kana_and_unrelated_text
 --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_hiragana (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_katakana (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_katakana_phonetic_extensions (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/half-width_small_katakana (0.00s)
+    --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_ordinary_half-width_katakana (0.00s)
+    --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_half-width_voiced_kana_sequence (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_full-size_kana_and_unrelated_text (0.00s)
 === RUN   TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping
 --- PASS: TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping (0.00s)
 === RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
 --- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.466s
+ok  	github.com/jilieryuyi/go-headless	0.214s
 
 ===== exit 0 =====
