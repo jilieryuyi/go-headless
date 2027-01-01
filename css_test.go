@@ -33181,6 +33181,10 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 				if current, ok := tc.coordinates[tag]; !ok || current != original {
 					t.Fatalf("input coordinate %q changed: got %v, want %v", tag, current, original)
 				}
+				got[tag] = original + 1
+				if current := tc.coordinates[tag]; current != original {
+					t.Fatalf("returned coordinate map aliases caller input for %q: got %v, want %v", tag, current, original)
+				}
 			}
 		})
 	}
