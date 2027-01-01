@@ -7707,8 +7707,8 @@ func parseCSSFontFacesNested(source string, depth int, activeMedia string, activ
 		if !strings.HasPrefix(header, "@") {
 			continue
 		}
-		name, _ := cssAtRuleNameToken(header)
-		condition := trimCSSWhitespace(header[len(name)+1:])
+		name, nameEnd := cssAtRuleNameToken(header)
+		condition := trimCSSWhitespace(header[nameEnd:])
 		switch name {
 		case "font-face":
 			if face, ok := parseCSSFontFace(body); ok {
