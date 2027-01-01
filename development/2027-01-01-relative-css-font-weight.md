@@ -39,6 +39,7 @@ go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|T
 
 - [x] Add an end-to-end matching regression for fractional request 450.5 with disjoint fractional ranges on both sides of the 400–500 interval.
 - [x] Verify the lower-side range wins over a range above 500, independent of face registration order.
+- [x] Exercise the selected face through `SFNTFontSet.ShapeText`, not only the internal face-order helper.
 - [x] Reuse the existing `font_test.go`; no additional test file and no production-code change.
 - [ ] Run gofmt and focused fractional/range matching tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
 
