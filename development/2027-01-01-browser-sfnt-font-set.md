@@ -18,3 +18,16 @@
 gofmt -w browser.go font_test.go
 go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Follow-up: generic-family compile regression — 2027-01-01
+
+- [x] Read the root `debug.log` and verify the recorded focused test command and compiler output.
+- [x] Fix the compile failure by adding the missing `genericFamily` metadata field to `sfntFaceInfo`; `NewSFNTFontSet` already populates this value and `fontsForStyle` already consumes it.
+- [ ] Re-run the focused font-set tests locally and provide a fresh root debug log tied to the resulting source commit.
+
+**Failure evidence:** the supplied log reported `face.genericFamily undefined` at `font_raster.go:301` and `font_raster.go:458`. The root currently contains only `debug.log` (1495 bytes; blob `fd606f1d70542cd939e89897efe7194143d459ca`); it records this compile failure and is not a passing result.
+
+**Fix commit:** `0cddcb50b78d1ec6b2f78ba4cd322404ea83ea8e` — `Fix SFNT generic family metadata field`.
+
+**Status:** IN_PROGRESS — source fix committed; focused validation pending. Ignore CI results.
