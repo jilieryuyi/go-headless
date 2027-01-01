@@ -1272,6 +1272,37 @@ func isSFNTGraphemeExtend(r rune) bool {
 		(r >= 0x1f3fb && r <= 0x1f3ff) || (r >= 0xe0020 && r <= 0xe007f)
 }
 
+// graphemeExtendSpacingMarkRanges lists the Unicode 17.0.0 code points whose
+// General_Category is Mc but Grapheme_Cluster_Break is Extend, not SpacingMark.
+// All other Mc code points are excluded from GB11's Extend* scan.
+var graphemeExtendSpacingMarkRanges = [...]sfntUnicodeRange{
+	{0x9be, 0x9be}, {0x9d7, 0x9d7}, {0xb3e, 0xb3e}, {0xb57, 0xb57},
+	{0xbbe, 0xbbe}, {0xbd7, 0xbd7}, {0xcc0, 0xcc0}, {0xcc2, 0xcc2},
+	{0xcc7, 0xcc8}, {0xcca, 0xccb}, {0xcd5, 0xcd6}, {0xd3e, 0xd3e},
+	{0xd57, 0xd57}, {0xdcf, 0xdcf}, {0xddf, 0xddf}, {0x1715, 0x1715},
+	{0x1734, 0x1734}, {0x1b35, 0x1b35}, {0x1b3b, 0x1b3b}, {0x1b3d, 0x1b3d},
+	{0x1b43, 0x1b44}, {0x1baa, 0x1baa}, {0x1bf2, 0x1bf3}, {0x302e, 0x302f},
+	{0xa953, 0xa953}, {0xa9c0, 0xa9c0}, {0x111c0, 0x111c0}, {0x11235, 0x11235},
+	{0x1133e, 0x1133e}, {0x1134d, 0x1134d}, {0x11357, 0x11357}, {0x113b8, 0x113b8},
+	{0x113c2, 0x113c2}, {0x113c5, 0x113c5}, {0x113c7, 0x113c9}, {0x113cf, 0x113cf},
+	{0x114b0, 0x114b0}, {0x114bd, 0x114bd}, {0x115af, 0x115af}, {0x116b6, 0x116b6},
+	{0x11930, 0x11930}, {0x1193d, 0x1193d}, {0x11f41, 0x11f41}, {0x16ff0, 0x16ff1},
+	{0x1d165, 0x1d166}, {0x1d16d, 0x1d172},
+}
+
+func isSFNTGraphemeExtendForGB11(r rune) bool {
+	if !isSFNTGraphemeExtend(r) {
+		return false
+	}
+	if !unicode.Is(unicode.Mc, r) {
+		return true
+	}
+	i := sort.Search(len(graphemeExtendSpacingMarkRanges), func(i int) bool {
+		return graphemeExtendSpacingMarkRanges[i].last >= r
+	})
+	return i < len(graphemeExtendSpacingMarkRanges) && graphemeExtendSpacingMarkRanges[i].first <= r
+}
+
 func isSFNTGraphemePrepend(r rune) bool {
 	return r >= 0x0600 && r <= 0x0605 || r == 0x06dd || r == 0x070f ||
 		r == 0x0890 || r == 0x0891 || r == 0x08e2 || r == 0x0d4e ||
@@ -1483,7 +1514,7 @@ func isExtendedPictographicZWJSequence(runes []rune, current int) bool {
 		return false
 	}
 	for i := current - 2; i >= 0; i-- {
-		if isSFNTGraphemeExtend(runes[i]) {
+		if isSFNTGraphemeExtendForGB11(runes[i]) {
 			continue
 		}
 		return isExtendedPictographic(runes[i])
