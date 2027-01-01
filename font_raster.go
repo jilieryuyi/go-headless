@@ -1698,9 +1698,9 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 // ordered fallbacks after explicitly matched families.
 type sfntUnicodeRange struct{ first, last rune }
 
-// parseSFNTUnicodeRanges parses CSS unicode-range tokens (single code points,
-// inclusive ranges, and trailing-question-mark wildcards). An empty or invalid
-// descriptor is treated as unrestricted, matching the CSS initial value.
+// parseSFNTUnicodeRanges parses CSS unicode-range tokens for callers that only
+// need the normalized ranges. Use parseSFNTUnicodeRangesWithValidity when an
+// invalid descriptor must be distinguished from the unrestricted initial value.
 func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 	ranges, _ := parseSFNTUnicodeRangesWithValidity(value)
 	return ranges
