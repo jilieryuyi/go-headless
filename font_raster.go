@@ -1259,11 +1259,24 @@ func isIndicConjunctLinker(r rune) bool {
 	}
 }
 
+// graphemeControlRanges is the Unicode 17.0.0 Grapheme_Cluster_Break=Control
+// property. It is kept separate from General_Category because GCB is the
+// normative property used by UAX #29 and includes reserved code points.
+var graphemeControlRanges = [...]sfntUnicodeRange{
+	{0x0000, 0x0009}, {0x000b, 0x000c}, {0x000e, 0x001f}, {0x007f, 0x009f},
+	{0x00ad, 0x00ad}, {0x061c, 0x061c}, {0x180e, 0x180e}, {0x200b, 0x200b},
+	{0x200e, 0x200f}, {0x2028, 0x2028}, {0x2029, 0x2029}, {0x202a, 0x202e},
+	{0x2060, 0x2064}, {0x2065, 0x2065}, {0x2066, 0x206f}, {0xfeff, 0xfeff},
+	{0xfff0, 0xfff8}, {0xfff9, 0xfffb}, {0x13430, 0x1343f}, {0x1bca0, 0x1bca3},
+	{0x1d173, 0x1d17a}, {0xe0000, 0xe0000}, {0xe0001, 0xe0001},
+	{0xe0002, 0xe001f}, {0xe0080, 0xe00ff}, {0xe01f0, 0xe0fff},
+}
+
 func isSFNTGraphemeControl(r rune) bool {
-	if r == '\u200d' || isSFNTGraphemeExtend(r) || isSFNTGraphemePrepend(r) {
-		return false
-	}
-	return unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r)
+	i := sort.Search(len(graphemeControlRanges), func(i int) bool {
+		return graphemeControlRanges[i].last >= r
+	})
+	return i < len(graphemeControlRanges) && graphemeControlRanges[i].first <= r
 }
 
 func isSFNTGraphemeExtend(r rune) bool {
@@ -1307,7 +1320,7 @@ func isSFNTGraphemePrepend(r rune) bool {
 	return r >= 0x0600 && r <= 0x0605 || r == 0x06dd || r == 0x070f ||
 		r == 0x0890 || r == 0x0891 || r == 0x08e2 || r == 0x0d4e ||
 		r == 0x110bd || r == 0x110cd || r >= 0x111c2 && r <= 0x111c3 ||
-		r == 0x113d1 || r == 0x1193f || r == 0x11941 || r == 0x11a3a ||
+		r == 0x113d1 || r == 0x1193f || r == 0x11941 ||
 		r >= 0x11a84 && r <= 0x11a89 || r == 0x11d46 || r == 0x11f02
 }
 
