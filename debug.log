@@ -6,30 +6,45 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   21326d709..7d260c659  main       -> origin/main
-Updating 21326d709..7d260c659
+   112519df4..f10c044bb  main       -> origin/main
+Updating 112519df4..f10c044bb
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md |  10 ++
- page.go                                           | 116 ++++++++++++++--------
- page_pipeline.go                                  |  49 +++++++++
- page_pipeline_test.go                             | 107 ++++++++++++++++++++
- 4 files changed, 243 insertions(+), 39 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 8 ++++++++
+ page_pipeline_test.go                             | 2 +-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page.go page_pipeline_test.go =====
-page_pipeline_test.go:28001:6: missing ',' before newline in composite literal
-page_pipeline_test.go:28003:2: expected declaration, found attempted
-page_pipeline_test.go:28106:2: expected declaration, found server
-page_pipeline_test.go:28167:2: expected declaration, found server
-page_pipeline_test.go:28217:2: expected declaration, found server
 
-===== exit 2 =====
+===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless
-page_pipeline_test.go:28001:6: missing ',' before newline in composite literal
-FAIL	github.com/jilieryuyi/go-headless [setup failed]
-FAIL
+=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
+=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
+--- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
+=== RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
+--- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
+=== RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
+--- PASS: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
+=== RUN   TestFontFaceRegistrationsPreserveUnicodeRange
+--- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
+=== RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
+--- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.01s)
+=== RUN   TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource
+--- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.10s)
+=== RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
+--- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
+=== RUN   TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder
+--- PASS: TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder (0.00s)
+=== RUN   TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration
+--- PASS: TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration (0.00s)
+=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure
+--- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure (0.01s)
+=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure
+--- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.608s
 
-===== exit 1 =====
+===== exit 0 =====
