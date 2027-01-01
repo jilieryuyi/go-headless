@@ -602,10 +602,11 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	return result, nil
 }
 
-// splitSFNTGraphemeClusters keeps common combining sequences, variation
-// selectors, emoji modifiers, ZWJ sequences, CRLF pairs and flag pairs intact.
-// It deliberately implements the subset needed by fallback selection rather
-// than claiming complete Unicode grapheme-break conformance.
+// splitSFNTGraphemeClusters keeps combining sequences, variation selectors,
+// emoji modifiers and tag characters, ZWJ sequences, CRLF pairs, flag pairs,
+// Hangul syllable sequences and prepend characters intact. It implements the
+// high-value extended-grapheme rules needed by font fallback, not every
+// property and boundary rule in the Unicode grapheme-break algorithm.
 func splitSFNTGraphemeClusters(text string) []string {
 	runes := []rune(text)
 	if len(runes) == 0 {
@@ -620,19 +621,23 @@ func splitSFNTGraphemeClusters(text string) []string {
 	joinNext := false
 	for i := 1; i < len(runes); i++ {
 		prev, current := runes[i-1], runes[i]
+		prevClass, currentClass := hangulGraphemeClass(prev), hangulGraphemeClass(current)
 		attach := joinNext || prev == '\u200d' || current == '\u200d' ||
 			(prev == '\r' && current == '\n') ||
-			unicode.Is(unicode.Mn, current) || unicode.Is(unicode.Mc, current) ||
-			unicode.Is(unicode.Me, current) || isUnicodeVariationSelector(current) ||
-			current >= 0x1f3fb && current <= 0x1f3ff
+			isSFNTGraphemeExtend(current) || isSFNTGraphemePrepend(prev) ||
+			(prevClass == hangulGraphemeL && (currentClass == hangulGraphemeL ||
+				currentClass == hangulGraphemeV || currentClass == hangulGraphemeLV ||
+				currentClass == hangulGraphemeLVT)) ||
+			((prevClass == hangulGraphemeLV || prevClass == hangulGraphemeV) &&
+				(currentClass == hangulGraphemeV || currentClass == hangulGraphemeT)) ||
+			((prevClass == hangulGraphemeLVT || prevClass == hangulGraphemeT) &&
+				currentClass == hangulGraphemeT)
 		if isRegionalIndicator(current) {
 			if isRegionalIndicator(prev) && regionalCount%2 == 1 {
 				attach = true
 			}
 			regionalCount++
-		} else if !isUnicodeVariationSelector(current) && current != '\u200d' &&
-			!unicode.Is(unicode.Mn, current) && !unicode.Is(unicode.Mc, current) &&
-			!unicode.Is(unicode.Me, current) {
+		} else if !isSFNTGraphemeExtend(current) && current != '\u200d' {
 			regionalCount = 0
 		}
 		if !attach {
@@ -643,6 +648,47 @@ func splitSFNTGraphemeClusters(text string) []string {
 	}
 	clusters = append(clusters, string(runes[start:]))
 	return clusters
+}
+
+func isSFNTGraphemeExtend(r rune) bool {
+	return unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) ||
+		unicode.Is(unicode.Me, r) || isUnicodeVariationSelector(r) ||
+		(r >= 0x1f3fb && r <= 0x1f3ff) || (r >= 0xe0020 && r <= 0xe007f)
+}
+
+func isSFNTGraphemePrepend(r rune) bool {
+	return r >= 0x0600 && r <= 0x0605 || r == 0x06dd || r == 0x070f ||
+		r == 0x0890 || r == 0x0891 || r == 0x08e2 || r == 0x0d4e ||
+		r == 0x110bd || r == 0x110cd || r >= 0x111c2 && r <= 0x111c3 ||
+		r == 0x1193f || r == 0x11941 || r == 0x11a3a ||
+		r >= 0x11a84 && r <= 0x11a89 || r == 0x11d46 || r == 0x11f02
+}
+
+const (
+	hangulGraphemeOther = iota
+	hangulGraphemeL
+	hangulGraphemeV
+	hangulGraphemeT
+	hangulGraphemeLV
+	hangulGraphemeLVT
+)
+
+func hangulGraphemeClass(r rune) int {
+	switch {
+	case r >= 0x1100 && r <= 0x115f || r >= 0xa960 && r <= 0xa97c:
+		return hangulGraphemeL
+	case r >= 0x1160 && r <= 0x11a7 || r >= 0xd7b0 && r <= 0xd7c6:
+		return hangulGraphemeV
+	case r >= 0x11a8 && r <= 0x11ff || r >= 0xd7cb && r <= 0xd7fb:
+		return hangulGraphemeT
+	case r >= 0xac00 && r <= 0xd7a3:
+		if (r-0xac00)%28 == 0 {
+			return hangulGraphemeLV
+		}
+		return hangulGraphemeLVT
+	default:
+		return hangulGraphemeOther
+	}
 }
 
 func isRegionalIndicator(r rune) bool {
