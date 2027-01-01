@@ -311,3 +311,5 @@ Implementation pending local validation.
 - [ ] Run gofmt and the focused Unicode-range / grapheme fallback tests locally against this commit. Ignore CI results.
 
 This locks the current atomic-grapheme fallback policy without changing production behavior.
+
+- [x] Correct the regression input to contain the actual U+0301 combining acute accent (rather than the six literal characters of an escaped spelling).
