@@ -30,3 +30,18 @@ The user's root `debug.log` first recorded a duplicate `SFNTFontSet.RasterizeTex
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetRasterizeTextRendersLastResortNotdef)$' -count=1 -v -timeout=180s
 ```
+
+
+## Validation update — grapheme-isolated last-resort handling (2027-01-01)
+
+- [x] Read the latest root `debug.log` (blob `812f4ef693924754b683c7c9da5ea9b093f7fd10`); it pulled source commit `bd7aad3c8b0c51a9950dd0833abf45002f83824c` before running tests.
+- [x] Confirm the full local `go test ./... -timeout=300s` run passed at that source revision. This includes the last-resort unicode-range regressions already present in the package.
+- [x] Confirm the focused CSS descriptor / SFNT stretch and weight regression command also passed.
+- [x] Ignore CI results; the evidence above is from the user's local test log.
+- [ ] Run the explicit last-resort/unicode-range focused command below on the latest source revision for named-test evidence.
+
+**Status:** Full-suite local validation passed against `bd7aad3`; the explicit focused last-resort test command remains pending.
+
+```bash
+go test -p 1 . -run '^(TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetRasterizeTextRendersLastResortNotdef)$' -count=1 -v -timeout=180s
+```
