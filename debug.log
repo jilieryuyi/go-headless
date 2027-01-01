@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ab9e7c087..e4dc111ee  main       -> origin/main
-Updating ab9e7c087..e4dc111ee
+   ea9151dc1..c3b82856f  main       -> origin/main
+Updating ea9151dc1..c3b82856f
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 12 +++++++++++-
- font_test.go                                      | 22 ++++++++++++++++------
- 2 files changed, 27 insertions(+), 7 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 11 ++++++++++-
+ font_test.go                                      |  4 ++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -69,6 +69,6 @@ Fast-forward
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA_is_not_Unicode_17_Prepend (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.661s
+ok  	github.com/jilieryuyi/go-headless	0.775s
 
 ===== exit 0 =====
