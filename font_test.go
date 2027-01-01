@@ -80239,3 +80239,29 @@ func TestSFNTGraphemeFallbackDoesNotApplyGB9cToTamilVirama(t *testing.T) {
 		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
 	}
 }
+
+
+func TestIndicConjunctExtendUsesUnicode17Property(t *testing.T) {
+	tests := []struct { r rune; want bool }{
+		{0x0300, true}, {0x093c, true}, {0x09be, true},
+		{0x0bcd, true}, {0x200d, true}, {0xfe0f, true},
+		{0x1f3fb, true}, {0x0905, false}, {0x094d, false},
+		{0x0915, false}, {0x0903, false}, {'A', false},
+	}
+	for _, tc := range tests {
+		if got := isIndicConjunctExtend(tc.r); got != tc.want {
+			t.Errorf("isIndicConjunctExtend(U+%04X) = %v, want %v", tc.r, got, tc.want)
+		}
+	}
+}
+
+func TestIndicConjunctBoundarySkipsOnlyInCBExtend(t *testing.T) {
+	input := []rune("\u0915\u094d\u0bcd\u0937")
+	if !isIndicConjunctBoundary(input, 3) {
+		t.Fatal("InCB Extend between linker and consonant broke the conjunct")
+	}
+	input = []rune("\u0915\u094d\u0903\u0937")
+	if isIndicConjunctBoundary(input, 3) {
+		t.Fatal("InCB=None spacing mark was incorrectly skipped")
+	}
+}
