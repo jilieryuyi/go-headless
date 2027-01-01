@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   0d2b2b64f..0e94acd51  main       -> origin/main
-Updating 0d2b2b64f..0e94acd51
+   ff644b67a..dd6b92aeb  main       -> origin/main
+Updating ff644b67a..dd6b92aeb
 Fast-forward
- development/2027-01-02-font-stage-4597.md | 23 ++++++++++++
- text_layout.go                            | 60 +++++++++++++++++++++----------
- text_layout_test.go                       | 60 +++++++++++++++++++++++++++++++
- 3 files changed, 124 insertions(+), 19 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4597.md
+ development/2027-01-02-font-stage-4598.md | 21 +++++++++++++++
+ text_layout.go                            | 45 ++++++++++++++++++++++++++++---
+ text_layout_test.go                       | 32 ++++++++++++++++++++++
+ 3 files changed, 94 insertions(+), 4 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4598.md
 
 ===== exit 0 =====
 
@@ -59,6 +59,6 @@ Fast-forward
     --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style (0.00s)
     --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.464s
+ok  	github.com/jilieryuyi/go-headless	0.289s
 
 ===== exit 0 =====
