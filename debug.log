@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   359b0fde2..3fec4b8b9  main       -> origin/main
-Updating 359b0fde2..3fec4b8b9
+   16fa47250..5728af0f9  main       -> origin/main
+Updating 16fa47250..5728af0f9
 Fast-forward
- css.go                                            | 17 +++++++++++++++++
- development/2027-01-01-css-font-src-precedence.md | 15 +++++++++++++++
- page_pipeline_test.go                             |  6 +++++-
- 3 files changed, 37 insertions(+), 1 deletion(-)
+ development/2027-01-01-css-font-src-precedence.md | 10 +++++++
+ font_test.go                                      | 35 +++++++++++++++++++++++
+ 2 files changed, 45 insertions(+)
 
 ===== exit 0 =====
 
@@ -46,6 +45,6 @@ Fast-forward
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/hex_escaped_space (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_quote (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.352s
+ok  	github.com/jilieryuyi/go-headless	0.971s
 
 ===== exit 0 =====
