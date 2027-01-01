@@ -80998,3 +80998,50 @@ func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 		t.Fatalf("face order for variable-axis request = %v; want variable face first", order)
 	}
 }
+
+
+func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
+	variable, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	static, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fvar := make([]byte, 56)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 2)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "ital")
+	binary.BigEndian.PutUint32(fvar[20:24], 0)
+	binary.BigEndian.PutUint32(fvar[24:28], 0)
+	binary.BigEndian.PutUint32(fvar[28:32], 1<<16)
+	copy(fvar[36:40], "slnt")
+	binary.BigEndian.PutUint32(fvar[40:44], uint32(int32(-15*65536)))
+	binary.BigEndian.PutUint32(fvar[44:48], 0)
+	binary.BigEndian.PutUint32(fvar[48:52], 0)
+	binary.BigEndian.PutUint16(fvar[54:56], 257)
+	variable.data = append(variable.data, fvar...)
+	variable.tables["fvar"] = FontTable{Offset:uint32(len(variable.data)-len(fvar)),Length:uint32(len(fvar))}
+
+	set, err := NewSFNTFontSet(static, variable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	face := set.faces[1]
+	if !face.styleNormal || !face.styleItalic || !face.styleOblique {
+		t.Fatalf("variable style capabilities = normal:%v italic:%v oblique:%v; want all supported", face.styleNormal, face.styleItalic, face.styleOblique)
+	}
+	if face.styleAngleMin != 0 || face.styleAngleMax != 15 {
+		t.Fatalf("variable slant range = %g..%g; want 0..15 degrees", face.styleAngleMin, face.styleAngleMax)
+	}
+	for _, request := range []string{"normal", "italic", "oblique 12deg"} {
+		order := set.fontsForStyle(TextStyle{FontFamily:set.faces[0].family, FontStyle:request})
+		if len(order) != 2 || order[0] != 1 {
+			t.Fatalf("face order for style %q = %v; want variable face first", request, order)
+		}
+	}
+}

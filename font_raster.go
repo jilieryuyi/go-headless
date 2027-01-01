@@ -278,6 +278,9 @@ type sfntFaceInfo struct {
 	style         string
 	styleAngleMin float64
 	styleAngleMax float64
+	styleNormal   bool
+	styleItalic   bool
+	styleOblique  bool
 	unicodeRanges []sfntUnicodeRange
 }
 
@@ -333,6 +336,9 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		face.style = style
 		face.styleAngleMin = angleMin
 		face.styleAngleMax = angleMax
+		face.styleNormal = style == "normal"
+		face.styleItalic = style == "italic"
+		face.styleOblique = style == "oblique"
 
 		weightDescriptor := strings.TrimSpace(registration.Weight)
 		if weightDescriptor == "" {
@@ -471,6 +477,9 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
 		}
+		face.styleNormal = face.style == "normal"
+		face.styleItalic = face.style == "italic"
+		face.styleOblique = face.style == "oblique"
 		for _, axis := range axes {
 			switch axis.Tag {
 			case "wght":
@@ -487,7 +496,30 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.stretchMin, face.stretchMax = minimum, maximum
 					face.stretch = int(math.Round(axis.DefaultValue * 2))
 				}
+			case "ital":
+				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
+					face.styleNormal = true
+				}
+				if axis.MinValue <= 1 && axis.MaxValue >= 1 {
+					face.styleItalic = true
+				}
+			case "slnt":
+				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
+					face.styleNormal = true
+				}
+				if axis.MinValue < 0 || axis.MaxValue > 0 {
+					face.styleOblique = true
+					face.styleAngleMin = -axis.MaxValue
+					face.styleAngleMax = -axis.MinValue
+				}
 			}
+		}
+		if face.styleNormal {
+			face.style = "normal"
+		} else if face.styleItalic {
+			face.style = "italic"
+		} else if face.styleOblique {
+			face.style = "oblique"
 		}
 		if face.weightMin == 0 && face.weightMax == 0 {
 			face.weightMin, face.weightMax = face.weight, face.weight
@@ -1968,7 +2000,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			if wa != wb {
 				return wa < wb
 			}
-			sa, sb := cssFontStyleRangeDistance(requestedStyle, a.style, a.styleAngleMin, a.styleAngleMax), cssFontStyleRangeDistance(requestedStyle, b.style, b.styleAngleMin, b.styleAngleMax)
+			sa, sb := sfntFaceStyleRangeDistance(requestedStyle, a), sfntFaceStyleRangeDistance(requestedStyle, b)
 			if sa != sb {
 				return sa < sb
 			}
@@ -2375,6 +2407,27 @@ func sfntObliqueAngle(font *FontContainer) (float64, float64) {
 		return defaultAngle, defaultAngle
 	}
 	return angle, angle
+}
+
+func sfntFaceStyleRangeDistance(requested string, face sfntFaceInfo) int {
+	if !face.styleNormal && !face.styleItalic && !face.styleOblique {
+		return cssFontStyleRangeDistance(requested, face.style, face.styleAngleMin, face.styleAngleMax)
+	}
+	best := int(^uint(0) >> 1)
+	if face.styleNormal {
+		best = cssFontStyleRangeDistance(requested, "normal", 0, 0)
+	}
+	if face.styleItalic {
+		if distance := cssFontStyleRangeDistance(requested, "italic", 0, 0); distance < best {
+			best = distance
+		}
+	}
+	if face.styleOblique {
+		if distance := cssFontStyleRangeDistance(requested, "oblique", face.styleAngleMin, face.styleAngleMax); distance < best {
+			best = distance
+		}
+	}
+	return best
 }
 
 func cssFontStyleRangeDistance(requested, available string, availableMin, availableMax float64) int {
