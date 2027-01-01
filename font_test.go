@@ -80516,6 +80516,26 @@ func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
 			text: "a\r\nb",
 			want: []string{"a", "\r\n", "b"},
 		},
+		{
+			name: "CR breaks before combining mark",
+			text: "\r\u0301b",
+			want: []string{"\r", "\u0301", "b"},
+		},
+		{
+			name: "LF breaks before combining mark",
+			text: "\n\u0301b",
+			want: []string{"\n", "\u0301", "b"},
+		},
+		{
+			name: "CR breaks before ZWJ",
+			text: "\r\u200d💻",
+			want: []string{"\r", "\u200d", "💻"},
+		},
+		{
+			name: "LF breaks before ZWJ",
+			text: "\n\u200d💻",
+			want: []string{"\n", "\u200d", "💻"},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

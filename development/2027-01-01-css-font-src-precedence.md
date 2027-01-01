@@ -342,3 +342,14 @@ go test -p 1 . -run '^TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfte
 Reference: Unicode grapheme property data lists U+11A3A as Prepend (https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakProperty.txt; corroborating property listing: https://github.com/llvm/llvm-project/blob/llvmorg-20.1.4/libcxx/utils/data/unicode/GraphemeBreakProperty.txt).
 
 **Status:** Production correction and regression committed; local validation pending. No new test file or dependency.
+
+
+## CR/LF grapheme control boundaries — 2027-01-01
+
+- [x] Re-read all root `debug*.log` files. Only `debug.log` exists (blob SHA `be0a3dc331f9b50237cf24d557467552a6baf8a7`); it pulled through `55b88e1016ef89ec450a6593a817a5cc4c690ee3` and records gofmt plus all three targeted Unicode grapheme tests passing. A later standalone command ended with exit 1 after the passing test command; it is not counted as a test failure or success.
+- [x] Identify a UAX #29 boundary defect: CR and LF have dedicated GCB values rather than GCB=Control, so checking only `isSFNTGraphemeControl` allowed GB9/GB11 attachment immediately after CR/LF.
+- [x] Preserve GB3 (CR × LF), but treat CR and LF as mandatory boundaries in GB4/GB5 for every other adjacent pair.
+- [x] Extend the existing `TestSFNTGraphemeFallbackBreaksAroundControls` table with CR/LF + Extend and CR/LF + ZWJ cases.
+- [ ] Run gofmt and the focused control/grapheme regression tests against this commit; inspect every root `debug*.log` and correlate the tested commit. Ignore CI results.
+
+**Status:** Production fix and regression committed; local validation pending. No new test file or dependency.

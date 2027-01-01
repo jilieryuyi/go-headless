@@ -844,7 +844,8 @@ func splitSFNTGraphemeClusters(text string) []string {
 		if prev == '\r' && current == '\n' {
 			// GB3: CR and LF form one cluster even though both are controls.
 			attach = true
-		} else if !isSFNTGraphemeControl(prev) && !isSFNTGraphemeControl(current) {
+		} else if !isSFNTGraphemeControl(prev) && prev != '\r' && prev != '\n' &&
+			!isSFNTGraphemeControl(current) && current != '\r' && current != '\n' {
 			// GB4/GB5: controls form standalone clusters; in particular, an
 			// Extend character must not attach across a control boundary.
 			attach = current == '\u200d' || isExtendedPictographicZWJSequence(runes, i) ||
