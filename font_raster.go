@@ -261,7 +261,8 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // one face per supported grapheme cluster, then shapes contiguous same-face
 // runs so kerning and OpenType substitutions remain available within a run.
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
-// CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
+// Downloaded SFNT @font-face resources can be registered with CSS descriptors;
+// local fonts, compressed web-font formats, and full UAX #29 segmentation remain unsupported.
 type sfntFaceInfo struct {
 	family        string
 	subfamily     string
