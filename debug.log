@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ed767678c..3616e5cda  main       -> origin/main
-Updating ed767678c..3616e5cda
+   5b3fdadbf..f4a20687b  main       -> origin/main
+Updating 5b3fdadbf..f4a20687b
 Fast-forward
- development/2027-01-02-font-stage-4626.md |  7 ++--
- development/2027-01-02-font-stage-4627.md | 42 ++++++++++++++++++++
- font_raster.go                            | 46 ++++++++++++----------
- font_test.go                              | 64 +++++++++++++++++++++++++++++++
- 4 files changed, 135 insertions(+), 24 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4627.md
+ development/2027-01-02-font-stage-4627.md | 14 ++---------
+ development/2027-01-02-font-stage-4628.md | 41 +++++++++++++++++++++++++++++++
+ font_raster.go                            |  6 ++---
+ font_test.go                              | 13 ++++++++--
+ 4 files changed, 57 insertions(+), 17 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4628.md
 
 ===== exit 0 =====
 
@@ -26,7 +26,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestCSSFontStyleDescriptorParsingAndAngleMatching|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes|TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback|TestCSSFontStyleDescriptorParsingAndAngleMatching|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes|TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors)$' -count=1 -v -timeout=180s =====
 === RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
 --- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
 === RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
@@ -45,6 +45,8 @@ Fast-forward
     --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/ital_supports_upright_so_slnt-only_style_remains_reachable (0.00s)
     --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/ital_axis_excludes_upright_coordinate (0.00s)
     --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/slnt_axis_excludes_upright_coordinate (0.00s)
+=== RUN   TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback
+--- PASS: TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback (0.00s)
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor
@@ -56,6 +58,6 @@ Fast-forward
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.406s
+ok  	github.com/jilieryuyi/go-headless	0.735s
 
 ===== exit 0 =====
