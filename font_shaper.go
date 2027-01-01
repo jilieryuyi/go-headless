@@ -54,10 +54,11 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 	// CSS font-optical-sizing:auto maps the opsz axis to the computed font
 	// size unless an explicit variation coordinate already controls that axis.
 	// Work on a copy so one ShapeText call cannot mutate a reusable shaper.
-	s.VariationCoordinates, err = automaticOpticalSizingCoordinates(s.Font, s.VariationCoordinates, size, style.FontOpticalSizing)
+	variationCoordinates, err := automaticOpticalSizingCoordinates(s.Font, s.VariationCoordinates, size, style.FontOpticalSizing)
 	if err != nil {
 		return ShapedText{}, err
 	}
+	s.VariationCoordinates = variationCoordinates
 	m, err := s.Font.Metrics()
 	if err != nil {
 		return out, err
