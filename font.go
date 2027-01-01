@@ -193,6 +193,12 @@ func (f *FontContainer) Names() (FontNames, error) {
 		}
 		for j := 0; j < len(units); j++ {
 			unit := units[j]
+			// OpenType format-1 language tags are BCP 47 identifiers, whose
+			// syntax is ASCII. Reject non-ASCII code units rather than letting
+			// locale parsing treat malformed input as a neutral-priority tag.
+			if unit > 0x7f {
+				return "", errors.New("goheadless: non-ASCII code unit in name language tag")
+			}
 			switch {
 			case unit >= 0xd800 && unit <= 0xdbff:
 				if j+1 >= len(units) || units[j+1] < 0xdc00 || units[j+1] > 0xdfff {
