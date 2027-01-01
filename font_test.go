@@ -79477,6 +79477,44 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetMatchesCSSStretchBeforeStyle(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	italic, err := ParseFontContainer(goitalic.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(regular, italic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Face 0 has the requested style but a narrower stretch. Face 1 has
+	// the exact stretch but a normal style. CSS matching resolves stretch
+	// before style, so face 1 must be selected.
+	for i := range set.faces {
+		set.faces[i].family = "Shared Sans"
+		set.faces[i].weightMin = 400
+		set.faces[i].weightMax = 400
+	}
+	set.faces[0].style = "italic"
+	set.faces[0].stretchMin = 150
+	set.faces[0].stretchMax = 150
+	set.faces[1].style = "normal"
+	set.faces[1].stretchMin = 200
+	set.faces[1].stretchMax = 200
+
+	order := set.fontsForStyle(TextStyle{
+		FontFamily: "Shared Sans",
+		FontStyle:  "italic",
+		FontStretch: "100%",
+	})
+	if len(order) != 2 || order[0] != 1 {
+		t.Fatalf("CSS stretch/style matching order = %#v, want face 1 first", order)
+	}
+}
+
 func TestCSSFontStyleDescriptorParsingAndAngleMatching(t *testing.T) {
 	for _, tc := range []struct {
 		value string
