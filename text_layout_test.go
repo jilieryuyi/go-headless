@@ -277,7 +277,9 @@ func TestBuildTextLinesAppliesTextIndentToFirstLineOnly(t *testing.T) {
 		}, Ascent: 8, Descent: 2},
 	}}
 	lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true}}, 10, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 2 || lines[0].Width != 6 || lines[0].OffsetX != 2 || lines[1].Width != 4 || lines[1].OffsetX != 0 {
 		t.Fatalf("text-indent lines = %#v, want first-line indent 2px only", lines)
 	}
@@ -290,13 +292,18 @@ func TestBuildTextLinesSupportsNegativeAndPercentageTextIndent(t *testing.T) {
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
 		"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
 	}}
-	for _, tc := range []struct{name, indent string; wantX float64}{
+	for _, tc := range []struct {
+		name, indent string
+		wantX        float64
+	}{
 		{name: "negative length", indent: "-2px", wantX: -2},
 		{name: "percentage", indent: "10%", wantX: 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "ab", Style: TextStyle{FontSize: "10px", TextIndent: tc.indent}, AllowSoftWrap: true}}, 20, shaper)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != tc.wantX {
 				t.Fatalf("text-indent %q lines = %#v, want offset %v", tc.indent, lines, tc.wantX)
 			}
@@ -315,7 +322,9 @@ func TestBuildTextLinesRestartsTextIndentAfterHardBreak(t *testing.T) {
 		{Kind: InlineTextHardBreak, Style: style},
 		{Kind: InlineTextContent, Text: "a", Style: style, AllowSoftWrap: true},
 	}, 10, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 2 || lines[0].OffsetX != 2 || lines[1].OffsetX != 2 {
 		t.Fatalf("hard-break paragraph indentation = %#v, want both paragraph first lines indented", lines)
 	}
@@ -324,7 +333,7 @@ func TestBuildTextLinesRestartsTextIndentAfterHardBreak(t *testing.T) {
 func TestBuildTextLinesRejectsUnsupportedTextIndent(t *testing.T) {
 	_, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a",
-		Style: TextStyle{FontSize: "10px", TextIndent: "1.5em"},
+		Style:         TextStyle{FontSize: "10px", TextIndent: "1.5em"},
 		AllowSoftWrap: true,
 	}}, 10, fixtureTextShaper{results: map[string]ShapedText{
 		"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
@@ -336,7 +345,9 @@ func TestBuildTextLinesRejectsUnsupportedTextIndent(t *testing.T) {
 
 func TestTextStyleFromComputedIncludesTextIndent(t *testing.T) {
 	style := textStyleFromComputed(map[string]string{"text-indent": "1.5em"})
-	if style.TextIndent != "1.5em" { t.Fatalf("computed text-indent = %q, want preserved CSS token", style.TextIndent) }
+	if style.TextIndent != "1.5em" {
+		t.Fatalf("computed text-indent = %q, want preserved CSS token", style.TextIndent)
+	}
 }
 
 func TestTextStyleFromComputedIncludesTextAlignLast(t *testing.T) {

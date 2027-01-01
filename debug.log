@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3c2b75fc5..373e24161  main       -> origin/main
-Updating 3c2b75fc5..373e24161
+   0c0c09d9e..c335c5a46  main       -> origin/main
+Updating 0c0c09d9e..c335c5a46
 Fast-forward
- development/2027-01-02-font-stage-4600.md | 21 ++++++++++++++
- text_layout.go                            | 25 ++++++++++++----
- text_layout_test.go                       | 47 +++++++++++++++++++++++++++++++
- text_runs.go                              |  2 ++
- 4 files changed, 89 insertions(+), 6 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4600.md
+ development/2027-01-02-font-stage-4601.md | 28 +++++++++++++
+ text_layout.go                            | 56 +++++++++++++++++++++----
+ text_layout_test.go                       | 70 +++++++++++++++++++++++++++++++
+ text_runs.go                              |  2 +
+ 4 files changed, 147 insertions(+), 9 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4601.md
 
 ===== exit 0 =====
 
@@ -62,6 +62,6 @@ Fast-forward
 === RUN   TestBuildTextLinesWrapsAtProviderBreakOpportunity
 --- PASS: TestBuildTextLinesWrapsAtProviderBreakOpportunity (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.269s
+ok  	github.com/jilieryuyi/go-headless	0.157s
 
 ===== exit 0 =====

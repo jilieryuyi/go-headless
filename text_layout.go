@@ -277,22 +277,30 @@ func (b *textLineBuilder) append(cluster measuredTextCluster) {
 }
 
 func (b *textLineBuilder) currentLineIndent() float64 {
-	if b.paragraphLineIndex == 0 { return b.paragraphIndent }
+	if b.paragraphLineIndex == 0 {
+		return b.paragraphIndent
+	}
 	return 0
 }
 
 func (b *textLineBuilder) currentLineAvailableWidth() float64 {
 	width := b.maxWidth - b.currentLineIndent()
-	if width < 0 { return 0 }
+	if width < 0 {
+		return 0
+	}
 	return width
 }
 
 func parseTextIndent(value string, referenceWidth float64) (float64, bool) {
 	value = strings.ToLower(strings.TrimSpace(value))
-	if value == "" || value == "0" { return 0, true }
+	if value == "" || value == "0" {
+		return 0, true
+	}
 	if strings.HasSuffix(value, "%") {
 		percent, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "%"))
-		if !ok { return 0, false }
+		if !ok {
+			return 0, false
+		}
 		return referenceWidth * percent / 100, true
 	}
 	return layoutSignedLengthValue(value)
@@ -1055,7 +1063,9 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	for itemIndex, item := range items {
 		switch item.Kind {
 		case InlineTextHardBreak:
-			if err := flushParagraph(); err != nil { return nil, err }
+			if err := flushParagraph(); err != nil {
+				return nil, err
+			}
 			shaped, err := shaper.ShapeText("", item.Style)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: shape hard-break metrics at inline item %d: %w", itemIndex, err)
@@ -1119,7 +1129,9 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			return nil, fmt.Errorf("goheadless: unsupported inline text item kind %d at index %d", item.Kind, itemIndex)
 		}
 	}
-	if err := flushParagraph(); err != nil { return nil, err }
+	if err := flushParagraph(); err != nil {
+		return nil, err
+	}
 	if len(builder.current) > 0 {
 		builder.emit(len(builder.current), true)
 	} else if builder.endedWithHardBreak {
