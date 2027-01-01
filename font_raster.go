@@ -1700,6 +1700,18 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 	if value == "" {
 		return nil
 	}
+	parseHex := func(token string) (uint64, bool) {
+		if len(token) == 0 || len(token) > 6 {
+			return 0, false
+		}
+		for i := 0; i < len(token); i++ {
+			if !isCSSHexDigit(token[i]) {
+				return 0, false
+			}
+		}
+		parsed, err := strconv.ParseUint(token, 16, 32)
+		return parsed, err == nil
+	}
 	parts := strings.Split(value, ",")
 	ranges := make([]sfntUnicodeRange, 0, len(parts))
 	for _, part := range parts {
@@ -1723,8 +1735,8 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			}
 			low := uint64(0)
 			if prefix != "" {
-				parsed, err := strconv.ParseUint(prefix, 16, 32)
-				if err != nil {
+				parsed, ok := parseHex(prefix)
+				if !ok {
 					return nil
 				}
 				low = parsed
@@ -1734,24 +1746,21 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			last = first + (uint64(1) << (4 * width)) - 1
 		} else if strings.Contains(spec, "-") {
 			bounds := strings.Split(spec, "-")
-			if len(bounds) != 2 || len(bounds[0]) == 0 || len(bounds[1]) == 0 || len(bounds[0]) > 6 || len(bounds[1]) > 6 {
+			if len(bounds) != 2 {
 				return nil
 			}
-			var err error
-			first, err = strconv.ParseUint(bounds[0], 16, 32)
-			if err != nil {
+			var ok bool
+			first, ok = parseHex(bounds[0])
+			if !ok {
 				return nil
 			}
-			last, err = strconv.ParseUint(bounds[1], 16, 32)
-			if err != nil {
+			last, ok = parseHex(bounds[1])
+			if !ok {
 				return nil
 			}
 		} else {
-			if len(spec) > 6 {
-				return nil
-			}
-			parsed, err := strconv.ParseUint(spec, 16, 32)
-			if err != nil {
+			parsed, ok := parseHex(spec)
+			if !ok {
 				return nil
 			}
 			first, last = parsed, parsed
