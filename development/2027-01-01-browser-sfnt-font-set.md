@@ -354,3 +354,8 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Regression commits:** `2d12d4634fbcdb2634c0a9922d696916ae70e84b`, `8300eea33af0ac56ab47b6b51ee21334fc133dde`.
 
 **Status:** IMPLEMENTED; local validation pending. Ignore CI results.
+
+- [x] Tighten descriptor validation so `normal` and `bold` are accepted only as single-value descriptors, not as endpoints in a numeric range.
+- [x] Add a regression case for the invalid `normal bold` range.
+
+**Validation-fix commits:** `4598e56bc00e6384fc364ac31ec5cb044e5ed727`, `cb10323878d4c1cfa6b72fa2da84e4c2f09688c6`.
