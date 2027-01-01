@@ -453,6 +453,7 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 		sessionStorage:                   NewStorage(),
 		userAgent:                        b.userAgent,
 		renderConfig:                     b.renderConfig,
+		baseRenderConfig:                 b.renderConfig,
 		document:                         doc,
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
 		pipeline:                         newPagePipeline(c.client, b.userAgent),
