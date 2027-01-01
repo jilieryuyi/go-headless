@@ -869,7 +869,7 @@ func justifyTextLine(clusters []measuredTextCluster, availableWidth float64) {
 			opportunities = append(opportunities, i)
 			continue
 		}
-		if i+1 < lastContent &&
+		if i+1 <= lastContent &&
 			isCJKJustificationCluster(clusters[i].cluster.Text) &&
 			isCJKJustificationCluster(clusters[i+1].cluster.Text) {
 			// Expand the preceding cluster without splitting its source span.
