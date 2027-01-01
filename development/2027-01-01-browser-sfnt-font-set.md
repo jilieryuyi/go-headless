@@ -94,3 +94,27 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 
 - [x] Add a navigation-level regression proving an active inline @font-face triggers exactly one font URL fetch and an invalid optional font does not abort navigation.
 
+
+
+## CSS @font-face registration into page text backends — 2027-01-01
+
+- [x] Verify the previous resource discovery/fetch/parse batch from root `debug.log` (1351 bytes, blob `4dda854ef747937b8c319967dc74ed4be15adf30`): log pulled `32361438`, gofmt exit 0, all five focused tests passed, test exit 0.
+- [x] Map each successfully parsed font URL back to all matching CSS @font-face descriptors, retaining family/style/weight aliases even when a URL is shared.
+- [x] Extend an immutable page-owned SFNTFontSet with downloaded registrations; preserve configured fallback fonts and never mutate the browser-level base set.
+- [x] Support CSS family alias plus normal/italic/oblique and numeric/bold/normal weight matching; variable weight ranges continue to use the font's own OS/2 metadata.
+- [x] Install the same extended SFNTFontSet as both TextShaper and TextRasterizer at successful navigation commit. Restore the page's base renderer configuration on later navigations without registered web fonts.
+- [x] Preserve custom non-SFNT renderer pairs rather than silently replacing them.
+- [x] Add focused font-set registration tests and a navigation integration test that downloads a valid TTF and shapes text through its CSS family.
+- [ ] Run gofmt and the focused font registration/navigation tests locally; correlate the next root debug log with the exact source revision.
+
+**Implementation commits:**
+- `2d89c1aeb7066fdffe282b7984a22fa0d6efcf33` — extend SFNT font sets with CSS registrations.
+- `b6814fa7193706b607fd2f7ab066bb40ca3827aa` — associate downloaded fonts with CSS face descriptors.
+- `e3744036485bd5ac4551cafc801da87c71445044` — retain page base render configuration.
+- `be5becd41036cf9f9f53fe5f8de53882a7aaef7e` — initialize page base render configuration.
+- `a20426f3ebcbd4bc076742528f2108dc74d68d7a` — apply registrations to matched text backends.
+- `383cf05b69a3a7eb0c3a5da5b79c2c9f4b45bca8` — install CSS fonts at navigation commit.
+- `35da58fa08a68f3ddece13033276f2b75be1920b` — test font-set CSS alias registration.
+- `e61d04a21dae8d19683e5bfd28c77a18aa0c0fdf` — test end-to-end navigation font registration.
+
+**Status:** IN_PROGRESS — implementation and regressions committed; local validation pending. Ignore CI results.
