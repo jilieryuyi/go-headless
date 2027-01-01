@@ -14,3 +14,12 @@
 gofmt -w css.go css_test.go
 go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|TestCSSWideKeywordsInitialAndUnset|TestCSSFontWeightCoordinatePreservesFractionalValues|TestSFNTFontSet.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Variable-font integration follow-up — 2027-01-01
+
+- [x] Add an end-to-end regression that computes nested CSS `bolder`/`lighter` values and passes the computed numeric weight into the variable OpenType `wght` coordinate resolver.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [ ] Run gofmt and focused CSS/SFNT tests locally; inspect root `debug*.log` and correlate the result with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. This closes the test gap between computed CSS font-weight and the variable-font axis coordinate path. Root `DEVELOPMENT_PLAN.md` still needs a compact update; previous attempts to replace its multi-megabyte contents failed at the GitHub API transport layer, so this focused development record remains the current progress ledger.
