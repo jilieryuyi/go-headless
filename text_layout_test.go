@@ -95,6 +95,74 @@ func TestBuildTextLinesRejectsInvalidLetterSpacing(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesAppliesWordSpacingBetweenWords(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4},
+			{Text: " ", Advance: 2},
+			{Text: "b", Advance: 5},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b",
+		Style: TextStyle{FontSize: "10px", WordSpacing: "3px"},
+		AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || lines[0].Width != 14 {
+		t.Fatalf("word-spaced line width = %#v, want 14", lines)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 3 || spans[1].Width != 5 || spans[2].X != 9 {
+		t.Fatalf("word-spaced source spans = %#v, want whitespace width 5 and next x=9", spans)
+	}
+}
+
+func TestBuildTextLinesSupportsNegativeAndNormalWordSpacing(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}, {Text: " ", Advance: 2}, {Text: "b", Advance: 4}}, Ascent: 8, Descent: 2},
+	}}
+	for _, tc := range []struct {
+		name string
+		value string
+		want float64
+	}{
+		{name: "negative", value: "-1px", want: 9},
+		{name: "normal", value: "normal", want: 10},
+		{name: "initial", value: "", want: 10},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			lines, err := BuildTextLines([]InlineTextItem{{
+				Kind: InlineTextContent, Text: "a b",
+				Style: TextStyle{FontSize: "10px", WordSpacing: tc.value},
+				AllowSoftWrap: true,
+			}}, 100, shaper)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(lines) != 1 || lines[0].Width != tc.want {
+				t.Fatalf("line width = %#v, want %v", lines, tc.want)
+			}
+		})
+	}
+}
+
+func TestBuildTextLinesRejectsInvalidWordSpacing(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}, {Text: " ", Advance: 2}, {Text: "b", Advance: 4}}, Ascent: 8, Descent: 2},
+	}}
+	_, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b",
+		Style: TextStyle{FontSize: "10px", WordSpacing: "1em"},
+		AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err == nil {
+		t.Fatal("invalid unsupported word-spacing unit unexpectedly succeeded")
+	}
+}
+
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{

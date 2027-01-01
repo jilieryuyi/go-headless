@@ -874,6 +874,11 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 // isLetterSpacingIgnorableCluster excludes formatting controls that do not
 // represent typographic character units and therefore do not create spacing
 // opportunities of their own.
+// isWordSpacingCluster reports clusters consisting only of Unicode whitespace.
+func isWordSpacingCluster(text string) bool {
+	return text != "" && strings.TrimSpace(text) == ""
+}
+
 func isLetterSpacingIgnorableCluster(text string) bool {
 	if text == "" {
 		return true
@@ -939,7 +944,23 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 					return nil, fmt.Errorf("goheadless: invalid letter-spacing %q at inline item %d", item.Style.LetterSpacing, itemIndex)
 				}
 			}
+			wordSpacing := 0.0
+			if value := strings.ToLower(strings.TrimSpace(item.Style.WordSpacing)); value != "" && value != "normal" {
+				var valid bool
+				wordSpacing, valid = layoutSignedLengthValue(value)
+				if !valid || math.IsNaN(wordSpacing) || math.IsInf(wordSpacing, 0) {
+					return nil, fmt.Errorf("goheadless: invalid word-spacing %q at inline item %d", item.Style.WordSpacing, itemIndex)
+				}
+			}
 			for clusterIndex, cluster := range shaped.Clusters {
+				if wordSpacing != 0 && isWordSpacingCluster(cluster.Text) {
+					for next := clusterIndex + 1; next < len(shaped.Clusters); next++ {
+						if !isWordSpacingCluster(shaped.Clusters[next].Text) && !isLetterSpacingIgnorableCluster(shaped.Clusters[next].Text) {
+							cluster.Advance += wordSpacing
+							break
+						}
+					}
+				}
 				if letterSpacing != 0 && !isLetterSpacingIgnorableCluster(cluster.Text) {
 					for next := clusterIndex + 1; next < len(shaped.Clusters); next++ {
 						if !isLetterSpacingIgnorableCluster(shaped.Clusters[next].Text) {
