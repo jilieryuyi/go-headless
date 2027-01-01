@@ -614,7 +614,6 @@ func sfntVariationCoordinatesForFont(font *FontContainer, coordinates map[string
 	return filtered, nil
 }
 
-
 func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
 	if s == nil || len(s.fonts) == 0 {
 		return ShapedText{}, errors.New("goheadless: SFNT font set is not initialized")
