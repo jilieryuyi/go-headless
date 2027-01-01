@@ -6,15 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   28a54f46e..eb64f22cc  main       -> origin/main
-Updating 28a54f46e..eb64f22cc
+   0372d68f2..f0574761f  main       -> origin/main
+Updating 0372d68f2..f0574761f
 Fast-forward
- development/2027-01-02-font-stage-4605.md | 10 +++++++++-
- development/2027-01-02-font-stage-4606.md | 22 ++++++++++++++++++++++
- inline_text.go                            | 18 ++++++++++++++++--
- inline_text_test.go                       |  5 +++++
- 4 files changed, 52 insertions(+), 3 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4606.md
+ development/2027-01-02-font-stage-4606.md |  7 +++
+ inline_text_test.go                       | 72 +++++++++++++++++++++++++++++++
+ 2 files changed, 79 insertions(+)
 
 ===== exit 0 =====
 
@@ -26,6 +23,6 @@ Fast-forward
 === RUN   TestTextStyleFromComputedIncludesTextTransform
 --- PASS: TestTextStyleFromComputedIncludesTextTransform (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.139s
+ok  	github.com/jilieryuyi/go-headless	0.508s
 
 ===== exit 0 =====
