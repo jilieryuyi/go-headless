@@ -477,13 +477,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		// Otherwise a subfamily-name fallback such as "Italic" can leave the
 		// initial normal flag set and incorrectly make the face match upright text.
 		if !hasOS2StyleSelection {
-			subfamily := strings.ToLower(face.subfamily)
-			if strings.Contains(subfamily, "oblique") {
-				face.style = "oblique"
-				face.styleAngleMin, face.styleAngleMax = 14, 14
-			} else if strings.Contains(subfamily, "italic") {
-				face.style = "italic"
-			}
+			sfntApplySubfamilyStyleFallback(&face)
 		}
 		sfntSetFaceStyleCapabilities(&face)
 		axes, err := font.VariationAxes()
@@ -2408,6 +2402,16 @@ func sfntObliqueAngle(font *FontContainer) (float64, float64) {
 		return defaultAngle, defaultAngle
 	}
 	return angle, angle
+}
+
+func sfntApplySubfamilyStyleFallback(face *sfntFaceInfo) {
+	subfamily := strings.ToLower(face.subfamily)
+	if strings.Contains(subfamily, "oblique") {
+		face.style = "oblique"
+		face.styleAngleMin, face.styleAngleMax = 14, 14
+	} else if strings.Contains(subfamily, "italic") {
+		face.style = "italic"
+	}
 }
 
 func sfntSetFaceStyleCapabilities(face *sfntFaceInfo) {

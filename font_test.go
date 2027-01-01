@@ -81065,11 +81065,7 @@ func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
 		{subfamily: "Oblique", want: "oblique"},
 	} {
 		face := sfntFaceInfo{subfamily: tc.subfamily, style: "normal"}
-		if strings.Contains(strings.ToLower(face.subfamily), "oblique") {
-			face.style = "oblique"
-		} else if strings.Contains(strings.ToLower(face.subfamily), "italic") {
-			face.style = "italic"
-		}
+		sfntApplySubfamilyStyleFallback(&face)
 		sfntSetFaceStyleCapabilities(&face)
 		if face.styleNormal || (tc.want == "italic" && !face.styleItalic) || (tc.want == "oblique" && !face.styleOblique) {
 			t.Fatalf("subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
