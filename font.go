@@ -214,15 +214,18 @@ func (f *FontContainer) Names() (FontNames, error) {
 			rank = 1
 		}
 		language := binary.BigEndian.Uint16(record[4:6])
-		if language == 0x0409 && rank < 3 {
-			rank = 3
+		// Language preference must outrank platform preference. In particular,
+		// an en-US name on a lower-ranked platform must beat a non-English
+		// Windows record, rather than tying it at the platform rank.
+		if language == 0x0409 {
+			rank = 4
 		} else if format == 1 && language >= 0x8000 {
 			languageTagIndex := int(language - 0x8000)
 			if languageTagIndex >= len(languageTags) {
 				return names, errors.New("goheadless: name record references missing language tag")
 			}
-			if strings.EqualFold(languageTags[languageTagIndex], "en-US") && rank < 3 {
-				rank = 3
+			if strings.EqualFold(languageTags[languageTagIndex], "en-US") {
+				rank = 4
 			}
 		}
 		if rank > best[nameID] {
