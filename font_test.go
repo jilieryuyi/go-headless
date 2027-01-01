@@ -79205,3 +79205,20 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 		t.Fatalf("parseCSSFontFamilyList() = %#v, want %#v", got, want)
 	}
 }
+
+
+func TestSFNTFontSetPrefersRequestedItalicFace(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil { t.Fatal(err) }
+	italic, err := ParseFontContainer(goitalic.TTF)
+	if err != nil { t.Fatal(err) }
+	names, err := regular.Names()
+	if err != nil { t.Fatal(err) }
+	set, err := NewSFNTFontSet(regular, italic)
+	if err != nil { t.Fatal(err) }
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily:names.Family, FontSize:"16px", FontWeight:"400", FontStyle:"italic"})
+	if err != nil { t.Fatal(err) }
+	if len(shaped.Clusters)==0 || shaped.Clusters[0].Font != italic {
+		t.Fatalf("italic request selected wrong face: %+v", shaped.Clusters)
+	}
+}
