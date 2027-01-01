@@ -80849,7 +80849,7 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if settings["wght"] != 500 {
 		t.Fatalf("explicit API coordinate lost precedence over CSS setting: %#v", settings)
 	}
-	for _, invalid := range []string{`wght 650`, `"wght"`, `"wide" 100`, `"wght" NaN`, `"wght" 1e999`} {
+	for _, invalid := range []string{`wght 650`, `"wght"`, `"wides" 100`, `"wght" NaN`, `"wght" 1e999`} {
 		if _, parseErr := parseCSSFontVariationSettings(invalid); parseErr == nil {
 			t.Errorf("invalid variation settings %q unexpectedly parsed", invalid)
 		}
