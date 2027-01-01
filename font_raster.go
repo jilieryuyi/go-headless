@@ -1801,9 +1801,9 @@ func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) boo
 		return true
 	}
 	for _, char := range grapheme {
-		// Join controls and variation selectors affect shaping but are not
-		// independently rendered characters. They must not disqualify a face
-		// whose unicode-range covers the visible base characters in the grapheme.
+		// Default-ignorable controls and variation selectors affect shaping
+		// but are not independently rendered characters. They must not
+		// disqualify a face whose unicode-range covers the visible base.
 		if isSFNTDefaultIgnorableControl(char) || isUnicodeVariationSelector(char) {
 			continue
 		}
