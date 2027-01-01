@@ -33151,22 +33151,24 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		name        string
+		font        *FontContainer
 		coordinates map[string]float64
 		fontSize    float64
 		setting     string
 		want        float64
 		wantPresent bool
 	}{
-		{name: "automatic uses computed font size", coordinates: map[string]float64{"wght": 650}, fontSize: 24, setting: "auto", want: 24, wantPresent: true},
-		{name: "none leaves axis at font default", coordinates: map[string]float64{"wght": 650}, fontSize: 24, setting: "none"},
-		{name: "explicit opsz wins", coordinates: map[string]float64{"opsz": 18}, fontSize: 24, setting: "auto", want: 18, wantPresent: true},
+		{name: "automatic uses computed font size", font: font, coordinates: map[string]float64{"wght": 650}, fontSize: 24, setting: "auto", want: 24, wantPresent: true},
+		{name: "static font preserves coordinates", font: &FontContainer{}, coordinates: map[string]float64{"wght": 650}, fontSize: 24, setting: "auto"},
+		{name: "none leaves axis at font default", font: font, coordinates: map[string]float64{"wght": 650}, fontSize: 24, setting: "none"},
+		{name: "explicit opsz wins", font: font, coordinates: map[string]float64{"opsz": 18}, fontSize: 24, setting: "auto", want: 18, wantPresent: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			originalCoordinates := make(map[string]float64, len(tc.coordinates))
 			for tag, value := range tc.coordinates {
 				originalCoordinates[tag] = value
 			}
-			got, err := automaticOpticalSizingCoordinates(font, tc.coordinates, tc.fontSize, tc.setting)
+			got, err := automaticOpticalSizingCoordinates(tc.font, tc.coordinates, tc.fontSize, tc.setting)
 			if err != nil {
 				t.Fatalf("automaticOpticalSizingCoordinates: %v", err)
 			}
