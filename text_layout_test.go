@@ -298,6 +298,7 @@ func TestBuildTextLinesSupportsNegativeAndPercentageTextIndent(t *testing.T) {
 	}{
 		{name: "negative length", indent: "-2px", wantX: -2},
 		{name: "percentage", indent: "10%", wantX: 2},
+		{name: "em length", indent: "2em", wantX: 20},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "ab", Style: TextStyle{FontSize: "10px", TextIndent: tc.indent}, AllowSoftWrap: true}}, 20, shaper)
