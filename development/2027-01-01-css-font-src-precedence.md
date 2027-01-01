@@ -509,10 +509,22 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 
 - [x] Reconcile root `debug.log` (blob SHA `add75dc33f81e2957ebad7ad1116332abb4de45b`): it pulled through `aeaca580cd44f3135d56e6096bdb4eed1245df2a`, ran gofmt on the CSS parser and font tests, and passed the four format-list cases plus the existing CSS face alias registration test. The prior `format()` change is locally validated.
 - [x] Trace the `tech()` source hint path. The previous parser discarded technology requirements entirely, so SFNT loading could accept a source that requires a technology the renderer does not implement.
-- [x] Preserve `tech()` hints on each URL candidate. Treat `variations` as supported because variable-font axes are implemented; reject unknown or unsupported technology requirements rather than silently loading the source without its required capability. A list is eligible when at least one listed technology is supported.
+- [x] Preserve `tech()` hints on each URL candidate. Treat `variations` as supported because variable-font axes are implemented; reject unknown or unsupported technology requirements rather than silently loading the source without its required capability. Every technology named in a single tech() hint list is required; if any listed technology is unsupported, the URL candidate is skipped.
 - [x] Add regression coverage in the existing `font_test.go` for variable fonts, unsupported COLRv1, mixed supported/unsupported hints, and unsupported AAT features. No new test file or dependency.
 - [ ] Run gofmt and focused format()/tech() parser and source eligibility tests against the latest `main` commit. Inspect all root `debug*.log` files and match the test run to the exact SHA. Ignore CI results.
 
 **Status:** tech() parsing and conservative SFNT capability filtering committed; local validation pending. This renderer currently advertises only the `variations` tech hint as supported; color-font, AAT, and other unimplemented requirements are intentionally skipped.
 
 **Commits:** `aa751006bb8959eaabf71ea1481ef61d0553ca9e` (tech parser); `f27d53c95e03d83cc9b485745ee6a306ae91814a` (SFNT eligibility); `b04c7fca21bd2593081a75e052e7e17a551aff92` (tests).
+
+
+### tech() mixed-list test correction — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob SHA `d93cf4890fc5ab7146fc99e7ecfcc0dbf7f2d0c3`). It pulled through `20d5c8363f6e7a87f1866bafd7427123d7467ecc`, ran gofmt, and passed the format() list cases plus CSS face alias registration. The tech() test failed only in the mixed `color-COLRv1, variations` case: the test expected true although the renderer does not implement COLRv1.
+- [x] Check the current CSS Fonts Level 4 source-selection rules: a URL candidate must be skipped if **any** declared font technology is unsupported. The comma-separated values inside one `tech()` are cumulative requirements, not alternatives. This differs from the comma-separated list of separate URL candidates in `src`, which provides fallback alternatives.
+- [x] Keep the production eligibility logic fail-closed (it already rejects a candidate as soon as any technology hint is unsupported); correct the regression's mixed-list expectation to false and rename it to state that every listed technology is required.
+- [ ] Run gofmt and the focused format()/tech() / SFNT face-registration tests against the correction commit. Inspect every root `debug*.log` and correlate the test run to the exact SHA. Ignore CI results.
+
+Reference: CSS Fonts Module Level 4, “Selecting items in the src” (unsupported font technologies cause the URL resource to be skipped): https://www.w3.org/TR/css-fonts-4/#font-face-src.
+**Status:** The reported failure was an incorrect regression expectation, not a production-code defect. Test correction committed; local validation pending.
+**Correction commit:** `7dd6d3148d02f707592537e0d8217a10ef246985`.
