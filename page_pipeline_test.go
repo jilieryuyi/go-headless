@@ -28320,7 +28320,7 @@ body { font-family: "Fallback After HTTP Failure"; }
 
 func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
 	face, ok := parseCSSFontFace(`font-family: "Valid Web Family";
-		font-family: unquoted-family;
+		font-family: initial;
 		src: url("/fonts/valid.ttf") format("truetype");
 		src: local(unquoted);
 		font-style: italic;
@@ -28347,5 +28347,34 @@ func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
 	}
 	if face.UnicodeRange != "U+0041-005A" || face.Display != "swap" {
 		t.Fatalf("remaining descriptors = unicode-range %q, display %q", face.UnicodeRange, face.Display)
+	}
+}
+
+
+func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		value string
+		want  string
+	}{
+		{name: "single identifier", value: "OpenSans", want: "OpenSans"},
+		{name: "multiple identifiers", value: "Open Sans", want: "Open Sans"},
+		{name: "hyphenated identifiers", value: "Source-Sans Pro", want: "Source-Sans Pro"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			face, ok := parseCSSFontFace("font-family: " + tc.value + "; src: url(\\\"/fonts/test.ttf\\\");")
+			if !ok {
+				t.Fatalf("parseCSSFontFace rejected valid unquoted family %q", tc.value)
+			}
+			if face.Family != tc.want {
+				t.Fatalf("font family = %q, want %q", face.Family, tc.want)
+			}
+		})
+	}
+
+	for _, invalid := range []string{"", "initial", "inherit", "unset", "revert", "revert-layer", "default", "Open@Sans"} {
+		if _, ok := parseCSSFontFace("font-family: " + invalid + "; src: url(\\\"/fonts/test.ttf\\\");"); ok {
+			t.Errorf("parseCSSFontFace accepted invalid unquoted family %q", invalid)
+		}
 	}
 }
