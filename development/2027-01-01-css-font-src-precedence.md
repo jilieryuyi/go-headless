@@ -175,7 +175,7 @@ No production matching logic was changed: this step adds end-to-end regression c
 - [x] Fix `parseCSSFontFaceDescriptors` so supported descriptor values are validated before replacing an earlier declaration.
 - [x] Preserve earlier valid family, src, style, weight, stretch, unicode-range and font-display values when a later duplicate is malformed.
 - [x] Add `TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues` to the existing `page_pipeline_test.go`; no new test file or dependency.
-- [ ] Run gofmt and focused CSS @font-face parser, duplicate-descriptor, and registration tests against commit `b3e6a57ed270c52c3b4d09db019b3e290ff031ac`.
+- [ ] Run gofmt and focused CSS @font-face parser, duplicate-descriptor, and registration tests against commit `d899328d990a26ca389a53aef0e8b40428b554ee`.
 - [ ] Inspect all root `debug.log` and `debug*.log` files after the local run; correlate each log to the tested commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. The regression exercises seven supported descriptors in one declaration list. The production parser now skips malformed declarations before duplicate resolution, preserving CSS declaration-list recovery behavior.
