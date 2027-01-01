@@ -309,7 +309,7 @@ func parseTextIndent(value string, referenceWidth float64, style TextStyle) (flo
 			return 0, false
 		}
 		fontSize, ok := layoutLengthValue(style.FontSize)
-		if !ok || fontSize <= 0 {
+		if !ok {
 			return 0, false
 		}
 		indent := multiplier * fontSize

@@ -2339,3 +2339,40 @@ func TestBuildTextLinesResolvesEmWordSpacingAgainstComputedFontSize(t *testing.T
 		t.Fatalf("em word-spaced line width = %#v, want 14", lines)
 	}
 }
+
+
+func TestBuildTextLinesResolvesEmSpacingForZeroAndNegativeValues(t *testing.T) {
+	t.Run("negative letter spacing", func(t *testing.T) {
+		shaper := fixtureTextShaper{results: map[string]ShapedText{
+			"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+		}}
+		lines, err := BuildTextLines([]InlineTextItem{{
+			Kind: InlineTextContent, Text: "ab",
+			Style: TextStyle{FontSize: "10px", LetterSpacing: "-0.1em"},
+			AllowSoftWrap: true,
+		}}, 100, shaper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lines) != 1 || lines[0].Width != 9 {
+			t.Fatalf("negative em letter-spaced lines = %#v, want width 9", lines)
+		}
+	})
+
+	t.Run("zero font size resolves em spacing to zero", func(t *testing.T) {
+		shaper := fixtureTextShaper{results: map[string]ShapedText{
+			"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+		}}
+		lines, err := BuildTextLines([]InlineTextItem{{
+			Kind: InlineTextContent, Text: "ab",
+			Style: TextStyle{FontSize: "0px", LetterSpacing: "1em"},
+			AllowSoftWrap: true,
+		}}, 100, shaper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lines) != 1 || lines[0].Width != 10 {
+			t.Fatalf("zero-font-size em letter-spaced lines = %#v, want width 10", lines)
+		}
+	})
+}
