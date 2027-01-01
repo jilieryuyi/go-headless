@@ -9,21 +9,21 @@ import (
 // TextStyle is the computed text-style subset captured for a DOM text node or
 // explicit line-break element. Values remain CSS tokens for later layout.
 type TextStyle struct {
-	FontFamily        string
-	FontSize          string
-	FontWeight        string
-	FontStyle         string
-	FontStretch       string
+	FontFamily            string
+	FontSize              string
+	FontWeight            string
+	FontStyle             string
+	FontStretch           string
 	FontOpticalSizing     string
 	FontVariationSettings string
-	LineHeight        string
-	Color             string
-	WhiteSpace        string
-	TextAlign         string
-	Direction         string
-	TextTransform     string
-	VerticalAlign     string
-	Visibility        string
+	LineHeight            string
+	Color                 string
+	WhiteSpace            string
+	TextAlign             string
+	Direction             string
+	TextTransform         string
+	VerticalAlign         string
+	Visibility            string
 }
 
 // TextRun is one non-empty DOM text node or an explicit <br> line break in
@@ -40,21 +40,21 @@ type TextRun struct {
 
 func textStyleFromComputed(style map[string]string) TextStyle {
 	return TextStyle{
-		FontFamily:        strings.TrimSpace(style["font-family"]),
-		FontSize:          strings.TrimSpace(style["font-size"]),
-		FontWeight:        strings.TrimSpace(style["font-weight"]),
-		FontStyle:         strings.TrimSpace(style["font-style"]),
-		FontStretch:       strings.TrimSpace(style["font-stretch"]),
-		FontOpticalSizing: strings.TrimSpace(style["font-optical-sizing"]),
+		FontFamily:            strings.TrimSpace(style["font-family"]),
+		FontSize:              strings.TrimSpace(style["font-size"]),
+		FontWeight:            strings.TrimSpace(style["font-weight"]),
+		FontStyle:             strings.TrimSpace(style["font-style"]),
+		FontStretch:           strings.TrimSpace(style["font-stretch"]),
+		FontOpticalSizing:     strings.TrimSpace(style["font-optical-sizing"]),
 		FontVariationSettings: strings.TrimSpace(style["font-variation-settings"]),
-		LineHeight:        strings.TrimSpace(style["line-height"]),
-		Color:             strings.TrimSpace(style["color"]),
-		WhiteSpace:        strings.TrimSpace(style["white-space"]),
-		TextAlign:         strings.TrimSpace(style["text-align"]),
-		Direction:         strings.TrimSpace(style["direction"]),
-		TextTransform:     strings.TrimSpace(style["text-transform"]),
-		VerticalAlign:     strings.TrimSpace(style["vertical-align"]),
-		Visibility:        strings.TrimSpace(style["visibility"]),
+		LineHeight:            strings.TrimSpace(style["line-height"]),
+		Color:                 strings.TrimSpace(style["color"]),
+		WhiteSpace:            strings.TrimSpace(style["white-space"]),
+		TextAlign:             strings.TrimSpace(style["text-align"]),
+		Direction:             strings.TrimSpace(style["direction"]),
+		TextTransform:         strings.TrimSpace(style["text-transform"]),
+		VerticalAlign:         strings.TrimSpace(style["vertical-align"]),
+		Visibility:            strings.TrimSpace(style["visibility"]),
 	}
 }
 

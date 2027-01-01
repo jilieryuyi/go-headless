@@ -735,7 +735,9 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if len(cssSettings) > 0 {
 		merged := cloneSFNTVariationCoordinates(coordinates)
-		if merged == nil { merged = make(map[string]float64, len(cssSettings)) }
+		if merged == nil {
+			merged = make(map[string]float64, len(cssSettings))
+		}
 		for tag, coordinate := range cssSettings {
 			if _, explicitlyProvided := merged[tag]; !explicitlyProvided {
 				merged[tag] = coordinate
