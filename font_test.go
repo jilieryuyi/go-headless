@@ -79359,7 +79359,7 @@ func TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs(t *testing.T) {
 			t.Errorf("SelectSFNTFont(U+%04X): %v", r, err)
 		}
 	}
-	for _, r := range []rune{'\u00ad', 'A', '\u180a'} {
+	for _, r := range []rune{'\u00ad', 'A', '\u180a', '\ufe0f', '\U000e0100'} {
 		if isSFNTDefaultIgnorableControl(r) {
 			t.Errorf("U+%04X was incorrectly classified as default-ignorable", r)
 		}

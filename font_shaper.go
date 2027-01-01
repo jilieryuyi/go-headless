@@ -1376,6 +1376,9 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 // visible at a line break; standard and supplementary variation selectors are
 // handled separately by the shaping path.
 func isSFNTDefaultIgnorableControl(r rune) bool {
+	if isUnicodeVariationSelector(r) {
+		return false
+	}
 	return r == '\u034f' || r == '\u061c' || r == '\u200b' ||
 		r >= '\u200c' && r <= '\u200f' ||
 		r >= '\u115f' && r <= '\u1160' ||
