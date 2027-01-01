@@ -532,8 +532,20 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Keep ordered, per-grapheme CSS family and unicode-range eligibility filtering; when every eligible face lacks a glyph, shape the final eligible face's glyph-zero .notdef instead of aborting the complete text run.
 - [x] Preserve hard errors for invalid font candidates and for graphemes with no eligible face.
 - [x] Add a regression to the existing font_test.go; no new test file.
-- [ ] Run gofmt, focused missing-glyph/font-set tests, and the full suite; correlate all root debug*.log files with the pulled source revision.
+- [x] Verify root debug.log (blob 9423abe679502a03aeba742b8d58383367b829ac): it pulled through 5d65bed; go vet, the targeted missing-glyph/font-set tests, and the full suite all exited 0. The log ran gofmt successfully as well.
+- [x] Ignore CI results.
+
+**Status:** IMPLEMENTED and locally validated.
+**Implementation commit:** `8791b1b6c187e691f9e043bbed58e62dc5309967` — render uncovered graphemes with the final eligible face's `.notdef` glyph.
+
+
+## Unified SFNT font-set shaping and rasterization — 2027-01-01
+
+- [x] Add an SFNTFontSet.RasterizeText entry point that shapes through the ordered per-grapheme fallback set and rasterizes the resulting clusters using their assigned fonts.
+- [x] Preserve each cluster's selected face and variation coordinates through rasterization; use the first configured face only as the rasterizer's fallback font for clusters without an explicit face.
+- [x] Add a regression proving a missing code point reaches the last-resort .notdef outline and produces nontransparent pixels.
+- [ ] Run gofmt, focused font-set rasterization/fallback tests, and the full suite; correlate all root debug*.log files with the pulled source revision.
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.
-**Implementation commit:** `8791b1b6c187e691f9e043bbed58e62dc5309967` — render uncovered graphemes with the final eligible face's `.notdef` glyph.
+**Implementation:** pending commit.

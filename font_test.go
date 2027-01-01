@@ -80837,3 +80837,28 @@ func TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme(t *testing.T) {
 		t.Fatalf("missing-glyph shaping = %#v, want one .notdef cluster from the configured face", shaped.Clusters)
 	}
 }
+
+func TestSFNTFontSetRasterizeTextRendersLastResortNotdef(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing := string(rune(0x10ffff))
+	mask, err := set.RasterizeText(missing, TextStyle{FontSize: "32px"})
+	if err != nil {
+		t.Fatalf("RasterizeText should render the selected .notdef glyph: %v", err)
+	}
+	if mask == nil || mask.Bounds().Empty() {
+		t.Fatalf("RasterizeText returned an empty mask for .notdef: %#v", mask)
+	}
+	for _, coverage := range mask.Pix {
+		if coverage != 0 {
+			return
+		}
+	}
+	t.Fatal("RasterizeText returned a fully transparent .notdef mask")
+}
