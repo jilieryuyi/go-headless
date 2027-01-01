@@ -473,13 +473,25 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				}
 			}
 		}
-		axes, err := font.VariationAxes()
-		if err != nil {
-			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
+		// Resolve static style metadata before adding variable-axis capabilities.
+		// Otherwise a subfamily-name fallback such as "Italic" can leave the
+		// initial normal flag set and incorrectly make the face match upright text.
+		if !hasOS2StyleSelection {
+			subfamily := strings.ToLower(face.subfamily)
+			if strings.Contains(subfamily, "oblique") {
+				face.style = "oblique"
+				face.styleAngleMin, face.styleAngleMax = 14, 14
+			} else if strings.Contains(subfamily, "italic") {
+				face.style = "italic"
+			}
 		}
 		face.styleNormal = face.style == "normal"
 		face.styleItalic = face.style == "italic"
 		face.styleOblique = face.style == "oblique"
+		axes, err := font.VariationAxes()
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
+		}
 		for _, axis := range axes {
 			switch axis.Tag {
 			case "wght":
@@ -525,15 +537,6 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 			face.weightMin, face.weightMax = face.weight, face.weight
 		}
 		face.genericFamily = sfntGenericFamily(font)
-		if !hasOS2StyleSelection {
-			subfamily := strings.ToLower(face.subfamily)
-			if strings.Contains(subfamily, "oblique") {
-				face.style = "oblique"
-				face.styleAngleMin, face.styleAngleMax = 14, 14
-			} else if strings.Contains(subfamily, "italic") {
-				face.style = "italic"
-			}
-		}
 		set.fonts[i] = font
 		set.faces[i] = face
 	}

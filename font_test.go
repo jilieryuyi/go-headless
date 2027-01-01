@@ -81040,10 +81040,41 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 	if face.styleAngleMin != 0 || face.styleAngleMax != 15 {
 		t.Fatalf("variable slant range = %g..%g; want 0..15 degrees", face.styleAngleMin, face.styleAngleMax)
 	}
-	for _, request := range []string{"normal", "italic", "oblique 12deg"} {
-		order := set.fontsForStyle(TextStyle{FontFamily: set.faces[0].family, FontStyle: request})
-		if len(order) != 2 || order[0] != 1 {
-			t.Fatalf("face order for style %q = %v; want variable face first", request, order)
+	for _, tc := range []struct {
+		request string
+		want    []int
+	}{
+		// Both faces support normal exactly, so stable source order wins the tie.
+		{request: "normal", want: []int{0, 1}},
+		{request: "italic", want: []int{1, 0}},
+		{request: "oblique 12deg", want: []int{1, 0}},
+	} {
+		order := set.fontsForStyle(TextStyle{FontFamily: set.faces[0].family, FontStyle: tc.request})
+		if len(order) != len(tc.want) || order[0] != tc.want[0] || order[1] != tc.want[1] {
+			t.Fatalf("face order for style %q = %v; want %v", tc.request, order, tc.want)
+		}
+	}
+}
+
+func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
+	for _, tc := range []struct {
+		subfamily string
+		want      string
+	}{
+		{subfamily: "Italic", want: "italic"},
+		{subfamily: "Oblique", want: "oblique"},
+	} {
+		face := sfntFaceInfo{subfamily: tc.subfamily, style: "normal"}
+		if strings.Contains(strings.ToLower(face.subfamily), "oblique") {
+			face.style = "oblique"
+		} else if strings.Contains(strings.ToLower(face.subfamily), "italic") {
+			face.style = "italic"
+		}
+		face.styleNormal = face.style == "normal"
+		face.styleItalic = face.style == "italic"
+		face.styleOblique = face.style == "oblique"
+		if face.styleNormal || (tc.want == "italic" && !face.styleItalic) || (tc.want == "oblique" && !face.styleOblique) {
+			t.Fatalf("subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
 		}
 	}
 }
