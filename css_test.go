@@ -42,6 +42,41 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 	}
 }
 
+func TestComputedFontOpticalSizingInheritanceAndValidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		#parent { font-optical-sizing: none; }
+		#invalid { font-optical-sizing: invalid; }
+	</style></head><body><div id="parent"><span id="child"></span></div><span id="default"></span><span id="invalid"></span></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for selector, want := range map[string]string{
+		"#parent": "none",
+		"#child": "none",
+		"#default": "auto",
+		"#invalid": "auto",
+	} {
+		style, styleErr := doc.ComputedStyle(selector)
+		if styleErr != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, styleErr)
+		}
+		if got, ok := style.Get("font-optical-sizing"); !ok || got != want {
+			t.Errorf("%s font-optical-sizing = %q (present %v), want %q", selector, got, ok, want)
+		}
+	}
+	inlineDoc, err := parseDocument(strings.NewReader(`<div id="target" style="font-optical-sizing: none"></div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	inlineStyle, err := inlineDoc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := inlineStyle.Get("font-optical-sizing"); got != "none" {
+		t.Fatalf("inline font-optical-sizing = %q, want none", got)
+	}
+}
+
 func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { color: black; }
