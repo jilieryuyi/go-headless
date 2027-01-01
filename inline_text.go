@@ -79,11 +79,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 	}
 	flushSpace := func() {
 		if pendingSpace {
+			spaceCapitalizeNext := true
+			transformedSpace := transformInlineTextRuneAt(" ", 0, ' ', pendingStyle.TextTransform, &spaceCapitalizeNext)
 			for i := range pendingSources {
 				pendingSources[i].TextStartByte = 0
-				pendingSources[i].TextEndByte = 1
+				pendingSources[i].TextEndByte = len(transformedSpace)
 			}
-			appendContent(" ", pendingStyle, pendingWrap, pendingSources)
+			appendContent(transformedSpace, pendingStyle, pendingWrap, pendingSources)
 			pendingSpace = false
 			pendingSources = nil
 			atLineStart = false

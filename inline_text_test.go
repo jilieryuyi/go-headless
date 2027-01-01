@@ -450,6 +450,26 @@ func TestFormatTextRunsAppliesFullWidthTextTransform(t *testing.T) {
 	}
 }
 
+func TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMRuns(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
+	got := FormatTextRuns([]TextRun{
+		{Text: "Go ", Style: style, SourceNodeID: 1, SourceStartByte: 0},
+		{Text: " ", Style: style, SourceNodeID: 2, SourceStartByte: 0},
+		{Text: "123!", Style: style, SourceNodeID: 3, SourceStartByte: 0},
+	})
+	if len(got) != 1 || got[0].Text != "Ｇｏ　１２３！" {
+		t.Fatalf("full-width collapsed whitespace = %#v, want one item with full-width space", got)
+	}
+	if len(got[0].SourceRanges) != 3 {
+		t.Fatalf("source ranges = %#v, want all three DOM sources", got[0].SourceRanges)
+	}
+	for _, source := range got[0].SourceRanges[:2] {
+		if source.TextStartByte != 6 || source.TextEndByte != 9 {
+			t.Errorf("collapsed whitespace source range = %#v, want [6,9)", source)
+		}
+	}
+}
+
 func TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
 	got := FormatTextRuns([]TextRun{{Text: "A", Style: style, SourceNodeID: 17}})
