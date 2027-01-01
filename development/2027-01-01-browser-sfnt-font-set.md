@@ -235,3 +235,15 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [ ] Continue with the next CSS font-face matching gap; local validation must be correlated to that implementation commit.
 
 **Status:** Supplementary-plane wildcard and malformed-boundary parser regressions validated. Ignore CI results.
+
+
+## Full-suite regression triage — 2027-01-01
+
+- [x] Read the only root debug log, `debug.log` (blob `c5ee95ae7eb8843aca10a4d347fb6bff53e891d3`); it pulled through `bf92a2c5`.
+- [x] Confirm `go vet ./...` passed.
+- [x] Identify the two full-suite failures as stale test expectations rather than production regressions: the font-set shaper attaches the selected face to each cluster, and source-span mapping propagates `HasGlyph` and `LigatureSpanContinuation` from shaped clusters.
+- [x] Normalize the primary-font reference clusters in the existing fallback test. Commit: `9538c25caccfc508a1ca77badbb512abd8848bc2`.
+- [x] Update the existing source-span test expectations to assert the shaped glyph metadata. Commit: `6593d427fd0a2a5f76c0d8768a5f96192b47f4f8`.
+- [ ] Run gofmt and the two focused regressions, then the full suite; correlate the next root debug log with the exact source commit.
+
+**Status:** Stale test expectations corrected; validation pending. Ignore CI results.
