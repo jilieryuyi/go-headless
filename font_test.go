@@ -82235,8 +82235,9 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 			oblique: true,
 		},
 		{
-			name: "ital excludes upright so slnt-only style is unreachable",
+			name: "reverse axis order preserves reachable slnt-only style",
 			font: makeTwoAxisFont("slnt", -20, -15, -10),
+			oblique: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
