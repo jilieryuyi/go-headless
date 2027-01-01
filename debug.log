@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   84d1d39fa..deb344c75  main       -> origin/main
-Updating 84d1d39fa..deb344c75
+   4d522dcc9..b2e55b9f1  main       -> origin/main
+Updating 4d522dcc9..b2e55b9f1
 Fast-forward
- debug.log                                         | 16 +++-----
- development/2027-01-01-css-font-src-precedence.md |  9 +++-
- page_pipeline_test.go                             | 50 +++++++++++++++++++++++
- 3 files changed, 64 insertions(+), 11 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 12 ++++++
+ page_pipeline_test.go                             | 51 +++++++++++++++++++++++
+ 2 files changed, 63 insertions(+)
 
 ===== exit 0 =====
 
@@ -22,9 +21,9 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
---- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.08s)
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
---- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.04s)
+--- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
 --- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
 === RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
@@ -38,6 +37,6 @@ Fast-forward
 === RUN   TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration
 --- PASS: TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.716s
+ok  	github.com/jilieryuyi/go-headless	0.486s
 
 ===== exit 0 =====

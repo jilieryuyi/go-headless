@@ -28052,7 +28052,6 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 	}
 }
 
-
 // TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure verifies that
 // an invalid first font container does not prevent a later src candidate from
 // being fetched and decoded during navigation.
