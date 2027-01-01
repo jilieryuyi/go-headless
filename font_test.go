@@ -79384,6 +79384,100 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	}
 }
 
+func TestCSSFontStyleDescriptorParsingAndAngleMatching(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		style string
+		min   float64
+		max   float64
+	}{
+		{value: "normal", style: "normal"},
+		{value: "italic", style: "italic"},
+		{value: "oblique", style: "oblique", min: 14, max: 14},
+		{value: "oblique 10deg", style: "oblique", min: 10, max: 10},
+		{value: "oblique -10deg 20deg", style: "oblique", min: -10, max: 20},
+		{value: "oblique 0.25turn", style: "oblique", min: 90, max: 90},
+		{value: "oblique 100grad", style: "oblique", min: 90, max: 90},
+	} {
+		style, min, max, ok := parseCSSFontStyleDescriptor(tc.value)
+		if !ok || style != tc.style || min != tc.min || max != tc.max {
+			t.Errorf("parseCSSFontStyleDescriptor(%q) = %q, %v, %v, %t; want %q, %v, %v, true", tc.value, style, min, max, ok, tc.style, tc.min, tc.max)
+		}
+	}
+	for _, invalid := range []string{
+		"", "normal 10deg", "italic 12deg", "oblique 20deg 10deg",
+		"oblique 91deg", "oblique -91deg", "oblique 10", "oblique 10deg 20deg 30deg",
+		"oblique 1e999deg",
+	} {
+		if style, min, max, ok := parseCSSFontStyleDescriptor(invalid); ok {
+			t.Errorf("parseCSSFontStyleDescriptor(%q) = %q, %v, %v, true; want invalid", invalid, style, min, max)
+		}
+	}
+	for _, tc := range []struct {
+		requested string
+		available string
+		min       float64
+		max       float64
+		want      int
+	}{
+		{requested: "oblique 12deg", available: "oblique", min: 10, max: 20, want: 0},
+		{requested: "oblique 25deg", available: "oblique", min: 10, max: 20, want: 5001},
+		{requested: "italic", available: "italic", want: 0},
+		{requested: "italic", available: "oblique", min: 10, max: 20, want: 1000},
+		{requested: "normal", available: "normal", want: 0},
+	} {
+		if got := cssFontStyleRangeDistance(tc.requested, tc.available, tc.min, tc.max); got != tc.want {
+			t.Errorf("cssFontStyleRangeDistance(%q, %q, %v, %v) = %d, want %d", tc.requested, tc.available, tc.min, tc.max, got, tc.want)
+		}
+	}
+}
+
+func TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes(t *testing.T) {
+	makeAxisFont := func(tag string, minimum, defaultValue, maximum float64) *FontContainer {
+		fvar := make([]byte, 36)
+		binary.BigEndian.PutUint16(fvar[0:2], 1)
+		binary.BigEndian.PutUint16(fvar[4:6], 16)
+		binary.BigEndian.PutUint16(fvar[8:10], 1)
+		binary.BigEndian.PutUint16(fvar[10:12], 20)
+		copy(fvar[16:20], tag)
+		binary.BigEndian.PutUint32(fvar[20:24], uint32(int32(minimum*65536)))
+		binary.BigEndian.PutUint32(fvar[24:28], uint32(int32(defaultValue*65536)))
+		binary.BigEndian.PutUint32(fvar[28:32], uint32(int32(maximum*65536)))
+		binary.BigEndian.PutUint16(fvar[34:36], 256)
+		return &FontContainer{data: fvar, tables: map[string]FontTable{
+			"fvar": {Offset: 0, Length: uint32(len(fvar))},
+		}}
+	}
+	italicFont := makeAxisFont("ital", 0, 0, 1)
+	italic, err := sfntVariationCoordinatesForStyle(italicFont, TextStyle{FontStyle: "italic"}, nil)
+	if err != nil {
+		t.Fatalf("derive ital coordinate: %v", err)
+	}
+	if italic["ital"] != 1 {
+		t.Fatalf("CSS italic ital coordinate = %v, want 1", italic["ital"])
+	}
+	explicitItalic, err := sfntVariationCoordinatesForStyle(italicFont, TextStyle{FontStyle: "normal"}, map[string]float64{"ital": 0.75})
+	if err != nil || explicitItalic["ital"] != 0.75 {
+		t.Fatalf("explicit ital coordinate = %v, err=%v; want 0.75", explicitItalic, err)
+	}
+	slantFont := makeAxisFont("slnt", -20, 0, 0)
+	slant, err := sfntVariationCoordinatesForStyle(slantFont, TextStyle{FontStyle: "oblique 12deg"}, nil)
+	if err != nil {
+		t.Fatalf("derive slnt coordinate: %v", err)
+	}
+	if slant["slnt"] != -12 {
+		t.Fatalf("CSS oblique slnt coordinate = %v, want -12", slant["slnt"])
+	}
+	explicitSlant, err := sfntVariationCoordinatesForStyle(slantFont, TextStyle{FontStyle: "oblique 20deg"}, map[string]float64{"slnt": -5})
+	if err != nil || explicitSlant["slnt"] != -5 {
+		t.Fatalf("explicit slnt coordinate = %v, err=%v; want -5", explicitSlant, err)
+	}
+	clamped, err := sfntVariationCoordinatesForStyle(slantFont, TextStyle{FontStyle: "oblique 45deg"}, nil)
+	if err != nil || clamped["slnt"] != -20 {
+		t.Fatalf("clamped slnt coordinate = %v, err=%v; want -20", clamped, err)
+	}
+}
+
 func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	got := parseCSSFontFamilyList("\"Example, Serif\", 'Fallback Sans', monospace")
 	want := []string{"Example, Serif", "Fallback Sans", "monospace"}
