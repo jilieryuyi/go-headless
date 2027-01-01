@@ -80514,8 +80514,8 @@ func TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB(t *testing.T) {
 			}
 		}
 	}
-	checkRanges("GCB Extend", graphemeExtendRanges, isSFNTGraphemeExtend)
-	checkRanges("GCB SpacingMark", graphemeSpacingMarkRanges, isSFNTGraphemeSpacingMark)
+	checkRanges("GCB Extend", graphemeExtendRanges[:], isSFNTGraphemeExtend)
+	checkRanges("GCB SpacingMark", graphemeSpacingMarkRanges[:], isSFNTGraphemeSpacingMark)
 }
 
 func TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11(t *testing.T) {
