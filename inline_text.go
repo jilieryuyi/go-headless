@@ -287,7 +287,9 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 
 func fullSizeKana(r rune) string {
 	// Widen half-width kana first, then map small forms to full-size kana.
-	if r >= '\uff61' && r <= '\uff9d' {
+	// Only the half-width small-kana block has full-size-kana
+	// counterparts. Ordinary half-width Katakana must retain its width.
+	if r >= '\uff67' && r <= '\uff6f' {
 		widened := []rune(width.Widen.String(string(r)))
 		if len(widened) == 1 {
 			r = widened[0]

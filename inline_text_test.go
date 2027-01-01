@@ -491,6 +491,8 @@ func TestFormatTextRunsAppliesFullSizeKanaTextTransform(t *testing.T) {
 		{"small katakana", "ァィゥェォッャュョヮヵヶ", "アイウエオツヤユヨワカケ"},
 		{"small katakana phonetic extensions", "ㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ", "クシストヌハヒフヘホムラリルレロ"},
 		{"half-width small katakana", "ｧｨｩｪｫｯｬｭｮ", "アイウエオツヤユヨ"},
+		{"preserves ordinary half-width katakana", "ｶﾀｶﾅｰ", "ｶﾀｶﾅｰ"},
+		{"preserves half-width voiced kana sequence", "ｶﾞﾊﾟ", "ｶﾞﾊﾟ"},
 		{"preserves full-size kana and unrelated text", "かなカナABC123", "かなカナABC123"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
