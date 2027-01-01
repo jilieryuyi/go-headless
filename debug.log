@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   632129240..e4e3f278b  main       -> origin/main
-Updating 632129240..e4e3f278b
+   f05b154a7..b63a1a55f  main       -> origin/main
+Updating f05b154a7..b63a1a55f
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 22 +++++++++++++++++
- font_raster.go                                    |  7 +++---
- font_test.go                                      | 30 +++++++++++++++++++++++
- 3 files changed, 56 insertions(+), 3 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 12 ++++++++++++
+ font_raster.go                                    |  2 +-
+ font_test.go                                      |  8 ++++----
+ 3 files changed, 17 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -62,14 +62,14 @@ Fast-forward
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Tulu-Tigalari_repha
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha
-=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA_is_not_Unicode_17_Prepend
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend
 --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Tulu-Tigalari_repha (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha (0.00s)
-    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA_is_not_Unicode_17_Prepend (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.614s
+ok  	github.com/jilieryuyi/go-headless	0.876s
 
 ===== exit 0 =====
