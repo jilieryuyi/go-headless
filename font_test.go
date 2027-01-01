@@ -79244,3 +79244,40 @@ func TestSFNTFontSetPrefersRequestedItalicFace(t *testing.T) {
 		t.Fatalf("italic request selected wrong face: %+v", shaped.Clusters)
 	}
 }
+
+func TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil { t.Fatal(err) }
+	bold, err := ParseFontContainer(gobold.TTF)
+	if err != nil { t.Fatal(err) }
+	names, err := regular.Names()
+	if err != nil { t.Fatal(err) }
+	if names.Family == "" { t.Fatal("regular font has no family name") }
+	set, err := NewSFNTFontSet(bold, regular)
+	if err != nil { t.Fatal(err) }
+	html := "<!doctype html><html><head><style>" +
+		"html,body,p{margin:0} p{width:240px;font-family:'" + names.Family + "';font-size:16px;font-weight:400}" +
+		"strong{font-weight:700}</style></head><body><p>Regular <strong>Bold</strong></p></body></html>"
+	doc, err := parseDocument(strings.NewReader(html))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.LayoutWithTextShaper(320, 100, set)
+	if err != nil { t.Fatalf("layout with CSS-selected SFNT fonts: %v", err) }
+	p := boxes[0].Children[0].Children[0]
+	if p.TagName != "p" || len(p.TextLines) != 1 {
+		t.Fatalf("paragraph layout = %#v", p)
+	}
+	var regularSeen, boldSeen bool
+	for _, fragment := range p.TextLines[0].Fragments {
+		for _, span := range fragment.SourceSpans {
+			switch span.Text {
+			case "Regular ":
+				regularSeen = span.Font == regular
+			case "Bold":
+				boldSeen = span.Font == bold
+			}
+		}
+	}
+	if !regularSeen || !boldSeen {
+		t.Fatalf("CSS font matching did not reach source spans: regular=%v bold=%v lines=%#v", regularSeen, boldSeen, p.TextLines)
+	}
+}
