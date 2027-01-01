@@ -67,3 +67,24 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `407f7f089c701586d0228ee74a359c128518defd` — add single-quoted source regression.
 
 **Status:** IN_PROGRESS — compile fix and regression committed; local validation pending. Ignore CI results.
+
+
+## CSS @font-face resource discovery and SFNT loading — 2027-01-01
+
+- [x] Verify the previous parser fix from the root `debug.log`: gofmt and all three focused CSS font-face tests passed at `4c2788a2`.
+- [x] Resolve URL() font candidates against each stylesheet's final URL, preserve stylesheet/source order, deduplicate canonical URLs, skip local() and unsupported compressed formats, and emit ResourceKindFont requests.
+- [x] Fetch discovered font resources through the existing bounded navigation batch fetcher, sharing the candidate's navigation byte budget and cancellation/supersession fences.
+- [x] Notify existing request observers for font fetches and retain successful response ownership with the navigation candidate.
+- [x] Parse successful response bodies through ParseFontContainer; report fetch/status/parse failures as non-fatal candidate resource errors.
+- [x] Add focused URL resolution, deduplication, format filtering, and request metadata coverage to the existing page_pipeline_test.go.
+- [ ] Run gofmt and focused discovery/navigation tests locally; correlate the next root debug log to the exact source revision.
+- [ ] Register successfully parsed @font-face containers into the active matched SFNT shaper/rasterizer font set and apply CSS family/style/weight descriptors.
+
+**Scope note:** this increment closes stylesheet metadata → ResourceKindFont → bounded fetch → SFNT decode. Parsed font containers are currently retained on the navigation candidate; they are not yet merged into the active SFNTFontSet, and CSS descriptors are not yet used to build downloadable face metadata. WOFF/WOFF2, data: URLs, local font lookup, CORS enforcement, and unicode-range matching remain unsupported.
+
+**Implementation commits:**
+- `52d2e02dddf27a4a80c8459c113d5988af748acc` — discover deduplicated downloadable SFNT font resources.
+- `6c71f97d10940037fb247fe344125552d75580f5` — fetch and parse CSS font resources within navigation.
+- `ba6fd5e634464e5215a2fd18dddcc0ad093e91cd` — test CSS font resource discovery.
+
+**Status:** IN_PROGRESS — implementation committed; local validation pending. Ignore CI results.
