@@ -38,6 +38,7 @@ import (
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 	headlessjs "github.com/jilieryuyi/go-headless/js"
+	"golang.org/x/image/font/gofont/goregular"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -19086,6 +19087,55 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 	}
 	if got := page.Document(); got != committed {
 		t.Fatal("CSS import cancellation replaced the previously committed Document")
+	}
+}
+
+func TestNavigateRegistersDownloadedCSSFontFace(t *testing.T) {
+	fontRequests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+				@font-face { font-family: 'Remote Face'; src: url('/fonts/remote.ttf') format('truetype'); font-weight: 400; }
+				body { font-family: 'Remote Face'; }
+			</style></head><body>Go web font</body></html>`)
+		case "/fonts/remote.ttf":
+			fontRequests++
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if fontRequests != 1 {
+		t.Fatalf("font requests = %d, want 1", fontRequests)
+	}
+	set, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok || set != page.renderConfig.TextRasterizer {
+		t.Fatalf("navigation did not install matched SFNT backends: %#v / %#v", page.renderConfig.TextShaper, page.renderConfig.TextRasterizer)
+	}
+	shaped, err := set.ShapeText("Go", TextStyle{
+		FontFamily: "Remote Face", FontSize: "16px", FontWeight: "400",
+	})
+	if err != nil {
+		t.Fatalf("ShapeText with downloaded CSS font: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font == nil {
+		t.Fatalf("downloaded CSS font was not selectable: %+v", shaped.Clusters)
 	}
 }
 
