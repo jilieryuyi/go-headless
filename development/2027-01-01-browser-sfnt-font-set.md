@@ -359,3 +359,18 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [x] Add a regression case for the invalid `normal bold` range.
 
 **Validation-fix commits:** `4598e56bc00e6384fc364ac31ec5cb044e5ed727`, `cb10323878d4c1cfa6b72fa2da84e4c2f09688c6`.
+
+## CSS font-style oblique ranges and OpenType style axes — 2027-01-01
+
+- [x] Extend @font-face style descriptor parsing to accept normal, italic, oblique, one oblique angle, and two-angle oblique ranges.
+- [x] Parse CSS angle units deg, grad, rad, and turn; reject malformed, non-finite, out-of-range, reversed, or extra values.
+- [x] Match requested oblique angles against registered oblique ranges, preferring a range that contains the requested angle and otherwise ranking by angular distance.
+- [x] Map CSS italic to the OpenType ital axis and CSS oblique angle to the OpenType slnt axis; clamp to axis bounds and preserve explicit coordinates.
+- [x] Add parser, range-ranking, axis mapping, clamping, and explicit-coordinate regressions to the existing font_test.go; no new test file.
+- [ ] Run gofmt and the focused style/axis tests locally; inspect every root debug*.log and correlate the log's pulled source revision.
+- [ ] Triage the separately reported full-suite failure in TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines before claiming the overall font regression set is clean.
+
+Implementation commit: 4ec2843468401f2b2ed8c5049c9f6ff793379667.
+Regression commit: f983c6bac14d8b99e8a97ea6b801cc3e7c62a816.
+
+Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 0aaa29c65e1cc880edf77e86095ea5af7ee2eb6a) reports go vet ./... passing, but go test ./... -timeout=300s fails at TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines because varied and default raster coverage are identical. The log's pull was already up to date at the previous source head and does not validate the new style-axis commits. Ignore CI results.
