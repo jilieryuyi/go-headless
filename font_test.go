@@ -79266,18 +79266,18 @@ func TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout(t *testing.T) {
 	if p.TagName != "p" || len(p.TextLines) != 1 {
 		t.Fatalf("paragraph layout = %#v", p)
 	}
-	var regularSeen, boldSeen bool
+	var regularText, boldText strings.Builder
 	for _, fragment := range p.TextLines[0].Fragments {
 		for _, span := range fragment.SourceSpans {
-			switch span.Text {
-			case "Regular ":
-				regularSeen = span.Font == regular
-			case "Bold":
-				boldSeen = span.Font == bold
+			switch span.Font {
+			case regular:
+				regularText.WriteString(span.Text)
+			case bold:
+				boldText.WriteString(span.Text)
 			}
 		}
 	}
-	if !regularSeen || !boldSeen {
-		t.Fatalf("CSS font matching did not reach source spans: regular=%v bold=%v lines=%#v", regularSeen, boldSeen, p.TextLines)
+	if regularText.String() != "Regular " || boldText.String() != "Bold" {
+		t.Fatalf("CSS font matching did not reach source spans: regular=%q bold=%q lines=%#v", regularText.String(), boldText.String(), p.TextLines)
 	}
 }
