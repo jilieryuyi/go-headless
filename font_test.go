@@ -79184,6 +79184,36 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if !set.faceAllowedForGrapheme(1, "g") {
 		t.Fatal("unrestricted fallback face was rejected")
 	}
+
+	// unicode-range applies to every rendered code point in a grapheme, not
+	// only its base. A combining mark outside the face's range moves the
+	// complete grapheme to the next eligible fallback face.
+	combiningSet, err := extendSFNTFontSet(nil, []sfntFontRegistration{
+		{Font: webFont, Family: "Combining Range Face", UnicodeRange: "U+0041-005A"},
+		{Font: baseFont, Family: "Combining Range Face"},
+	})
+	if err != nil {
+		t.Fatalf("register combining-mark fallback faces: %v", err)
+	}
+	combining := "A\\u0301"
+	if clusters := splitSFNTGraphemeClusters(combining); len(clusters) != 1 || clusters[0] != combining {
+		t.Fatalf("base plus combining mark split into separate graphemes: %#v", clusters)
+	}
+	if combiningSet.faceAllowedForGrapheme(0, combining) {
+		t.Fatal("face whose unicode-range excludes the combining mark was eligible for the grapheme")
+	}
+	if !combiningSet.faceAllowedForGrapheme(1, combining) {
+		t.Fatal("unrestricted fallback face was rejected for base plus combining mark")
+	}
+	completeRangeSet, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: webFont, Family: "Complete Combining Range Face", UnicodeRange: "U+0041-005A, U+0301",
+	}})
+	if err != nil {
+		t.Fatalf("register complete combining-mark range: %v", err)
+	}
+	if !completeRangeSet.faceAllowedForGrapheme(0, combining) {
+		t.Fatal("face covering both base and combining mark was rejected")
+	}
 	for _, grapheme := range []string{"G\u200c", "G\u200d", "G\ufe0f"} {
 		if !set.faceAllowedForGrapheme(0, grapheme) {
 			t.Errorf("restricted face rejected shaping control in %q", grapheme)
