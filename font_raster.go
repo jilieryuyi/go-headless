@@ -433,6 +433,50 @@ func (s *SFNTFontSet) fontForText(text string) (*FontContainer, error) {
 }
 
 // ShapeText implements TextShaper with ordered per-grapheme fallback.
+// sfntVariationCoordinatesForStyle maps CSS font-stretch to the OpenType
+// variable-font width axis when the font exposes a "wdth" axis. Explicit axis
+// coordinates always take precedence over the CSS-derived value.
+func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coordinates map[string]float64) (map[string]float64, error) {
+	if font == nil {
+		return coordinates, nil
+	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		return nil, err
+	}
+	var widthAxis *FontVariationAxis
+	for i := range axes {
+		if axes[i].Tag == "wdth" {
+			widthAxis = &axes[i]
+			break
+		}
+	}
+	if widthAxis == nil {
+		return coordinates, nil
+	}
+	if coordinates != nil {
+		if _, exists := coordinates["wdth"]; exists {
+			return coordinates, nil
+		}
+	}
+	requested := float64(cssFontStretch(style.FontStretch)) / 2
+	if requested <= 0 {
+		requested = 100
+	}
+	if requested < widthAxis.MinValue {
+		requested = widthAxis.MinValue
+	}
+	if requested > widthAxis.MaxValue {
+		requested = widthAxis.MaxValue
+	}
+	result := make(map[string]float64, len(coordinates)+1)
+	for tag, value := range coordinates {
+		result[tag] = value
+	}
+	result["wdth"] = requested
+	return result, nil
+}
+
 func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
 	if s == nil || len(s.fonts) == 0 {
 		return ShapedText{}, errors.New("goheadless: SFNT font set is not initialized")
@@ -468,7 +512,11 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	}
 	var result ShapedText
 	for _, run := range runs {
-		shaped, err := (SFNTShaper{Font: run.font}).ShapeText(run.text.String(), style)
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(run.font, style, nil)
+		if coordinateErr != nil {
+			return ShapedText{}, coordinateErr
+		}
+		shaped, err := (SFNTShaper{Font: run.font, VariationCoordinates: coordinates}).ShapeText(run.text.String(), style)
 		if err != nil {
 			return ShapedText{}, err
 		}
@@ -548,7 +596,11 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 	if s == nil || len(s.fonts) == 0 {
 		return nil, errors.New("goheadless: SFNT font set is not initialized")
 	}
-	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
+	coordinates, err := sfntVariationCoordinatesForStyle(s.fonts[0], style, nil)
+	if err != nil {
+		return nil, err
+	}
+	return (SFNTRasterizer{Font: s.fonts[0], VariationCoordinates: coordinates}).RasterizeShapedText(text, style, shaped)
 }
 
 // fontsForStyle applies the CSS font-family list first, then prefers the
