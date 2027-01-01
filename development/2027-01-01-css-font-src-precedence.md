@@ -299,3 +299,6 @@ The regression protects the ordering boundary between CSS face descriptors and p
 - [ ] Run gofmt and the focused Unicode-range / registered descriptor / family fallback tests against this commit. Ignore CI results.
 
 Implementation pending local validation.
+
+- [x] Preserve CSS declaration-list recovery: an invalid later duplicate does not erase an earlier valid `unicode-range`; add this regression to the existing SFNT font test file.
+- [ ] Validate the final parser recovery and registered descriptor test corrections locally.
