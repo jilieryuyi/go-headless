@@ -6,33 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   61f3238f7..2d4850ec0  main       -> origin/main
-Updating 61f3238f7..2d4850ec0
+   c61493458..ddef36f5f  main       -> origin/main
+Updating c61493458..ddef36f5f
 Fast-forward
- .../2027-01-01-indic-conjunct-sfnt-fallback.md     |  12 ++
- font_raster.go                                     | 221 +++++++++++++++++----
- font_test.go                                       |  79 ++++++++
- 3 files changed, 273 insertions(+), 39 deletions(-)
+ font_raster.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
-# github.com/jilieryuyi/go-headless
-# [github.com/jilieryuyi/go-headless]
-vet.exe: .\font_raster.go:1381:81: missing ',' before newline in composite literal (and 1 more errors)
-
-===== exit 1 =====
-
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
-font_raster.go:1381:81: missing ',' before newline in composite literal
-font_raster.go:1424:41: missing ',' before newline in composite literal
 
-===== exit 2 =====
+===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetHonorsCSSUnicodeRange$' -count=1 -v -timeout=180s =====
 # github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_raster.go:1381:81: syntax error: unexpected newline in composite literal; possibly missing comma or }
-.\font_raster.go:1424:41: syntax error: unexpected newline in composite literal; possibly missing comma or }
+.\font_test.go:80517:28: cannot use graphemeExtendRanges (variable of type [384]sfntUnicodeRange) as []sfntUnicodeRange value in argument to checkRanges
+.\font_test.go:80518:33: cannot use graphemeSpacingMarkRanges (variable of type [158]sfntUnicodeRange) as []sfntUnicodeRange value in argument to checkRanges
+.\font_raster.go:13:2: "unicode" imported and not used
 FAIL	github.com/jilieryuyi/go-headless [build failed]
 FAIL
 
