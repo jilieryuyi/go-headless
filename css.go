@@ -7867,6 +7867,23 @@ func parseCSSFontFaceFamilyName(value string) (string, bool) {
 		if len(value) < 2 || value[len(value)-1] != value[0] {
 			return "", false
 		}
+		// A CSS string ends at its first unescaped matching quote. Do not
+		// accept trailing tokens or raw newlines merely because the value
+		// happens to end with another quote.
+		for i := 1; i < len(value)-1; i++ {
+			ch := value[i]
+			if ch == '\\' {
+				next := consumeCSSEscape(value, i)
+				if next <= i+1 || next > len(value) {
+					return "", false
+				}
+				i = next - 1
+				continue
+			}
+			if ch == value[0] || ch == '\n' || ch == '\r' || ch == '\f' {
+				return "", false
+			}
+		}
 		decoded, ok := decodeCSSString(value[1 : len(value)-1])
 		decoded = strings.TrimSpace(decoded)
 		return decoded, ok && decoded != ""
