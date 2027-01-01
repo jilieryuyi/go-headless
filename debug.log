@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1107dff0d..55b88e101  main       -> origin/main
-Updating 1107dff0d..55b88e101
+   632129240..e4e3f278b  main       -> origin/main
+Updating 632129240..e4e3f278b
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 13 +++++++++++++
- font_raster.go                                    |  2 +-
- font_test.go                                      | 13 +++++--------
- 3 files changed, 19 insertions(+), 9 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 22 +++++++++++++++++
+ font_raster.go                                    |  7 +++---
+ font_test.go                                      | 30 +++++++++++++++++++++++
+ 3 files changed, 56 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,9 +20,45 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallbackUnicode17PrependCoverage|TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags|TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags
---- PASS: TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallbackBreaksAroundControls|TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic|TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ|TestSFNTGraphemeFallbackUnicode17PrependCoverage)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/control_separates_following_combining_mark
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/format_control_separates_both_sides
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_remains_one_cluster
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/CR_breaks_before_combining_mark
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/LF_breaks_before_combining_mark
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/CR_breaks_before_ZWJ
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/LF_breaks_before_ZWJ
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_breaks_before_combining_mark
+=== RUN   TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_breaks_before_ZWJ
+--- PASS: TestSFNTGraphemeFallbackBreaksAroundControls (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/control_separates_following_combining_mark (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/format_control_separates_both_sides (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_remains_one_cluster (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/CR_breaks_before_combining_mark (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/LF_breaks_before_combining_mark (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/CR_breaks_before_ZWJ (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/LF_breaks_before_ZWJ (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_breaks_before_combining_mark (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackBreaksAroundControls/CRLF_breaks_before_ZWJ (0.00s)
+=== RUN   TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic
+=== RUN   TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_ZWJ_sequence
+=== RUN   TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_modifier_and_variation_selector_before_ZWJ
+=== RUN   TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/ordinary_letters_do_not_join_across_ZWJ
+=== RUN   TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_ZWJ_does_not_absorb_a_non_pictograph
+--- PASS: TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_ZWJ_sequence (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_modifier_and_variation_selector_before_ZWJ (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/ordinary_letters_do_not_join_across_ZWJ (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic/emoji_ZWJ_does_not_absorb_a_non_pictograph (0.00s)
+=== RUN   TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ
+=== RUN   TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/ordinary_base_with_combining_mark_is_not_an_emoji_ZWJ_prefix
+=== RUN   TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/emoji_family_sequence_remains_one_cluster
+=== RUN   TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/emoji_with_multiple_extending_marks_before_ZWJ
+--- PASS: TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/ordinary_base_with_combining_mark_is_not_an_emoji_ZWJ_prefix (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/emoji_family_sequence_remains_one_cluster (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ/emoji_with_multiple_extending_marks_before_ZWJ (0.00s)
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Tulu-Tigalari_repha
 === RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha
@@ -33,9 +69,7 @@ Fast-forward
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA (0.00s)
     --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend (0.00s)
-=== RUN   TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend
---- PASS: TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.319s
+ok  	github.com/jilieryuyi/go-headless	0.614s
 
-===== exit 1 =====
+===== exit 0 =====
