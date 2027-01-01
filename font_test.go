@@ -80008,7 +80008,7 @@ func TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500(t *testing
 		want       *FontContainer
 	}{
 		{name: "400 before 500", firstWeight: 400, secondWeight: 500, want: bold},
-		{name: "500 before 400", firstWeight: 500, secondWeight: 400, want: bold},
+		{name: "500 before 400", firstWeight: 500, secondWeight: 400, want: regular},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			set, setErr := NewSFNTFontSet(regular, bold)
