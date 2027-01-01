@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ae93b2177..e0f97ffb4  main       -> origin/main
-Updating ae93b2177..e0f97ffb4
+   e1a5732c3..3edae46f0  main       -> origin/main
+Updating e1a5732c3..3edae46f0
 Fast-forward
- development/2027-01-02-font-stage-4603.md |  7 ++++-
- development/2027-01-02-font-stage-4604.md | 23 ++++++++++++++++
- inline_text.go                            | 44 ++++++++++++++++++++++++++++---
- inline_text_test.go                       | 18 +++++++++++++
- 4 files changed, 88 insertions(+), 4 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4604.md
+ development/2027-01-02-font-stage-4604.md | 11 ++++++++--
+ development/2027-01-02-font-stage-4605.md | 24 +++++++++++++++++++++
+ inline_text.go                            | 30 ++++++++++++++++++++++++--
+ inline_text_test.go                       | 36 +++++++++++++++++++++++++++++++
+ 4 files changed, 97 insertions(+), 4 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4605.md
 
 ===== exit 0 =====
 
@@ -75,7 +75,15 @@ Fast-forward
 --- PASS: TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak (0.00s)
 === RUN   TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma
 --- PASS: TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma (0.00s)
+=== RUN   TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns
+=== RUN   TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/sigma_split_from_preceding_cased_character
+=== RUN   TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/sigma_split_from_following_cased_character
+=== RUN   TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/hard_break_resets_casing_context
+--- PASS: TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns (0.00s)
+    --- PASS: TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/sigma_split_from_preceding_cased_character (0.00s)
+    --- PASS: TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/sigma_split_from_following_cased_character (0.00s)
+    --- PASS: TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/hard_break_resets_casing_context (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.352s
+ok  	github.com/jilieryuyi/go-headless	0.205s
 
 ===== exit 0 =====

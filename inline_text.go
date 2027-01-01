@@ -218,7 +218,6 @@ func isCSSInlineWhitespace(r rune) bool {
 	return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f'
 }
 
-
 // inlineTextRunContext joins text runs in the same hard-break-delimited inline
 // segment so contextual Unicode casing can see characters across DOM nodes.
 // It returns the current run's byte offset within that logical segment.
