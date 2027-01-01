@@ -307,7 +307,9 @@ func (f *FontContainer) Names() (FontNames, error) {
 		}
 	}
 	preferredPairRank := -1
-	for _, nameID := range []uint16{16, 17} {
+	// Select the best locale/platform represented by any family or
+	// subfamily record, including legacy-only fonts (IDs 1 and 2).
+	for _, nameID := range []uint16{16, 17, 1, 2} {
 		for pairRank := range candidates[nameID] {
 			if pairRank > preferredPairRank {
 				preferredPairRank = pairRank
