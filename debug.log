@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   2ca395e27..47a273f8c  main       -> origin/main
-Updating 2ca395e27..47a273f8c
+   8234f2a11..7e65b78a8  main       -> origin/main
+Updating 8234f2a11..7e65b78a8
 Fast-forward
- development/2027-01-02-font-stage-4613.md | 29 +++++++++++++++++++++++++++++
- inline_text.go                            |  4 +++-
- inline_text_test.go                       |  2 ++
- 3 files changed, 34 insertions(+), 1 deletion(-)
- create mode 100644 development/2027-01-02-font-stage-4613.md
+ development/2027-01-02-font-stage-4614.md | 30 ++++++++++++++++
+ inline_text.go                            | 58 ++++++++++++++++++++++++++++++-
+ inline_text_test.go                       | 53 ++++++++++++++++++++++++++++
+ 3 files changed, 140 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-02-font-stage-4614.md
 
 ===== exit 0 =====
 
@@ -124,9 +124,33 @@ Fast-forward
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_full-size_kana_and_unrelated_text (0.00s)
 === RUN   TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping
 --- PASS: TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping (0.00s)
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/latin_lowercase
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/latin_uppercase
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/special_italic_h
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/dotless_i
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_lowercase
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_final_sigma
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_variant_theta
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/nabla
+=== RUN   TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/unmapped_symbol
+--- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/latin_lowercase (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/latin_uppercase (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/special_italic_h (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/dotless_i (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_lowercase (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_final_sigma (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/greek_variant_theta (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/nabla (0.00s)
+    --- PASS: TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes/unmapped_symbol (0.00s)
+=== RUN   TestFormatTextRunsMathAutoDoesNotTransformMultiCharacterTextNodes
+--- PASS: TestFormatTextRunsMathAutoDoesNotTransformMultiCharacterTextNodes (0.00s)
+=== RUN   TestFormatTextRunsMathAutoAppliesPerAdjacentDOMTextNode
+--- PASS: TestFormatTextRunsMathAutoAppliesPerAdjacentDOMTextNode (0.00s)
 === RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
 --- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.214s
+ok  	github.com/jilieryuyi/go-headless	0.613s
 
 ===== exit 0 =====
