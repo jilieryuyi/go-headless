@@ -956,7 +956,7 @@ func isCJKJustificationCluster(text string) bool {
 
 func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	b.append(cluster)
-	if b.width <= b.maxWidth {
+	if b.width <= b.currentLineAvailableWidth() {
 		return
 	}
 	for b.width > b.currentLineAvailableWidth() {
