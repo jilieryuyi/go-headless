@@ -268,6 +268,8 @@ type sfntFaceInfo struct {
 	genericFamily string
 	weight        int
 	stretch       int
+	stretchMin    int
+	stretchMax    int
 	style         string
 	unicodeRanges []sfntUnicodeRange
 }
@@ -323,8 +325,10 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		} else if value, parseErr := strconv.Atoi(weight); parseErr == nil && value >= 1 && value <= 1000 {
 			face.weight = value
 		}
-		if stretch := cssFontStretch(registration.Stretch); stretch > 0 {
-			face.stretch = stretch
+		if stretchMin, stretchMax, ok := cssFontStretchRange(registration.Stretch); ok {
+			face.stretchMin = stretchMin
+			face.stretchMax = stretchMax
+			face.stretch = stretchMin + (stretchMax-stretchMin)/2
 		}
 		face.unicodeRanges = parseSFNTUnicodeRanges(registration.UnicodeRange)
 	}
@@ -399,12 +403,13 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
 		}
-		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, stretch: 200, style: "normal"}
+		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal"}
 		if os2, ok := font.Table("OS/2"); ok {
 			if len(os2) >= 4 {
 				widthClass := int(binary.BigEndian.Uint16(os2[2:4]))
 				if widthClass >= 1 && widthClass <= 9 {
 					face.stretch = [...]int{0, 100, 125, 150, 175, 200, 225, 250, 300, 400}[widthClass]
+					face.stretchMin, face.stretchMax = face.stretch, face.stretch
 				}
 			}
 			if len(os2) >= 6 {
@@ -764,7 +769,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			if sa != sb {
 				return sa < sb
 			}
-			wa, wb := cssFontStretchDistance(stretch, a.stretch), cssFontStretchDistance(stretch, b.stretch)
+			wa, wb := cssFontStretchRangeDistance(stretch, a.stretchMin, a.stretchMax), cssFontStretchRangeDistance(stretch, b.stretchMin, b.stretchMax)
 			if wa != wb {
 				return wa < wb
 			}
@@ -855,6 +860,71 @@ func cssFontStretch(value string) int {
 		return 200
 	}
 	return int(math.Round(parsed * 2))
+}
+
+// cssFontStretchRange parses the @font-face font-stretch descriptor. A
+// single value creates an exact face; two values describe a variable face's
+// inclusive supported range. Invalid descriptors leave the font's intrinsic
+// OS/2 width class untouched.
+func cssFontStretchRange(value string) (int, int, bool) {
+	parts := strings.Fields(strings.TrimSpace(value))
+	if len(parts) < 1 || len(parts) > 2 {
+		return 0, 0, false
+	}
+	minimum, ok := cssFontStretchValue(parts[0])
+	if !ok {
+		return 0, 0, false
+	}
+	maximum := minimum
+	if len(parts) == 2 {
+		maximum, ok = cssFontStretchValue(parts[1])
+		if !ok || maximum < minimum {
+			return 0, 0, false
+		}
+	}
+	return minimum, maximum, true
+}
+
+func cssFontStretchValue(value string) (int, bool) {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "ultra-condensed":
+		return 100, true
+	case "extra-condensed":
+		return 125, true
+	case "condensed":
+		return 150, true
+	case "semi-condensed":
+		return 175, true
+	case "", "normal":
+		return 200, true
+	case "semi-expanded":
+		return 225, true
+	case "expanded":
+		return 250, true
+	case "extra-expanded":
+		return 300, true
+	case "ultra-expanded":
+		return 400, true
+	}
+	number := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(value), "%"))
+	parsed, err := strconv.ParseFloat(number, 64)
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
+		return 0, false
+	}
+	return int(math.Round(parsed * 2)), true
+}
+
+func cssFontStretchRangeDistance(requested, minimum, maximum int) int {
+	if minimum <= 0 || maximum < minimum {
+		return cssFontStretchDistance(requested, 200)
+	}
+	if requested >= minimum && requested <= maximum {
+		return 0
+	}
+	if requested < minimum {
+		return cssFontStretchDistance(requested, minimum)
+	}
+	return cssFontStretchDistance(requested, maximum)
 }
 
 // CSS stretch matching prefers the requested width direction before falling
