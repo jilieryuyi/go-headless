@@ -82501,10 +82501,13 @@ func TestFontContainerNamesFormatOneUsesLanguageTags(t *testing.T) {
 		mutate func([]byte)
 	}{
 		{name: "truncated language-tag count", mutate: func(data []byte) {
-			binary.BigEndian.PutUint32(data[24:28], 28+31)
+			binary.BigEndian.PutUint32(data[24:28], 31)
 		}},
 		{name: "language-tag directory overlaps string storage", mutate: func(data []byte) {
 			binary.BigEndian.PutUint16(data[28+4:28+6], 39)
+		}},
+		{name: "odd UTF-16 language-tag string length", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[28+30+2:28+30+4], 3)
 		}},
 		{name: "language-tag string out of bounds", mutate: func(data []byte) {
 			binary.BigEndian.PutUint16(data[28+30+2+2:28+30+2+4], 0xffff)
