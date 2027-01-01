@@ -40639,3 +40639,20 @@ go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyLis
 gofmt -w font.go font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## SFNT font selection validation and identity follow-up — 2027-01-01
+
+- [x] Ensure every shaped cluster explicitly records its selected face, including clusters using the first configured face; do not rely on a nil-font rasterizer default.
+- [x] Preserve the selected face through TextSourceSpan and display-list paint commands.
+- [x] Correct the test invocation pattern to use `.*` after test-family prefixes; a successful `go test` exit with `[no tests to run]` is not validation.
+- [ ] Await and inspect a local test run that includes the corrected command below. CI results remain ignored.
+
+**Current evidence:** the latest root debug.log was SHA `2a42c82c20acadfc097255cd1bb1a03b9cf15c03` and reported `[no tests to run]`; it predates the page-layout integration and generic-family commits. No test pass is claimed for the current head.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font.go font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
+```
