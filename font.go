@@ -9,6 +9,10 @@ import (
 	"unicode/utf16"
 
 	"golang.org/x/text/encoding/charmap"
+	"golang.org/x/text/encoding/japanese"
+	"golang.org/x/text/encoding/korean"
+	"golang.org/x/text/encoding/simplifiedchinese"
+	"golang.org/x/text/encoding/traditionalchinese"
 )
 
 // FontTable describes a table in a single-face SFNT font.
@@ -236,16 +240,35 @@ func (f *FontContainer) Names() (FontNames, error) {
 				return names, err
 			}
 		case 3:
-			// Windows encoding 0 is the legacy symbol encoding; IDs 2–6
-			// are code-page encodings, not UTF-16. Only Unicode BMP and
-			// UCS-4 records can safely use the UTF-16BE decoder.
-			if encodingID != 1 && encodingID != 10 {
+			// Windows encoding IDs 2–5 are legacy East Asian code pages.
+			// Decode each with its actual mapping instead of treating the
+			// bytes as UTF-16 or silently dropping otherwise usable names.
+			var decodedBytes []byte
+			var decodeErr error
+			switch encodingID {
+			case 1, 10:
+				decoded, decodeErr = decodeUTF16(raw)
+				if decodeErr != nil {
+					return names, decodeErr
+				}
+			case 2:
+				decodedBytes, decodeErr = japanese.ShiftJIS.NewDecoder().Bytes(raw)
+			case 3:
+				decodedBytes, decodeErr = simplifiedchinese.GBK.NewDecoder().Bytes(raw)
+			case 4:
+				decodedBytes, decodeErr = traditionalchinese.Big5.NewDecoder().Bytes(raw)
+			case 5:
+				decodedBytes, decodeErr = korean.EUCKR.NewDecoder().Bytes(raw)
+			default:
+				// Windows symbol encoding (0), Johab (6), and reserved
+				// values are not interpreted as UTF-16.
 				continue
 			}
-			var err error
-			decoded, err = decodeUTF16(raw)
-			if err != nil {
-				return names, err
+			if decodeErr != nil {
+				return names, fmt.Errorf("goheadless: decode Windows name encoding %d: %w", encodingID, decodeErr)
+			}
+			if encodingID >= 2 && encodingID <= 5 {
+				decoded = string(decodedBytes)
 			}
 		case 1:
 			// The Macintosh Roman encoding is not ISO-8859-1. Decode only
