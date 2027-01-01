@@ -7792,10 +7792,11 @@ func parseCSSFontFacesNested(source string, depth int, activeMedia string, activ
 }
 
 func parseCSSFontFace(body string) (CSSFontFace, bool) {
-	// An invalid unicode-range invalidates this @font-face rule rather than
-	// silently turning it into an unrestricted face. Descriptor collection
-	// normally drops invalid declarations for independent fallback, so inspect
-	// this descriptor before consuming the filtered map.
+	// An invalid unicode-range must not silently turn an otherwise
+	// unrestricted @font-face into a match for every character. Descriptor
+	// collection drops invalid declarations while retaining earlier valid
+	// declarations, so only reject when no valid value survived.
+	invalidUnicodeRange := false
 	for _, item := range splitCSS(stripCSSComments(body), ';') {
 		colon := findCSSDeclarationColon(item)
 		if colon < 1 {
@@ -7808,11 +7809,14 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 		value := trimCSSWhitespace(item[colon+1:])
 		if value != "" {
 			if _, valid := parseSFNTUnicodeRangesWithValidity(value); !valid {
-				return CSSFontFace{}, false
+				invalidUnicodeRange = true
 			}
 		}
 	}
 	declarations := parseCSSFontFaceDescriptors(body)
+	if invalidUnicodeRange && declarations["unicode-range"] == "" {
+		return CSSFontFace{}, false
+	}
 	family, ok := parseCSSFontFaceFamilyName(declarations["font-family"])
 	if !ok {
 		return CSSFontFace{}, false
