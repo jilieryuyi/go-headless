@@ -2,7 +2,7 @@
 
 Date: 2027-01-01
 
-Status: IMPLEMENTED; focused local validation pending.
+Status: IMPLEMENTED; regression fixture corrected, focused local validation pending.
 
 ## Finding
 
@@ -18,7 +18,7 @@ Variable font shaping already maps CSS font-style to OpenType ital/slnt coordina
 
 ## Validation
 
-The previous debug.log pulled bcc806a but ran only the prior family/italic/OS2-oblique tests. It did not execute TestSFNTFontSetMatchesVariableWeightAndStretchRanges; that test remains unverified. This new style-axis regression also requires local validation. CI results are ignored.
+The previous debug.log pulled bcc806a but ran only the prior family/italic/OS2-oblique tests. It did not execute TestSFNTFontSetMatchesVariableWeightAndStretchRanges; that test remains unverified. The latest focused run exposed invalid test-fixture axis name IDs (zero); both synthetic fvar fixtures now assign valid custom name IDs. Re-run the focused suite before marking this phase validated. CI results are ignored.
 
 ## Next test command
 
