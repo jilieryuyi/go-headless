@@ -79935,7 +79935,7 @@ func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, family := range []string{"monospace", "MONOSPACE", "Monospace"} {
+	for _, family := range []string{"monospace", "MONOSPACE", "Monospace", "ui-monospace"} {
 		t.Run(family, func(t *testing.T) {
 			shaped, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize: "16px"})
 			if err != nil {
