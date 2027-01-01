@@ -79268,6 +79268,9 @@ func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("shape first-font reference: %v", err)
 	}
+	for i := range firstLatin.Clusters {
+		firstLatin.Clusters[i].Font = first
+	}
 	if !reflect.DeepEqual(latin, firstLatin) {
 		t.Fatalf("first-font selection = %#v, want %#v", latin, firstLatin)
 	}
