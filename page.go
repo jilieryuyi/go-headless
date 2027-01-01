@@ -3477,20 +3477,20 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// been parsed. Font decoding is isolated per resource: a bad font is a
 	// non-fatal resource error and cannot invalidate the document candidate.
 	fontRequests := discoverFontFaceResources(candidate.stylesheets, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
+	baseFontSet, baseFontSetErr := sfntFontSetForRenderConfig(p.baseRenderConfig)
+	if baseFontSetErr != nil {
+		candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: inspect configured local fonts: %w", baseFontSetErr))
+	}
+	localRegistrations, registeredFontFaces := fontFaceLocalRegistrations(
+		candidate.stylesheets, baseFontSet, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+	)
+	candidate.fonts = append(candidate.fonts, localRegistrations...)
 	if len(fontRequests) > 0 {
 		candidate.resources.Resources = append(candidate.resources.Resources, fontRequests...)
 		limit := p.pipeline.maxResourceBytes
 		if limit <= 0 {
 			limit = defaultMaxResourceBytes
 		}
-			baseFontSet, baseFontSetErr := sfntFontSetForRenderConfig(p.baseRenderConfig)
-		if baseFontSetErr != nil {
-			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: inspect configured local fonts: %w", baseFontSetErr))
-		}
-		localRegistrations, registeredFontFaces := fontFaceLocalRegistrations(
-			candidate.stylesheets, baseFontSet, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
-		)
-		candidate.fonts = append(candidate.fonts, localRegistrations...)
 		attemptedFontURLs := make(map[string]struct{})
 		decodedFonts := make(map[string]*FontContainer)
 		for {
