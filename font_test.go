@@ -81314,6 +81314,27 @@ func TestCSSRelativeFontWeightFeedsVariableWghtAxis(t *testing.T) {
 		if got := coordinates["wght"]; got != want {
 			t.Errorf("%s computed weight %q produced wght=%g, want %g", selector, weight, got, want)
 		}
+
+		// Exercise the actual font-set shaping path, not only the coordinate
+		// helper: the resolved axis values must survive onto shaped clusters
+		// so layout and rasterization use the same variable-font instance.
+		fontSet, setErr := NewSFNTFontSet(font)
+		if setErr != nil {
+			t.Fatalf("NewSFNTFontSet: %v", setErr)
+		}
+		shaped, shapeErr := fontSet.ShapeText("A", TextStyle{
+			FontSize:   "16px",
+			FontWeight: weight,
+		})
+		if shapeErr != nil {
+			t.Fatalf("ShapeText(%q): %v", weight, shapeErr)
+		}
+		if len(shaped.Clusters) != 1 {
+			t.Fatalf("ShapeText(%q) returned %d clusters, want 1", weight, len(shaped.Clusters))
+		}
+		if got := shaped.Clusters[0].VariationCoordinates["wght"]; got != want {
+			t.Errorf("ShapeText(%q) cluster wght=%g, want %g (coordinates: %+v)", weight, got, want, shaped.Clusters[0].VariationCoordinates)
+		}
 	}
 }
 
