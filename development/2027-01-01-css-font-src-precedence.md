@@ -302,3 +302,12 @@ Implementation pending local validation.
 
 - [x] Preserve CSS declaration-list recovery: an invalid later duplicate does not erase an earlier valid `unicode-range`; add this regression to the existing SFNT font test file.
 - [ ] Validate the final parser recovery and registered descriptor test corrections locally.
+
+
+## Unicode-range coverage across combining graphemes — 2027-01-01
+
+- [x] Re-read all root `debug*.log` files. Only `debug.log` exists (blob `62120652f10f4528befe54b6a89c565f51d00215`); it pulled through `64ff21552aba04924de84032be5ed465627ab331`, and the focused Unicode-range / registered-descriptor / family-priority suite passed. The test log is recorded in the subsequent `debug test` commit `17a91e8a3738083fb52806e7ab18c70357cde00d`.
+- [x] Add regression coverage proving a combining sequence remains one grapheme, a face whose range covers only the base is ineligible for the entire grapheme, an unrestricted fallback remains eligible, and a face covering both base and combining mark is eligible.
+- [ ] Run gofmt and the focused Unicode-range / grapheme fallback tests locally against this commit. Ignore CI results.
+
+This locks the current atomic-grapheme fallback policy without changing production behavior.
