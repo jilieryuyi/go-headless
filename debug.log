@@ -6,12 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   f3e8d23d6..371b7fef2  main       -> origin/main
-Updating f3e8d23d6..371b7fef2
+   ae93b2177..e0f97ffb4  main       -> origin/main
+Updating ae93b2177..e0f97ffb4
 Fast-forward
- development/2027-01-02-font-stage-4603.md | 10 ++++++----
- inline_text_test.go                       |  9 +++++++++
- 2 files changed, 15 insertions(+), 4 deletions(-)
+ development/2027-01-02-font-stage-4603.md |  7 ++++-
+ development/2027-01-02-font-stage-4604.md | 23 ++++++++++++++++
+ inline_text.go                            | 44 ++++++++++++++++++++++++++++---
+ inline_text_test.go                       | 18 +++++++++++++
+ 4 files changed, 88 insertions(+), 4 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4604.md
 
 ===== exit 0 =====
 
@@ -70,7 +73,9 @@ Fast-forward
 --- PASS: TestFormatTextRunsTextTransformCapitalizesAfterWhitespace (0.00s)
 === RUN   TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak
 --- PASS: TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak (0.00s)
+=== RUN   TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma
+--- PASS: TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.278s
+ok  	github.com/jilieryuyi/go-headless	0.352s
 
 ===== exit 0 =====
