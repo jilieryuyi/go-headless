@@ -6,12 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e296c73ec..9c1e207a3  main       -> origin/main
-Updating e296c73ec..9c1e207a3
+   06ae93220..4087b8bd0  main       -> origin/main
+Updating 06ae93220..4087b8bd0
 Fast-forward
- font_raster.go | 96 ++++++++++++++++++++++++++++++++++++++++++++++++++++------
- font_test.go   | 23 ++++++++++++++
- 2 files changed, 110 insertions(+), 9 deletions(-)
+ font_raster.go | 8 --------
+ 1 file changed, 8 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,13 +18,20 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesGenericMonospaceFamily|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestCSSFontFamilyNamesNormalizeWhitespaceForMatching|TestCSSFontFamilyListKeepsQuotedCommas|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_raster.go:1980:6: isCSSHexDigit redeclared in this block
-	.\css.go:1608:6: other declaration of isCSSHexDigit
-.\font_raster.go:1984:6: isCSSWhitespace redeclared in this block
-	.\css.go:1541:6: other declaration of isCSSWhitespace
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFamily.|TestSFNTFontSet.|TestSFNTGraphemeFallback.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s =====
+=== RUN   TestLayoutWithTextShaperAttachesMeasuredLinesToTextOnlyBlocks
+--- PASS: TestLayoutWithTextShaperAttachesMeasuredLinesToTextOnlyBlocks (0.00s)
+=== RUN   TestLayoutWithTextShaperDoesNotFlattenMixedBlockContent
+--- PASS: TestLayoutWithTextShaperDoesNotFlattenMixedBlockContent (0.00s)
+=== RUN   TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren
+--- PASS: TestLayoutWithTextShaperInterleavesInlineGroupsAndBlockChildren (0.00s)
+=== RUN   TestLayoutWithTextShaperPropagatesHeightToLaterBlockSiblings
+--- PASS: TestLayoutWithTextShaperPropagatesHeightToLaterBlockSiblings (0.00s)
+=== RUN   TestLayoutWithTextShaperIgnoresWhitespaceOnlyFlowGroups
+--- PASS: TestLayoutWithTextShaperIgnoresWhitespaceOnlyFlowGroups (0.01s)
+=== RUN   TestLayoutWithTextShaperRejectsNilShaper
+--- PASS: TestLayoutWithTextShaperRejectsNilShaper (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.093s
 
-===== exit 1 =====
+===== exit 0 =====
