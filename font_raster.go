@@ -617,7 +617,7 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if weightAxis != nil {
 		if _, explicit := coordinates["wght"]; !explicit {
-			weight = float64(cssFontWeight(style.FontWeight))
+			weight = cssFontWeightCoordinate(style.FontWeight)
 			if weight < weightAxis.MinValue {
 				weight = weightAxis.MinValue
 			}
@@ -2305,6 +2305,24 @@ func cssFontWeightRangeDistance(requested, minimum, maximum int) int {
 	return cssFontWeightDistance(requested, maximum)
 }
 
+// cssFontWeightCoordinate preserves fractional CSS font-weight values for
+// variable OpenType wght axes. Face ranking still uses the nearest integer
+// weight class, but the selected variable face receives the requested value.
+func cssFontWeightCoordinate(value string) float64 {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "bold", "bolder":
+		return 700
+	case "lighter":
+		return 300
+	case "", "normal":
+		return 400
+	}
+	weight, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+	if err != nil || math.IsNaN(weight) || math.IsInf(weight, 0) || weight < 1 || weight > 1000 {
+		return 400
+	}
+	return weight
+}
 func cssFontWeight(value string) int {
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "bold":
