@@ -80450,3 +80450,58 @@ func TestSFNTGraphemePrependExcludesU11A3A(t *testing.T) {
 		t.Fatal("U+11A3A has GCB=Other and must not be treated as Prepend")
 	}
 }
+
+func TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB(t *testing.T) {
+	tests := []struct {
+		r rune
+		extend bool
+		spacingMark bool
+	}{
+		{0x0300, true, false}, {0x093c, true, false},
+		{0x09be, true, false}, {0x093e, false, true},
+		{0x0b3e, true, false}, {0x0a03, false, true},
+		{0x200c, true, false}, {0x200d, false, false},
+		{0xfe0f, true, false}, {0x1f3fb, true, false},
+		{0xe0020, false, false}, {0xe0100, true, false},
+		{0x0905, false, false}, {'A', false, false},
+	}
+	for _, tc := range tests {
+		if got := isSFNTGraphemeExtend(tc.r); got != tc.extend {
+			t.Errorf("isSFNTGraphemeExtend(U+%04X) = %v, want %v", tc.r, got, tc.extend)
+		}
+		if got := isSFNTGraphemeSpacingMark(tc.r); got != tc.spacingMark {
+			t.Errorf("isSFNTGraphemeSpacingMark(U+%04X) = %v, want %v", tc.r, got, tc.spacingMark)
+		}
+		if got := isSFNTGraphemeExtendForGB11(tc.r); got != tc.extend {
+			t.Errorf("isSFNTGraphemeExtendForGB11(U+%04X) = %v, want %v", tc.r, got, tc.extend)
+		}
+	}
+	checkRanges := func(name string, ranges []sfntUnicodeRange, contains func(rune) bool) {
+		t.Helper()
+		for i, current := range ranges {
+			if current.first > current.last {
+				t.Fatalf("%s range %d is inverted: %#v", name, i, current)
+			}
+			if i > 0 && ranges[i-1].last >= current.first {
+				t.Fatalf("%s ranges overlap or are unsorted at %d: %#v then %#v", name, i, ranges[i-1], current)
+			}
+			if !contains(current.first) || !contains(current.last) {
+				t.Fatalf("%s range %d endpoints are not searchable: %#v", name, i, current)
+			}
+		}
+	}
+	checkRanges("GCB Extend", graphemeExtendRanges, isSFNTGraphemeExtend)
+	checkRanges("GCB SpacingMark", graphemeSpacingMarkRanges, isSFNTGraphemeSpacingMark)
+}
+
+func TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11(t *testing.T) {
+	input := "A\\u093e"
+	if got, want := splitSFNTGraphemeClusters(input), []string{input}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("SpacingMark attachment = %#v, want %#v", got, want)
+	}
+	input = "👩\\u093e\\u200d💻"
+	want := []string{"👩\\u093e\\u200d", "💻"}
+	if got := splitSFNTGraphemeClusters(input); !reflect.DeepEqual(got, want) {
+		t.Fatalf("GB11 with intervening SpacingMark = %#v, want %#v", got, want)
+	}
+}
