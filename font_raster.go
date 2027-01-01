@@ -1804,7 +1804,7 @@ func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) boo
 		// Join controls and variation selectors affect shaping but are not
 		// independently rendered characters. They must not disqualify a face
 		// whose unicode-range covers the visible base characters in the grapheme.
-		if char == '\u200c' || char == '\u200d' || isUnicodeVariationSelector(char) {
+		if isSFNTDefaultIgnorableControl(char) || isUnicodeVariationSelector(char) {
 			continue
 		}
 		index := sort.Search(len(ranges), func(i int) bool {
