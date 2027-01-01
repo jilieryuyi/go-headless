@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   064273a68..5534eb35d  main       -> origin/main
-Updating 064273a68..5534eb35d
+   d00f2566a..64ff21552  main       -> origin/main
+Updating d00f2566a..64ff21552
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 12 ++++++++++++
- font_test.go                                      | 22 ++++++++++++++++++++++
- 2 files changed, 34 insertions(+)
+ css.go                                            | 24 +++++++++++++++++++++++
+ development/2027-01-01-css-font-src-precedence.md | 14 +++++++++++++
+ font_test.go                                      | 14 +++++++++----
+ 3 files changed, 48 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,8 +22,7 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors|TestSFNTFontSetHonorsCSSFontFamilyListPriority|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetMatchesCSSStretchBeforeStyle|TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme|TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
-    font_test.go:79257: CSS @font-face accepted an invalid unicode-range descriptor
---- FAIL: TestSFNTFontSetHonorsCSSUnicodeRange (0.02s)
+--- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
 --- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSStretchBeforeStyle
@@ -33,18 +33,14 @@ Fast-forward
 --- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.00s)
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face
-    font_test.go:81600: ShapeText({FontFamily:Web Family FontSize: FontWeight: FontStyle: FontStretch: LineHeight: Color: WhiteSpace: TextAlign: Direction: TextTransform: VerticalAlign: Visibility:}): goheadless: invalid font size
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor
-    font_test.go:81600: ShapeText({FontFamily:Web Family FontSize: FontWeight: FontStyle:italic FontStretch: LineHeight: Color: WhiteSpace: TextAlign: Direction: TextTransform: VerticalAlign: Visibility:}): goheadless: invalid font size
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor
-    font_test.go:81600: ShapeText({FontFamily:Web Family FontSize: FontWeight:700 FontStyle: FontStretch: LineHeight: Color: WhiteSpace: TextAlign: Direction: TextTransform: VerticalAlign: Visibility:}): goheadless: invalid font size
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor
-    font_test.go:81600: ShapeText({FontFamily:Web Family FontSize: FontWeight: FontStyle: FontStretch:75% LineHeight: Color: WhiteSpace: TextAlign: Direction: TextTransform: VerticalAlign: Visibility:}): goheadless: invalid font size
---- FAIL: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors (0.00s)
-    --- FAIL: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face (0.00s)
-    --- FAIL: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor (0.00s)
-    --- FAIL: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
-    --- FAIL: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
+--- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
 === RUN   TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority
 --- PASS: TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSFontFamilyListPriority
@@ -53,8 +49,7 @@ Fast-forward
 --- PASS: TestSFNTFontSetHonorsCSSFontFamilyListPriority (0.00s)
     --- PASS: TestSFNTFontSetHonorsCSSFontFamilyListPriority/later_family_beats_earlier_registered_fallback (0.00s)
     --- PASS: TestSFNTFontSetHonorsCSSFontFamilyListPriority/first_available_family_wins (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	1.455s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.150s
 
-===== exit 1 =====
+===== exit 0 =====
