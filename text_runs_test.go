@@ -10,7 +10,7 @@ import (
 func TestDocumentTextRunsPreserveTextAndComputedInheritedStyle(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><head><style>
-body { font-family: sans-serif; font-size: 18px; color: navy; white-space: pre-wrap; }
+body { font-family: sans-serif; font-size: 18px; color: navy; white-space: pre-wrap; font-variation-settings: "wght" 650; }
 strong { font-weight: 700; }
 .hidden { display: none; }
 .invisible { visibility: hidden; }
@@ -34,6 +34,9 @@ strong { font-weight: 700; }
 	}
 	if runs[1].Style.FontWeight != "700" {
 		t.Fatalf("strong font weight = %q, want 700", runs[1].Style.FontWeight)
+	}
+	if runs[0].Style.FontVariationSettings != `"wght" 650` || runs[1].Style.FontVariationSettings != `"wght" 650` {
+		t.Fatalf("inherited font-variation-settings values = %q/%q", runs[0].Style.FontVariationSettings, runs[1].Style.FontVariationSettings)
 	}
 	if runs[0].Style.FontOpticalSizing != "auto" || runs[1].Style.FontOpticalSizing != "auto" {
 		t.Fatalf("inherited font-optical-sizing values = %q/%q, want auto/auto", runs[0].Style.FontOpticalSizing, runs[1].Style.FontOpticalSizing)
