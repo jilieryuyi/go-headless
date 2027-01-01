@@ -79619,7 +79619,7 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	}
 
 	escaped := parseCSSFontFamilyList("Example\\, Serif, 'Quoted\\, Family', Example\\2c Serif")
-	escapedWant := []string{"Example, Serif", "Quoted, Family", "Example, Serif"}
+	escapedWant := []string{"Example, Serif", "Quoted, Family", "Example,Serif"}
 	if !reflect.DeepEqual(escaped, escapedWant) {
 		t.Fatalf("escaped CSS font families = %#v, want %#v", escaped, escapedWant)
 	}
