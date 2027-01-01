@@ -691,7 +691,7 @@ func parseCSSFontVariationSettings(value string) (map[string]float64, error) {
 		quote := component[0]
 		end := -1
 		for i := 1; i < len(component); i++ {
-			if component[i] == '\\\\' {
+			if component[i] == '\\' {
 				i++
 				continue
 			}
