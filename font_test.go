@@ -49628,7 +49628,10 @@ func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
 		panic("invalid test gvar delta fixture")
 	}
 	dataOffset := 10 // glyph header plus one embedded one-axis peak tuple
-	payloadSize := 3 + 2*len(xDeltas)
+	// With neither shared nor private point numbers, gvar implicitly applies
+	// the tuple to every outline and phantom point. There is no point-count
+	// sentinel in this form: the payload begins with the X-delta run.
+	payloadSize := 2 + 2*len(xDeltas)
 	data := make([]byte, dataOffset+payloadSize)
 	binary.BigEndian.PutUint16(data[0:2], 1)
 	binary.BigEndian.PutUint16(data[2:4], uint16(dataOffset))
@@ -49636,10 +49639,6 @@ func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
 	binary.BigEndian.PutUint16(data[6:8], gvarTupleEmbeddedPeak)
 	binary.BigEndian.PutUint16(data[8:10], 0x4000)
 	pos := dataOffset
-	// A zero point count selects every outline and phantom point. Each
-	// coordinate stream then starts with a packed-delta run control byte.
-	data[pos] = 0
-	pos++
 	data[pos] = byte(len(xDeltas) - 1)
 	pos++
 	for _, delta := range xDeltas {
