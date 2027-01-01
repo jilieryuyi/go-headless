@@ -263,11 +263,13 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // one face per supported grapheme cluster, then shapes contiguous same-face
 // runs so kerning and OpenType substitutions remain available within a run.
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
-// Downloaded SFNT @font-face resources can be registered with CSS descriptors;
-// local fonts, compressed web-font formats, and full UAX #29 segmentation remain unsupported.
+// Downloaded SFNT @font-face resources and configured local() aliases can be
+// registered with CSS descriptors; compressed web-font formats and full UAX
+// #29 segmentation remain unsupported.
 type sfntFaceInfo struct {
 	family            string
 	subfamily         string
+	postScriptName    string
 	genericFamily     string
 	weight            int
 	weightMin         int
@@ -491,7 +493,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
 		}
-		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal"}
+		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, postScriptName: names.PostScriptName, weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal"}
 		hasOS2StyleSelection := false
 		if os2, ok := font.Table("OS/2"); ok {
 			if len(os2) >= 4 {

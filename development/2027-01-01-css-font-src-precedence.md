@@ -629,3 +629,14 @@ go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfigured
 - [ ] Run gofmt and focused SFNT name / local() navigation tests against the exact commit; inspect root `debug.log` and all visible `debug*.log` files and correlate the pulled source SHA. Ignore CI results.
 
 **Status:** Production implementation and regression committed; local validation pending. `local()` remains limited to fonts explicitly configured in the browser's SFNT font set; operating-system font discovery is not included.
+
+
+## Cache SFNT PostScript metadata in the immutable face set — 2027-01-01
+
+- [x] Reuse the PostScript name already parsed by `NewSFNTFontSet`; store it in immutable `sfntFaceInfo`.
+- [x] Remove repeated `FontContainer.Names()` / name-table copying and decoding from every CSS `local()` candidate comparison.
+- [x] Add a focused assertion to the existing font-set matching test that the PostScript name is cached correctly.
+- [x] Correct the SFNTFontSet capability comment: configured `local()` aliases are supported; only host font discovery remains unsupported.
+- [ ] Run gofmt and focused SFNT font-set plus local() navigation tests against current `main`; inspect root debug logs and correlate the pulled source SHA. Ignore CI.
+
+**Status:** Optimization and regression committed; local validation pending. No host-installed font enumeration is introduced.

@@ -79866,9 +79866,15 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	if !strings.EqualFold(regularNames.Family, boldNames.Family) {
 		t.Fatalf("Go font fixture families differ: %q vs %q", regularNames.Family, boldNames.Family)
 	}
+	if regularNames.PostScriptName == "" || boldNames.PostScriptName == "" {
+		t.Fatalf("Go font fixture PostScript names missing: regular=%+v bold=%+v", regularNames, boldNames)
+	}
 	set, err := NewSFNTFontSet(bold, regular)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got := set.faces[1].postScriptName; !strings.EqualFold(got, regularNames.PostScriptName) {
+		t.Fatalf("cached PostScript name = %q, want %q", got, regularNames.PostScriptName)
 	}
 	family := "'" + regularNames.Family + "', serif"
 	normal, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize: "16px", FontWeight: "400", FontStyle: "normal"})
