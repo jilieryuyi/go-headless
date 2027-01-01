@@ -1609,10 +1609,21 @@ func cssFontFaceSourceSupportsSFNT(source CSSFontFaceSource) bool {
 	format := strings.ToLower(strings.TrimSpace(source.Format))
 	switch format {
 	case "", "truetype", "opentype", "sfnt":
-		return true
 	default:
 		return false
 	}
+	// This renderer currently implements variable-font technology hints only.
+	// A src candidate requiring any other technology must be skipped rather
+	// than loaded as though its advanced features were understood.
+	for _, technology := range source.Tech {
+		switch strings.ToLower(strings.TrimSpace(technology)) {
+		case "variations":
+			// Supported by the SFNT variation-axis implementation.
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer, viewport ...int) []sfntFontRegistration {
