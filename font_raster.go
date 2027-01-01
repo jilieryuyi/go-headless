@@ -2261,13 +2261,14 @@ func cssFontStyleRangeDistance(requested, available string, availableMin, availa
 			if availableMin > availableMax {
 				availableMin, availableMax = availableMax, availableMin
 			}
-			if requestedMin >= availableMin && requestedMax <= availableMax {
+			// A requested oblique-angle interval matches any face whose
+			// supported interval overlaps it. Requiring full containment would
+			// incorrectly rank a partially overlapping variable face below a
+			// non-overlapping face.
+			if math.Max(requestedMin, availableMin) <= math.Min(requestedMax, availableMax) {
 				return 0
 			}
 			gap := math.Max(availableMin-requestedMax, requestedMin-availableMax)
-			if gap < 0 {
-				gap = 0
-			}
 			return 1 + int(math.Round(gap*1000))
 		case "italic":
 			return 91000
