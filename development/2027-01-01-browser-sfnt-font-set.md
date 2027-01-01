@@ -51,3 +51,19 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `c44865973822add53e31067f194c561e98d2ddcd` — add missing context import for the processor regression.
 
 **Status:** IN_PROGRESS — implementation committed; local validation pending. Ignore CI results.
+
+
+## CSS @font-face parser quote regression — 2027-01-01
+
+- [x] Read the root `debug.log`: `gofmt` failed at three malformed apostrophe rune literals in the new font-face parser, and the focused test command consequently failed at compile time.
+- [x] Correct the three quote checks in font-family, local(), and format() parsing.
+- [x] Add a regression for single-quoted family names, local font names, URLs, and format descriptors in the existing `css_test.go`.
+- [ ] Run gofmt and the focused CSS font-face tests locally; correlate the next root debug log with this fix.
+
+**Failure log:** root `debug.log`, 2258 bytes, blob `0c91e47190116c2b1df8ce25053d28047aeed0e6`. The log includes a successful pull to `b7c9afd1`, then gofmt exit 2 and focused test exit 1 due to syntax errors in `css.go`; it does not show passing tests.
+
+**Fix commits:**
+- `fd33ebc6ce30c227091eb4d92006517014dfbd28` — fix three CSS font-face quote escapes.
+- `407f7f089c701586d0228ee74a359c128518defd` — add single-quoted source regression.
+
+**Status:** IN_PROGRESS — compile fix and regression committed; local validation pending. Ignore CI results.
