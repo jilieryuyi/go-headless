@@ -110,3 +110,13 @@ The missing U+113D1 entry caused GB9b to split a Tulu-Tigalari repha from its fo
 - [x] Fix the Tulu-Tigalari U+113D1 test literals: Go's \u escape accepts exactly four hexadecimal digits, so this code point must use the eight-digit \U form.
 - [x] Correct both the test input and rune assertion to encode U+113D1 accurately.
 - [ ] Re-run focused grapheme tests and the full suite; verify the next debug log points to this revision.
+
+
+## Unicode 17 GCB Control and Prepend audit — 2027-01-01
+
+- [x] Replace the General_Category Cc/Cf approximation with the exact 26 Unicode 17.0.0 GCB=Control ranges, including reserved code points.
+- [x] Remove U+11A3A from the Prepend predicate; Unicode 17 GraphemeBreakProperty.txt assigns no Prepend property to it (it is GCB=Other).
+- [x] Correct the earlier mistaken U+11A3A test expectation and add Control table boundary/order checks.
+- [ ] Run focused grapheme tests and the full local Go suite; inspect the next root debug*.log against the tested revision.
+
+This avoids relying on the Go toolchain's Unicode General_Category tables for UAX #29 Control classification. Unicode 17.0.0 GraphemeBreakProperty.txt is the source of truth.
