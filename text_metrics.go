@@ -25,6 +25,11 @@ type ShapedCluster struct {
 	// shapers that do not expose font identity; SFNT fallback runs set it so
 	// shaped glyphs are rasterized with the same face used for shaping.
 	Font *FontContainer
+	// VariationCoordinates records the user-space variation instance used to
+	// shape this glyph. SFNT fallback runs set it per face so rasterization
+	// applies the same variable-font instance even when fallback faces expose
+	// different axis ranges.
+	VariationCoordinates map[string]float64
 	// LigatureComponents preserves source-cluster text for each GSUB ligature component.
 	LigatureComponents []string
 	// LigatureSpanContinuation marks a cluster retained inside the source span
