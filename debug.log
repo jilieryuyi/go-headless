@@ -6,13 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   76b81e31a..ce9a00897  main       -> origin/main
-Updating 76b81e31a..ce9a00897
+   2a17faf21..5d65bedb9  main       -> origin/main
+Updating 2a17faf21..5d65bedb9
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 16 ++++++++++++++--
- font_shaper.go                                  | 10 ++++++++--
- font_test.go                                    | 15 +++++++++++++++
- 3 files changed, 37 insertions(+), 4 deletions(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 23 ++++++++++++++++++-----
+ font_raster.go                                  |  9 ++++++++-
+ font_shaper.go                                  |  7 ++++++-
+ font_test.go                                    | 24 ++++++++++++++++++++++++
+ 4 files changed, 56 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,7 +22,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	32.821s
+ok  	github.com/jilieryuyi/go-headless	33.048s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -35,18 +36,18 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go font_raster.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph|TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors|TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs|TestSFNTFontSet.|TestSFNTGrapheme.)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs
---- PASS: TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme|TestSFNTFontSet.|TestSFNTGrapheme.|TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph|TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph
 --- PASS: TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph (0.00s)
 === RUN   TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors
 --- PASS: TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors (0.00s)
+=== RUN   TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme
+--- PASS: TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.068s
+ok  	github.com/jilieryuyi/go-headless	0.082s
 
 ===== exit 0 =====
