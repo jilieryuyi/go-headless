@@ -79991,6 +79991,44 @@ func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bold, err := ParseFontContainer(gomono.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name       string
+		firstWeight int
+		secondWeight int
+		want       *FontContainer
+	}{
+		{name: "400 before 500", firstWeight: 400, secondWeight: 500, want: bold},
+		{name: "500 before 400", firstWeight: 500, secondWeight: 400, want: bold},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			set, setErr := NewSFNTFontSet(regular, bold)
+			if setErr != nil {
+				t.Fatal(setErr)
+			}
+			for i := range set.faces {
+				set.faces[i].family = "Directional Weight Match"
+			}
+			set.faces[0].weightMinExact, set.faces[0].weightMaxExact = float64(tc.firstWeight), float64(tc.firstWeight)
+			set.faces[1].weightMinExact, set.faces[1].weightMaxExact = float64(tc.secondWeight), float64(tc.secondWeight)
+
+			order := set.fontsForStyle(TextStyle{FontFamily: "Directional Weight Match", FontWeight: "450"})
+			if len(order) != 2 || set.fonts[order[0]] != tc.want {
+				t.Fatalf("weight 450 face order = %v, want %p first", order, tc.want)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
