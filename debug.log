@@ -6,39 +6,43 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e3584913e..2bae0d069  main       -> origin/main
-Updating e3584913e..2bae0d069
+   272431d45..7de7c1acf  main       -> origin/main
+Updating 272431d45..7de7c1acf
 Fast-forward
- css.go                                            | 85 ++++++++++++++++++++---
- development/2027-01-01-css-font-src-precedence.md | 17 +++++
- page_pipeline_test.go                             |  2 +
- 3 files changed, 96 insertions(+), 8 deletions(-)
+ css.go                                            | 12 ++++++------
+ development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
+ 2 files changed, 17 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go page_pipeline_test.go =====
-css.go:7887:19: illegal rune literal
-css.go:7889:58: illegal rune literal
-css.go:7889:81: illegal rune literal
-css.go:7889:104: illegal rune literal
-css.go:7933:26: illegal rune literal
-css.go:7940:25: illegal rune literal
-css.go:7948:19: illegal rune literal
-css.go:7950:59: illegal rune literal
-css.go:7950:83: illegal rune literal
-css.go:7950:107: illegal rune literal
 
-===== exit 2 =====
+===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceAcceptsUnquotedFamilyNames|TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSFontFaceExtractionAcceptsSingleQuotedStrings|TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues|TestCSSStylesheetProcessorExposesFontFaces)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\css.go:7887:19: more than one character in rune literal
-.\css.go:7889:58: more than one character in rune literal
-.\css.go:7933:26: more than one character in rune literal
-.\css.go:7940:25: more than one character in rune literal
-.\css.go:7948:19: more than one character in rune literal
-.\css.go:7950:59: more than one character in rune literal
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
+--- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
+=== RUN   TestCSSFontFaceExtractionAcceptsSingleQuotedStrings
+--- PASS: TestCSSFontFaceExtractionAcceptsSingleQuotedStrings (0.00s)
+=== RUN   TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues
+--- PASS: TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues (0.00s)
+=== RUN   TestCSSStylesheetProcessorExposesFontFaces
+--- PASS: TestCSSStylesheetProcessorExposesFontFaces (0.00s)
+=== RUN   TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues
+--- PASS: TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues (0.00s)
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/single_identifier
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/multiple_identifiers
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/hyphenated_identifiers
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_literal_space
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/hex_escaped_space
+--- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/single_identifier (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/multiple_identifiers (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/hyphenated_identifiers (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_literal_space (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/hex_escaped_space (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.955s
 
-===== exit 1 =====
+===== exit 0 =====
