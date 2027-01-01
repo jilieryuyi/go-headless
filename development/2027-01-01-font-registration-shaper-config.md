@@ -73,3 +73,16 @@
 - [x] The focused SFNT fallback / variation-coordinate tests passed, including `TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace`.
 - [x] `gofmt -w font_raster.go font_test.go` completed successfully.
 - [x] CI results ignored as requested.
+
+
+## Follow-up — retain the supported subset of mixed variation settings (2027-01-01)
+
+- [x] Add a focused regression in the existing `font_test.go`: a fallback face exposing `wdth` but not `wght` must retain `wdth=125` while dropping `wght=650`.
+- [x] Keep this as a helper-level fixture so the test isolates axis intersection independently of rasterizer outline behavior.
+- [ ] Run gofmt and the focused variation/fallback tests.
+- [ ] Run the full local Go suite after focused tests pass.
+- [ ] Read all root `debug*.log` files and verify they include the resulting commit; ignore CI results.
+
+**Implementation commit:** `b7f988f`.
+
+**Status:** Regression committed to `main`; local validation pending.
