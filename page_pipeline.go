@@ -1550,12 +1550,13 @@ func isNilStylesheetProcessor(processor StylesheetProcessor) bool {
 
 // StylesheetModel is the parsed CSS payload attached to a candidate document.
 type StylesheetModel struct {
-	Href    *url.URL
-	Source  string
-	Order   int
-	Inline  bool
-	Imports []CSSImport
-	rules   []cssRule
+	Href      *url.URL
+	Source    string
+	Order     int
+	Inline    bool
+	Imports   []CSSImport
+	FontFaces []CSSFontFace
+	rules     []cssRule
 }
 
 // StylesheetProcessor must be a pure parsing boundary; implementations do no I/O.
