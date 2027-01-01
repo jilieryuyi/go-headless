@@ -82674,6 +82674,71 @@ func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
 	}
 }
 
+func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
+	makeFont := func(records []struct {
+		encoding uint16
+		value    []byte
+	}) *FontContainer {
+		const recordSize = 12
+		stringOffset := 6 + len(records)*recordSize
+		nameTable := make([]byte, stringOffset)
+		binary.BigEndian.PutUint16(nameTable[0:2], 0)
+		binary.BigEndian.PutUint16(nameTable[2:4], uint16(len(records)))
+		binary.BigEndian.PutUint16(nameTable[4:6], uint16(stringOffset))
+		storage := make([]byte, 0)
+		for i, item := range records {
+			record := nameTable[6+i*recordSize : 6+(i+1)*recordSize]
+			binary.BigEndian.PutUint16(record[0:2], 3)
+			binary.BigEndian.PutUint16(record[2:4], item.encoding)
+			binary.BigEndian.PutUint16(record[4:6], 0x0409)
+			binary.BigEndian.PutUint16(record[6:8], 1)
+			binary.BigEndian.PutUint16(record[8:10], uint16(len(item.value)))
+			binary.BigEndian.PutUint16(record[10:12], uint16(len(storage)))
+			storage = append(storage, item.value...)
+		}
+		nameTable = append(nameTable, storage...)
+		fontData := make([]byte, 28+len(nameTable))
+		copy(fontData[:4], "\x00\x01\x00\x00")
+		binary.BigEndian.PutUint16(fontData[4:6], 1)
+		copy(fontData[12:16], "name")
+		binary.BigEndian.PutUint32(fontData[20:24], 28)
+		binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+		copy(fontData[28:], nameTable)
+		font, err := ParseFontContainer(fontData)
+		if err != nil {
+			t.Fatalf("ParseFontContainer: %v", err)
+		}
+		return font
+	}
+	utf16Name := []byte{0, 'F', 0, 'a', 0, 'm', 0, 'i', 0, 'l', 0, 'y'}
+	for _, encoding := range []uint16{0, 2, 3, 4, 5, 6, 7, 9} {
+		t.Run(fmt.Sprintf("unsupported_encoding_%d", encoding), func(t *testing.T) {
+			font := makeFont([]struct {
+				encoding uint16
+				value    []byte
+			}{{encoding: encoding, value: utf16Name}})
+			names, err := font.Names()
+			if err != nil {
+				t.Fatalf("Names: %v", err)
+			}
+			if names.Family != "" {
+				t.Fatalf("unsupported Windows encoding %d produced family %q", encoding, names.Family)
+			}
+		})
+	}
+	font := makeFont([]struct {
+		encoding uint16
+		value    []byte
+		}{{encoding: 0, value: utf16Name}, {encoding: 1, value: utf16Name}})
+	names, err := font.Names()
+	if err != nil {
+		t.Fatalf("Names with Unicode fallback: %v", err)
+	}
+	if names.Family != "Family" {
+		t.Fatalf("family = %q, want Unicode-encoded fallback %q", names.Family, "Family")
+	}
+}
+
 func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 	tests := []struct {
 		name         string
