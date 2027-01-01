@@ -81219,30 +81219,46 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Give only the primary face a variable weight axis. The fallback face is
-	// intentionally static, as is common in mixed-family font stacks.
-	fvar := make([]byte, 36)
-	binary.BigEndian.PutUint16(fvar[0:2], 1)
-	binary.BigEndian.PutUint16(fvar[4:6], 16)
-	binary.BigEndian.PutUint16(fvar[6:8], 2)
-	binary.BigEndian.PutUint16(fvar[8:10], 1)
-	binary.BigEndian.PutUint16(fvar[10:12], 20)
-	copy(fvar[16:20], "wght")
-	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
-	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
-	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
-	binary.BigEndian.PutUint16(fvar[34:36], 256)
-	primary.data = append(primary.data, fvar...)
+	// The primary face exposes wght while the fallback face exposes wdth.
+	// Both faces are variable, but neither supports the other's axis.
+	primaryFvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(primaryFvar[0:2], 1)
+	binary.BigEndian.PutUint16(primaryFvar[4:6], 16)
+	binary.BigEndian.PutUint16(primaryFvar[6:8], 2)
+	binary.BigEndian.PutUint16(primaryFvar[8:10], 1)
+	binary.BigEndian.PutUint16(primaryFvar[10:12], 20)
+	copy(primaryFvar[16:20], "wght")
+	binary.BigEndian.PutUint32(primaryFvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(primaryFvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(primaryFvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(primaryFvar[34:36], 256)
+	primary.data = append(primary.data, primaryFvar...)
 	primary.tables["fvar"] = FontTable{
-		Offset: uint32(len(primary.data) - len(fvar)),
-		Length: uint32(len(fvar)),
+		Offset: uint32(len(primary.data) - len(primaryFvar)),
+		Length: uint32(len(primaryFvar)),
+	}
+	fallbackFvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fallbackFvar[0:2], 1)
+	binary.BigEndian.PutUint16(fallbackFvar[4:6], 16)
+	binary.BigEndian.PutUint16(fallbackFvar[6:8], 2)
+	binary.BigEndian.PutUint16(fallbackFvar[8:10], 1)
+	binary.BigEndian.PutUint16(fallbackFvar[10:12], 20)
+	copy(fallbackFvar[16:20], "wdth")
+	binary.BigEndian.PutUint32(fallbackFvar[20:24], 50<<16)
+	binary.BigEndian.PutUint32(fallbackFvar[24:28], 100<<16)
+	binary.BigEndian.PutUint32(fallbackFvar[28:32], 200<<16)
+	binary.BigEndian.PutUint16(fallbackFvar[34:36], 256)
+	fallback.data = append(fallback.data, fallbackFvar...)
+	fallback.tables["fvar"] = FontTable{
+		Offset: uint32(len(fallback.data) - len(fallbackFvar)),
+		Length: uint32(len(fallbackFvar)),
 	}
 
 	set, err := NewSFNTFontSet(primary, fallback)
 	if err != nil {
 		t.Fatal(err)
 	}
-	set.shaper = SFNTShaper{VariationCoordinates: map[string]float64{"wght": 650}}
+	set.shaper = SFNTShaper{VariationCoordinates: map[string]float64{"wght": 650, "wdth": 125}}
 
 	var fallbackRune rune
 	for candidate := rune(0x2000); candidate <= 0x2fff; candidate++ {
@@ -81261,7 +81277,7 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 	style := TextStyle{FontSize: "16px"}
 	shaped, err := set.ShapeText(input, style)
 	if err != nil {
-		t.Fatalf("ShapeText with mixed variable/static faces: %v", err)
+		t.Fatalf("ShapeText with mixed variable faces: %v", err)
 	}
 	if len(shaped.Clusters) != 3 {
 		t.Fatalf("mixed fallback shaping returned %d clusters, want 3: %#v", len(shaped.Clusters), shaped.Clusters)
@@ -81271,16 +81287,20 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 		if cluster.Font != wantFont {
 			t.Errorf("cluster %d font = %p, want %p", i, cluster.Font, wantFont)
 		}
-		if wantFont == primary && cluster.VariationCoordinates["wght"] != 650 {
-			t.Errorf("primary cluster %d coordinates = %#v, want wght=650", i, cluster.VariationCoordinates)
+		if wantFont == primary {
+			if cluster.VariationCoordinates["wght"] != 650 || len(cluster.VariationCoordinates) != 1 {
+				t.Errorf("primary cluster %d coordinates = %#v, want only wght=650", i, cluster.VariationCoordinates)
+			}
 		}
-		if wantFont == fallback && len(cluster.VariationCoordinates) != 0 {
-			t.Errorf("static fallback cluster inherited primary coordinates: %#v", cluster.VariationCoordinates)
+		if wantFont == fallback {
+			if cluster.VariationCoordinates["wdth"] != 125 || len(cluster.VariationCoordinates) != 1 {
+				t.Errorf("fallback cluster %d coordinates = %#v, want only wdth=125", i, cluster.VariationCoordinates)
+			}
 		}
 	}
 	mask, err := set.RasterizeShapedText(input, style, shaped)
 	if err != nil {
-		t.Fatalf("RasterizeShapedText with mixed variable/static faces: %v", err)
+		t.Fatalf("RasterizeShapedText with mixed variable faces: %v", err)
 	}
 	if mask == nil || mask.Bounds().Empty() {
 		t.Fatalf("mixed variable/static fallback rasterization returned an empty mask: %#v", mask)
