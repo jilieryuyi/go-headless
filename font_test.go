@@ -82529,3 +82529,77 @@ func TestFontContainerNamesFormatOneUsesLanguageTags(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	encodeUTF16 := func(value string) []byte {
+		encoded := make([]byte, 0, len(value)*2)
+		for _, char := range value {
+			encoded = append(encoded, byte(char>>8), byte(char))
+		}
+		return encoded
+	}
+	nameRecords := []struct {
+		nameID   uint16
+		language uint16
+		value    string
+	}{
+		{nameID: 16, language: 0x8000, value: "Famille"},
+		{nameID: 16, language: 0x8001, value: "Family"},
+		{nameID: 17, language: 0x8000, value: "Normal"},
+		{nameID: 17, language: 0x8001, value: "Regular"},
+	}
+	const recordCount = 4
+	const stringOffset = 6 + recordCount*12 + 2 + 2*4
+	nameTable := make([]byte, stringOffset)
+	put16(nameTable, 0, 1)
+	put16(nameTable, 2, recordCount)
+	put16(nameTable, 4, stringOffset)
+	put16(nameTable, 6+recordCount*12, 2)
+	storage := make([]byte, 0)
+	for i, item := range nameRecords {
+		record := nameTable[6+i*12 : 18+i*12]
+		put16(record, 0, 3)
+		put16(record, 2, 1)
+		put16(record, 4, item.language)
+		put16(record, 6, item.nameID)
+		encoded := encodeUTF16(item.value)
+		put16(record, 8, uint16(len(encoded)))
+		put16(record, 10, uint16(len(storage)))
+		storage = append(storage, encoded...)
+	}
+	for i, tag := range []string{"fr-FR", "en-US"} {
+		record := nameTable[6+recordCount*12+2+i*4 : 6+recordCount*12+2+(i+1)*4]
+		encoded := encodeUTF16(tag)
+		put16(record, 0, uint16(len(encoded)))
+		put16(record, 2, uint16(len(storage)))
+		storage = append(storage, encoded...)
+	}
+	nameTable = append(nameTable, storage...)
+
+	fontData := make([]byte, 28+len(nameTable))
+	copy(fontData[:4], "\x00\x01\x00\x00")
+	put16(fontData, 4, 1)
+	copy(fontData[12:16], "name")
+	binary.BigEndian.PutUint32(fontData[20:24], 28)
+	binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+	copy(fontData[28:], nameTable)
+
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("ParseFontContainer: %v", err)
+	}
+	names, err := font.Names()
+	if err != nil {
+		t.Fatalf("Names: %v", err)
+	}
+	if names.Family != "Family" {
+		t.Errorf("typographic family = %q, want en-US name ID 16 %q", names.Family, "Family")
+	}
+	if names.Subfamily != "Regular" {
+		t.Errorf("typographic subfamily = %q, want en-US name ID 17 %q", names.Subfamily, "Regular")
+	}
+}
