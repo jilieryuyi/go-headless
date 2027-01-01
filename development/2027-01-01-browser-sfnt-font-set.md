@@ -206,8 +206,10 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [x] Trace the issue to `parseSFNTUnicodeRanges`: the six-hex-digit length guard was applied to the entire token before distinguishing a single code point from an interval. Valid CSS intervals such as `U+0041-005A` (9 characters) and `U+10000-10FFFF` (13 characters) were rejected.
 - [x] Move the six-digit bound into the wildcard and single-code-point branches; interval endpoints retain their individual six-digit validation.
 - [x] Add an interval-plus-singleton regression assertion to the existing `TestSFNTFontSetHonorsCSSUnicodeRange` test in `font_test.go`.
-- [ ] Run gofmt and the focused unicode-range regression; inspect the next root log and correlate its pulled source SHA.
+- [x] Validate the parser fix from root `debug.log` blob `6792fc60ec74026284561b7e0d8d1a61a487b120`: pull reached `84860ed06`, gofmt exited 0, and `TestSFNTFontSetHonorsCSSUnicodeRange` passed.
+- [x] Extend the existing parser assertion to cover `U+10000-10FFFF`, the maximum valid supplementary-plane interval.
+- [ ] Re-run the focused regression after this supplementary-plane assertion update.
 
-**Status:** FIX COMMITTED; focused local validation pending. Previous log is a behavioral regression failure, not a passing test. Ignore CI results.
+**Status:** Parser correction validated; supplementary-plane regression committed and local validation pending. Ignore CI results.
 
 **Commits:** `8869d418cc49e2a711aacfc542e6f5d957bb4493` (parser fix), `c3a666f1ffd4e9c68f06da4eced37edc302c32de` (regression assertion).
