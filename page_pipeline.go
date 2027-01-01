@@ -1820,19 +1820,7 @@ func fontFaceLocalRegistrations(
 				if localName == "" {
 					continue
 				}
-				var matched *FontContainer
-				for i, candidate := range available.fonts {
-					if candidate == nil || i >= len(available.faces) {
-						continue
-					}
-					info := available.faces[i]
-					if strings.EqualFold(localName, info.localFamilyName) ||
-						(info.localFullName != "" && strings.EqualFold(localName, info.localFullName)) ||
-						(info.localPostScriptName != "" && strings.EqualFold(localName, info.localPostScriptName)) {
-						matched = candidate
-						break
-					}
-				}
+				matched := available.localFont(localName)
 				if matched == nil {
 					continue
 				}

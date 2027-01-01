@@ -472,9 +472,10 @@ func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRe
 }
 
 type SFNTFontSet struct {
-	fonts  []*FontContainer
-	faces  []sfntFaceInfo
-	shaper SFNTShaper
+	fonts        []*FontContainer
+	faces        []sfntFaceInfo
+	localNames   map[string]int
+	shaper       SFNTShaper
 }
 
 // NewSFNTFontSet validates and copies an ordered list of fallback fonts.
@@ -598,7 +599,44 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		set.fonts[i] = font
 		set.faces[i] = face
 	}
+	set.localNames = make(map[string]int, len(set.faces)*3)
+	for i, face := range set.faces {
+		for _, name := range []string{face.localFamilyName, face.localFullName, face.localPostScriptName} {
+			if name == "" {
+				continue
+			}
+			key := strings.ToLower(name)
+			if _, exists := set.localNames[key]; !exists {
+				// Keep the first configured font when aliases collide, matching
+				// the ordered linear scan used by local() resolution.
+				set.localNames[key] = i
+			}
+		}
+	}
 	return set, nil
+}
+
+// localFont resolves a configured local() name to the earliest matching face.
+// The index is immutable after construction and is safe for concurrent reads.
+func (s *SFNTFontSet) localFont(name string) *FontContainer {
+	if s == nil || len(s.fonts) == 0 || len(s.faces) != len(s.fonts) {
+		return nil
+	}
+	key := strings.ToLower(normalizeCSSFontFamilyName(name))
+	if key == "" {
+		return nil
+	}
+	index, ok := s.localNames[key]
+	if !ok || index < 0 || index >= len(s.fonts) {
+		return nil
+	}
+	face := s.faces[index]
+	if !strings.EqualFold(key, strings.ToLower(face.localFamilyName)) &&
+		!strings.EqualFold(key, strings.ToLower(face.localFullName)) &&
+		!strings.EqualFold(key, strings.ToLower(face.localPostScriptName)) {
+		return nil
+	}
+	return s.fonts[index]
 }
 
 // fontForText selects the first candidate that covers the complete fragment.

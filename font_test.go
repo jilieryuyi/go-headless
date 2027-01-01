@@ -79883,6 +79883,19 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 		t.Fatalf("cached local() names = family %q, full %q, PostScript %q; want normalized SFNT names",
 			face.localFamilyName, face.localFullName, face.localPostScriptName)
 	}
+	for _, alias := range []string{face.localFamilyName, face.localFullName, face.localPostScriptName} {
+		if got := set.localFont(alias); got != regular {
+			t.Errorf("localFont(%q) = %p, want first matching regular font %p", alias, got, regular)
+		}
+	}
+	if got := set.localFont("missing-font-name"); got != nil {
+		t.Errorf("localFont for unknown alias = %p, want nil", got)
+	}
+	// Both Go fixtures share a family name. The lookup index must preserve
+	// the first configured font, just like the previous ordered scan.
+	if got := set.localFont(regularNames.Family); got != bold {
+		t.Errorf("localFont for duplicate family = %p, want first configured bold font %p", got, bold)
+	}
 	family := "'" + regularNames.Family + "', serif"
 	normal, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize: "16px", FontWeight: "400", FontStyle: "normal"})
 	if err != nil {

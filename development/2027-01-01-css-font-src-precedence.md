@@ -651,3 +651,14 @@ go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfigured
 - [ ] Run gofmt and the focused local-font and SFNT matching tests against the new commit.
 
 The cached aliases intentionally describe the physical SFNT name table, not the mutable CSS family alias applied by `@font-face` registration. This keeps `local()` resolution stable when the same font is registered under one or more CSS family names.
+
+
+## Index configured SFNT local() aliases — 2027-01-01
+
+- [x] Read root `debug.log` (blob `74a045ed215975e495f5416a74af9205c88fb09c`): it pulled `d64b16f9eca24a341db2c218e2d57763f4231aea`; gofmt and both focused SFNT/local() tests passed. The full suite still has the three previously recorded failures (variation-sequence coverage, Mongolian free variation selectors, and fractional font-stretch parsing).
+- [x] Build a per-`SFNTFontSet` index for normalized family, full-name, and PostScript aliases at construction time.
+- [x] Resolve CSS `local()` aliases through the index rather than scanning every configured font for every source candidate.
+- [x] Preserve first-configured-font precedence for duplicate aliases and cover all aliases, unknown names, and duplicate family names in the existing `font_test.go` test.
+- [ ] Run gofmt and focused SFNT/local() tests against this commit.
+
+The alias index is immutable after construction. The first configured font remains the winner for colliding names, preserving the previous ordered-scan behavior.
