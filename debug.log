@@ -6,28 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6d130f19a..d07f6f8ad  main       -> origin/main
-Updating 6d130f19a..d07f6f8ad
+   ad33baaf4..f9ebd5bd7  main       -> origin/main
+Updating ad33baaf4..f9ebd5bd7
 Fast-forward
- DEVELOPMENT_PLAN.md                             | 54 +++++++++++++++
- browser.go                                      | 15 +++++
- development/2027-01-01-browser-sfnt-font-set.md | 20 ++++++
- font_raster.go                                  | 42 ++++++++++--
- font_test.go                                    | 88 +++++++++++++++++++++++++
- 5 files changed, 214 insertions(+), 5 deletions(-)
- create mode 100644 development/2027-01-01-browser-sfnt-font-set.md
+ development/2027-01-01-browser-sfnt-font-set.md | 13 +++++++++++++
+ font_raster.go                                  |  9 +++++----
+ 2 files changed, 18 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w browser.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|TestSFNTFontSet.|TestSFNTGrapheme.|TestCSSFontFamilyList.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_raster.go:301:8: face.genericFamily undefined (type sfntFaceInfo has no field or method genericFamily)
-.\font_raster.go:458:80: face.genericFamily undefined (type sfntFaceInfo has no field or method genericFamily)
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|TestSFNTFontSet.|TestCSSFontFamilyList.)$' -count=1 -v -timeout=180s =====
+=== RUN   TestWithSFNTFontSetConfiguresMatchedFallbackBackends
+--- PASS: TestWithSFNTFontSetConfiguresMatchedFallbackBackends (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.077s
 
-===== exit 1 =====
+===== exit 0 =====

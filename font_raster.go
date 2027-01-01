@@ -607,7 +607,9 @@ func isCSSGenericFontFamily(family string) bool {
 // sfntGenericFamily classifies only metadata that can be read without
 // platform font discovery. Unknown families remain ordinary ordered fallbacks.
 func sfntGenericFamily(font *FontContainer) string {
-	if font == nil { return "" }
+	if font == nil {
+		return ""
+	}
 	if post, ok := font.Table("post"); ok && len(post) >= 16 && binary.BigEndian.Uint32(post[12:16]) != 0 {
 		return "monospace"
 	}
