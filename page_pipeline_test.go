@@ -27884,3 +27884,70 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 		t.Fatalf("context resource task observer ran after cancellation: calls = %d", got)
 	}
 }
+
+// TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration verifies that
+// multiple src URLs for one @font-face behave as ordered alternatives, while
+// separate @font-face rules keep independent registrations.
+func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstURL, err := url.Parse("https://example.test/fonts/first.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondURL, err := url.Parse("https://example.test/fonts/second.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstFont, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	secondFont, err := ParseFontContainer(gobold.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Bold): %v", err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{
+				Family: "Fallback Face", Style: "normal", Weight: "400",
+				Sources: []CSSFontFaceSource{
+					{URL: "/fonts/first.ttf", Format: "truetype"},
+					{URL: "/fonts/second.ttf", Format: "opentype"},
+				},
+			},
+			{
+				Family: "Independent Face", Style: "normal", Weight: "400",
+				Sources: []CSSFontFaceSource{{URL: "/fonts/first.ttf", Format: "truetype"}},
+			},
+		},
+	}}
+
+	seen := make(map[int]struct{})
+	registrations := appendFirstSuccessfulFontFaceRegistrations(
+		nil, seen,
+		fontFaceRegistrationsForResource(stylesheets, firstURL, firstFont),
+	)
+	registrations = appendFirstSuccessfulFontFaceRegistrations(
+		registrations, seen,
+		fontFaceRegistrationsForResource(stylesheets, secondURL, secondFont),
+	)
+	if len(registrations) != 2 {
+		t.Fatalf("registrations = %#v, want one winning source for each @font-face rule", registrations)
+	}
+	if registrations[0].FaceOrder != 0 || registrations[0].Family != "Fallback Face" || registrations[0].Font != firstFont {
+		t.Fatalf("first @font-face registration = %#v, want first source", registrations[0])
+	}
+	if registrations[1].FaceOrder != 1 || registrations[1].Family != "Independent Face" || registrations[1].Font != firstFont {
+		t.Fatalf("second @font-face registration = %#v, want its independent first source", registrations[1])
+	}
+	for _, registration := range registrations {
+		if registration.Font == secondFont {
+			t.Fatal("later src candidate replaced an earlier successfully decoded source")
+		}
+	}
+}
+

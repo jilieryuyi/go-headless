@@ -3484,6 +3484,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			limit = defaultMaxResourceBytes
 		}
 		fontURLs := make([]*url.URL, len(fontRequests))
+		registeredFontFaces := make(map[int]struct{})
 		for i := range fontRequests {
 			fontURLs[i] = cloneURL(fontRequests[i].URL)
 		}
@@ -3531,7 +3532,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
 				continue
 			}
-			candidate.fonts = append(candidate.fonts, fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)...)
+			candidate.fonts = appendFirstSuccessfulFontFaceRegistrations(
+				candidate.fonts,
+				registeredFontFaces,
+				fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight),
+			)
 		}
 	}
 

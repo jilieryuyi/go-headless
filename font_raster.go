@@ -296,6 +296,10 @@ type sfntFontRegistration struct {
 	Weight       string
 	Stretch      string
 	UnicodeRange string
+	// FaceOrder identifies the originating @font-face rule within one
+	// navigation candidate, keeping separate rules distinct even when their
+	// descriptors happen to match.
+	FaceOrder int
 }
 
 // extendSFNTFontSet creates a page-owned font set without mutating the

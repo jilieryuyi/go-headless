@@ -1622,11 +1622,14 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 	key := stylesheetURLKey(fontURL)
 	registrations := make([]sfntFontRegistration, 0)
 	seen := make(map[string]struct{})
+	faceOrder := 0
 	for _, stylesheet := range stylesheets {
 		if stylesheet == nil || stylesheet.Href == nil {
 			continue
 		}
 		for _, face := range stylesheet.FontFaces {
+			currentFaceOrder := faceOrder
+			faceOrder++
 			if !cssFontFaceConditionsApply(face, viewport...) {
 				continue
 			}
@@ -1645,11 +1648,29 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 				seen[identity] = struct{}{}
 				registrations = append(registrations, sfntFontRegistration{
 					Font: font, Family: face.Family, Style: face.Style, Weight: face.Weight, Stretch: face.Stretch, UnicodeRange: face.UnicodeRange,
+					FaceOrder: currentFaceOrder,
 				})
 			}
 		}
 	}
-	return registrations
+
+// appendFirstSuccessfulFontFaceRegistrations preserves the order of CSS src
+// alternatives. Requests are consumed in source order, so the first candidate
+// that fetched and decoded successfully wins for its originating @font-face.
+// Separate rules remain independent even when their descriptors are identical.
+func appendFirstSuccessfulFontFaceRegistrations(
+	dst []sfntFontRegistration,
+	seen map[int]struct{},
+	registrations []sfntFontRegistration,
+) []sfntFontRegistration {
+	for _, registration := range registrations {
+		if _, exists := seen[registration.FaceOrder]; exists {
+			continue
+		}
+		seen[registration.FaceOrder] = struct{}{}
+		dst = append(dst, registration)
+	}
+	return dst
 }
 
 // discoverFontFaceResources resolves active downloadable SFNT candidates in
