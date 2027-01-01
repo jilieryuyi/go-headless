@@ -6,31 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d6d8b8ab6..b5c366f48  main       -> origin/main
-Updating d6d8b8ab6..b5c366f48
+   76bcf93ae..c413e0f7f  main       -> origin/main
+Updating 76bcf93ae..c413e0f7f
 Fast-forward
- development/2027-01-02-font-stage-4617.md | 18 ++++++--
- font.go                                   |  4 +-
- font_test.go                              | 74 ++++++++++++++++++++++++++++++-
- 3 files changed, 89 insertions(+), 7 deletions(-)
+ development/2027-01-02-font-stage-4617.md | 23 +++++++++++++++
+ font.go                                   | 49 +++++++++++++++++++++++--------
+ font_test.go                              | 34 ++++++++++++++++++++-
+ 3 files changed, 92 insertions(+), 14 deletions(-)
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_test.go:82629:25: 6 + len(ordered) * recordSize (value of type int) is not constant
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-
-===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings|TestFontContainerNamesFormatOneUsesLanguageTags|TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag|TestFontContainerNamesPrefersPlatformWithinSameLanguage)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNames.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
 # github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_test.go:82629:25: 6 + len(ordered) * recordSize (value of type int) is not constant
+.\font_test.go:82633:47: cannot use stringOffset (variable of type int) as uint16 value in argument to binary.BigEndian.PutUint16
 FAIL	github.com/jilieryuyi/go-headless [build failed]
 FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+# github.com/jilieryuyi/go-headless
+# [github.com/jilieryuyi/go-headless]
+vet.exe: .\font_test.go:82633:47: cannot use stringOffset (variable of type int) as uint16 value in argument to binary.BigEndian.PutUint16
 
 ===== exit 1 =====
