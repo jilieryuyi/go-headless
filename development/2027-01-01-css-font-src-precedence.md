@@ -460,3 +460,12 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 **Status:** Production fix and regression committed; local validation pending. No new test file or dependency.
 
 **Commits:** `50575009a6e1eb12fae068d71f22a31b5b998fd2` (production); `cdeca0e0291d0eb5e21a3c185618839d62a97566` (regression); `896906a5fd7e3e18499b7230bf4914b72e4c785c` (test literal correction).
+
+
+### Validation feedback and correction — 2027-01-01
+
+- [x] Read the root `debug.log` submitted for commit `7a8e8ff22ada33928967cf69c02bb08ba89406da`; the focused test command failed at compile time, before tests ran.
+- [x] Fix the regression fixture's redeclaration of the existing `cmapOffset` local and compare the package sentinel directly instead of using an unimported `errors.Is`.
+- [ ] Re-run gofmt and the focused cmap Format 14 / variable-font tests against the correction commit; inspect all root `debug.log` and `debug*.log` files afterward.
+
+**Correction commit:** `820588d45f8ddc57c66905ef53cd5eee5fc2f7ba`. Test status remains pending; the earlier failed run is not counted as a test failure in production behavior because compilation stopped first.
