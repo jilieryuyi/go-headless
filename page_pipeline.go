@@ -1580,17 +1580,7 @@ func cssFontFaceConditionsApply(face CSSFontFace, viewport ...int) bool {
 	if len(viewport) >= 2 {
 		width, height = viewport[0], viewport[1]
 	}
-	if face.Media != "" {
-		if width <= 0 || height <= 0 || !stylesheetMediaAppliesForViewport(face.Media, width, height) {
-			return false
-		}
-	}
-	for _, condition := range face.Supports {
-		if !cssSupportsConditionApplies(condition) {
-			return false
-		}
-	}
-	return true
+	return cssConditionsApply(face.Media, face.Supports, width, height)
 }
 
 // fontFaceRegistrationsForResource binds a decoded SFNT resource only to
