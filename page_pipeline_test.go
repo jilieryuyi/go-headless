@@ -19208,6 +19208,45 @@ func TestFontFaceRegistrationsPreserveUnicodeRange(t *testing.T) {
 	}
 }
 
+func TestFontFaceConditionsFilterDiscoveryAndRegistration(t *testing.T) {
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedURL := "https://example.test/fonts/shared.ttf"
+	inactiveURL := "https://example.test/fonts/inactive.ttf"
+	models := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{Family: "Active", Media: "screen and (min-width: 800px)", Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
+			{Family: "Inactive media", Media: "screen and (max-width: 799px)", Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
+			{Family: "Inactive supports", Supports: []string{"not-a-valid-condition("}, Sources: []CSSFontFaceSource{{URL: inactiveURL, Format: "truetype"}}},
+		},
+	}}
+
+	requests := discoverFontFaceResources(models, 1024, 768)
+	if len(requests) != 1 || requests[0].URL.String() != sharedURL {
+		t.Fatalf("conditional font requests = %#v, want only %q", requests, sharedURL)
+	}
+
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fontURL, err := url.Parse(sharedURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registrations := fontFaceRegistrationsForResource(models, fontURL, font, 1024, 768)
+	if len(registrations) != 1 || registrations[0].Family != "Active" {
+		t.Fatalf("conditional font registrations = %#v, want only active face", registrations)
+	}
+
+	if got := discoverFontFaceResources(models, 640, 768); len(got) != 1 || got[0].URL.String() != sharedURL {
+		t.Fatalf("narrow viewport requests = %#v, want shared URL from the max-width face", got)
+	}
+}
+
 func TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs(t *testing.T) {
 	firstURL, err := url.Parse("https://example.test/css/main.css")
 	if err != nil {
