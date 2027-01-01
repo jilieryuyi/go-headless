@@ -36,4 +36,6 @@
 - [ ] Run the full local Go suite.
 - [ ] Ignore CI results and verify the next root `debug*.log` against the exact pulled commit.
 
-**Status:** Implementation and regression assertion committed; local validation pending.
+**Implementation commits:** `559f543` (cluster model), `f9bb1b2` (raster propagation), `5bd8d55` (regression assertion), `f121750` (per-cluster coordinate snapshot).
+
+**Status:** Implementation and regression assertion committed; local validation pending. The root `DEVELOPMENT_PLAN.md` remains unchanged because the earlier multi-megabyte update path failed at the transport layer; this stage note is the incremental plan record.
