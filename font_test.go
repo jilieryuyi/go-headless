@@ -79963,12 +79963,30 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Add a minimal variable-font axis so the registration and fallback path
+	// carries a non-default, non-empty user-space coordinate.
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{
+		Offset: uint32(len(font.data) - len(fvar)),
+		Length: uint32(len(fvar)),
+	}
 	configured := SFNTShaper{
 		Font:                 font,
 		ScriptTag:            "latn",
 		LanguageTag:          "TRK ",
 		AlternateFeatureTags: []string{"smcp", "c2sc"},
-		VariationCoordinates: map[string]float64{},
+		VariationCoordinates: map[string]float64{"wght": 650},
 	}
 	config := &RenderConfig{
 		TextShaper:     configured,
@@ -80002,8 +80020,21 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
 		t.Fatalf("registered font set produced unexpected clusters: %+v", shaped.Clusters)
 	}
-	if shaped.Clusters[0].VariationCoordinates == nil {
-		t.Fatal("shaped fallback cluster lost the configured variation-coordinate map")
+	if len(shaped.Clusters) < 2 {
+		t.Fatalf("shaping %q produced %d clusters, want at least two for per-cluster snapshot checks", "Go", len(shaped.Clusters))
+	}
+	for i, cluster := range shaped.Clusters {
+		if cluster.VariationCoordinates == nil || cluster.VariationCoordinates["wght"] != 650 {
+			t.Fatalf("cluster %d variation coordinates = %#v, want independent wght=650 snapshot", i, cluster.VariationCoordinates)
+		}
+	}
+	configured.VariationCoordinates["wght"] = 700
+	if got := shaped.Clusters[0].VariationCoordinates["wght"]; got != 650 {
+		t.Fatalf("shaped cluster followed later shaper-config mutation: wght=%v, want 650", got)
+	}
+	shaped.Clusters[0].VariationCoordinates["wght"] = 500
+	if got := shaped.Clusters[1].VariationCoordinates["wght"]; got != 650 {
+		t.Fatalf("clusters share mutable variation-coordinate maps: second wght=%v, want 650", got)
 	}
 	if extended.shaper.ScriptTag != configured.ScriptTag ||
 		extended.shaper.LanguageTag != configured.LanguageTag ||
