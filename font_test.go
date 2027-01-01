@@ -262,7 +262,7 @@ func TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings(t *te
 	binary.BigEndian.PutUint16(nameTable[4:6], 30) // string storage
 	records := nameTable[6:30]
 	binary.BigEndian.PutUint16(records[0:2], 1) // Macintosh platform
-	binary.BigEndian.PutUint16(records[2:4], 1) // unsupported script encoding
+	binary.BigEndian.PutUint16(records[2:4], 4) // unsupported Arabic script encoding
 	binary.BigEndian.PutUint16(records[4:6], 0)
 	binary.BigEndian.PutUint16(records[6:8], 1) // family name
 	binary.BigEndian.PutUint16(records[8:10], 5)
