@@ -28157,6 +28157,21 @@ span { font-family: "Shared Second Face"; }
 	if got := firstFaceFallbackHits.Load(); got != 0 {
 		t.Fatalf("first face fallback request count = %d, want 0 after its first source succeeds", got)
 	}
+
+	fontSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("TextShaper type = %T, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	families := make(map[string]int, len(fontSet.faces))
+	for _, face := range fontSet.faces {
+		families[face.family]++
+	}
+	if families["Shared First Face"] != 1 {
+		t.Errorf("Shared First Face registrations = %d, want 1", families["Shared First Face"])
+	}
+	if families["Shared Second Face"] != 1 {
+		t.Errorf("Shared Second Face registrations = %d, want 1 from cached shared font", families["Shared Second Face"])
+	}
 }
 
 // TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure verifies that

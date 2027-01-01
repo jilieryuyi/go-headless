@@ -106,3 +106,13 @@ Implementation note: font URLs are now selected from the pending unique request 
 - [x] Trace the parser error to a missing separator between the `FontFaces` slice and its enclosing stylesheet struct in `TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder`; correct the composite literal without changing its assertions.
 - [ ] Run gofmt and focused font-face/navigation tests locally against this fix. Include the shared-source unit and navigation regression tests.
 
+
+
+## Shared decoded-font reuse validation — 2027-01-01
+
+- [x] Read root `debug.log` (blob `3116e1d63e68511dc86018d8dae1778cab1b0c13`). It pulled `f10c044bb3112b1708afcf7642123bf59058de9c`; gofmt and the selected font-face/navigation tests passed.
+- [x] Confirm the selector omitted `TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder`; the shared-source navigation integration remains unvalidated by that log.
+- [x] Strengthen that existing navigation test to assert that both CSS family aliases are present in the committed `SFNTFontSet`, proving the already-decoded shared URL is reused to register the second face after its earlier source fails.
+- [ ] Run gofmt and the complete focused font-face/navigation selector against this commit, including the shared-source integration test.
+
+The current remote `main` was `51a06a370e6fff22f3c8e178f3d1317115211cfd` when this follow-up was prepared. No CI result is used for validation.
