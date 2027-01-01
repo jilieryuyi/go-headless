@@ -106,3 +106,14 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Run gofmt and focused font-stretch, variable-axis, descriptor matching, and fallback tests locally; inspect every root `debug*.log` and correlate results with the exact source commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. Production commit: `0863cc8`; test commits: `21d8884`, `8a7c831`. The previous debug log predates these changes and is not validation for them.
+
+
+## Zero-percent stretch ranking and variable-axis fixture correction
+
+- [x] Inspect the latest root `debug.log` (blob `5069a346dc07571f412c4ebaddb78bcb459d2433`): formatting passed; the stretch descriptor and fallback tests passed, while two older expectations contradicted the newly supported zero/unbounded domain and the new fvar fixture omitted its required axis name ID.
+- [x] Update legacy parser expectations for `0%` and `1000.1%`; set the variable `wdth` axis name ID to valid custom ID 256.
+- [x] Fix a production selection defect: range-distance helpers treated a zero lower bound and zero request as missing metadata, silently substituting normal 100% stretch. Preserve valid zero values and use normal only for negative/non-finite invalid inputs.
+- [x] Add direct distance regressions distinguishing exact `0%` from normal `100%`, in the existing `font_test.go`.
+- [ ] Run gofmt and focused CSS stretch, zero/unbounded variable-axis, descriptor ranking, and fallback tests against the latest main commit. Inspect all root `debug*.log` and correlate with the tested source revision. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. Production commit: `c4af8b4`; test commits: `7234ffc`, `e185e7c`. The previous log validates commit `135a5f1` only and does not validate these fixes.
