@@ -128,7 +128,8 @@ func fontNameLanguagePreference(platform, languageID, format uint16, languageTag
 		}
 		// The language package handles script, extension, and private-use
 		// subtags, so only an actual parsed region can receive US priority.
-		if tag.Region().String() == "US" {
+		region, _ := tag.Region()
+		if region.String() == "US" {
 			return 8, nil
 		}
 		return 4, nil
