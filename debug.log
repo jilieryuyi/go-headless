@@ -6,12 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4d5641c50..0045d8577  main       -> origin/main
-Updating 4d5641c50..0045d8577
+   a983cb6e2..bcc806a97  main       -> origin/main
+Updating a983cb6e2..bcc806a97
 Fast-forward
- development/2027-01-01-sfnt-oblique-face-metadata.md | 7 ++++---
- font_test.go                                         | 3 ++-
- 2 files changed, 6 insertions(+), 4 deletions(-)
+ .../2027-01-01-variable-font-face-matching.md      | 28 +++++++++++
+ font_raster.go                                     | 26 +++++++++-
+ font_test.go                                       | 56 ++++++++++++++++++++++
+ 3 files changed, 109 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-01-variable-font-face-matching.md
 
 ===== exit 0 =====
 
@@ -27,6 +29,6 @@ Fast-forward
 === RUN   TestSFNTFontSetRecognizesOS2ObliqueSelectionBit
 --- PASS: TestSFNTFontSetRecognizesOS2ObliqueSelectionBit (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.071s
+ok  	github.com/jilieryuyi/go-headless	0.066s
 
 ===== exit 0 =====

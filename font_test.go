@@ -80944,7 +80944,6 @@ func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	variable, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
