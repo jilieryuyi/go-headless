@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   17a91e8a3..fb0c9040c  main       -> origin/main
-Updating 17a91e8a3..fb0c9040c
+   1107dff0d..55b88e101  main       -> origin/main
+Updating 1107dff0d..55b88e101
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 27 ++++++++++++++
- font_raster.go                                    |  5 ++-
- font_test.go                                      | 43 +++++++++++++++++++++++
- 3 files changed, 74 insertions(+), 1 deletion(-)
+ development/2027-01-01-css-font-src-precedence.md | 13 +++++++++++++
+ font_raster.go                                    |  2 +-
+ font_test.go                                      | 13 +++++--------
+ 3 files changed, 19 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,10 +20,22 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallbackUnicode17PrependCoverage|TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags|TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags
+--- PASS: TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags (0.00s)
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Tulu-Tigalari_repha
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA
+=== RUN   TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend
+--- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Tulu-Tigalari_repha (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Kawi_repha (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/Zanabazar_Square_cluster-initial_RA (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackUnicode17PrependCoverage/ordinary_letter_is_not_prepend (0.00s)
 === RUN   TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend
 --- PASS: TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.538s
+ok  	github.com/jilieryuyi/go-headless	1.319s
 
-===== exit 0 =====
+===== exit 1 =====
