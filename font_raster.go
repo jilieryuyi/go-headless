@@ -2271,36 +2271,15 @@ func cssFontStretchRangeCoordinates(value string) (float64, float64, bool) {
 }
 
 func cssFontStretchValue(value string) (int, bool) {
-	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "ultra-condensed":
-		return 100, true
-	case "extra-condensed":
-		return 125, true
-	case "condensed":
-		return 150, true
-	case "semi-condensed":
-		return 175, true
-	case "", "normal":
-		return 200, true
-	case "semi-expanded":
-		return 225, true
-	case "expanded":
-		return 250, true
-	case "extra-expanded":
-		return 300, true
-	case "ultra-expanded":
-		return 400, true
-	}
-	value = strings.TrimSpace(value)
-	if !strings.HasSuffix(value, "%") {
+	parts := strings.Fields(strings.TrimSpace(value))
+	if len(parts) != 1 {
 		return 0, false
 	}
-	number := strings.TrimSpace(strings.TrimSuffix(value, "%"))
-	parsed, err := strconv.ParseFloat(number, 64)
-	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
+	minimum, maximum, ok := cssFontStretchRangeCoordinates(parts[0])
+	if !ok || minimum != maximum {
 		return 0, false
 	}
-	return int(math.Round(parsed * 2)), true
+	return cssFontStretchCompatibilityValue(minimum), true
 }
 
 func cssFontStretchRangeDistanceCoordinate(requested, minimum, maximum float64) float64 {
