@@ -183,6 +183,28 @@ func (f *FontContainer) Names() (FontNames, error) {
 		}
 		return string(utf16.Decode(units)), nil
 	}
+	decodeLanguageTagUTF16 := func(raw []byte) (string, error) {
+		if len(raw)%2 != 0 {
+			return "", errors.New("goheadless: odd UTF-16 name language-tag length")
+		}
+		units := make([]uint16, len(raw)/2)
+		for j := range units {
+			units[j] = binary.BigEndian.Uint16(raw[j*2 : j*2+2])
+		}
+		for j := 0; j < len(units); j++ {
+			unit := units[j]
+			switch {
+			case unit >= 0xd800 && unit <= 0xdbff:
+				if j+1 >= len(units) || units[j+1] < 0xdc00 || units[j+1] > 0xdfff {
+					return "", errors.New("goheadless: invalid UTF-16 surrogate in name language tag")
+				}
+				j++
+			case unit >= 0xdc00 && unit <= 0xdfff:
+				return "", errors.New("goheadless: invalid UTF-16 surrogate in name language tag")
+			}
+		}
+		return string(utf16.Decode(units)), nil
+	}
 	var languageTags []string
 	if format == 1 {
 		languageCountOffset := 6 + count*12
@@ -204,7 +226,7 @@ func (f *FontContainer) Names() (FontNames, error) {
 			if start < stringOffset || start > len(table) || length > len(table)-start {
 				return names, errors.New("goheadless: name language tag out of bounds")
 			}
-			tag, err := decodeUTF16(table[start : start+length])
+			tag, err := decodeLanguageTagUTF16(table[start : start+length])
 			if err != nil {
 				return names, fmt.Errorf("goheadless: decode name language tag: %w", err)
 			}
