@@ -79355,6 +79355,30 @@ func TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences(t *testing.T) {
 	}
 }
 
+func TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags(t *testing.T) {
+	inputs := []string{
+		"\u1100\u1161\u11a8", // L + V + T jamo.
+		"\uac00\u11a8",       // LV syllable + trailing jamo.
+		"\u0600A",             // Prepend + base.
+		"\U0001f3f4\U000e0067\U000e0062\U000e007f", // Emoji subdivision flag tag sequence.
+	}
+	for _, input := range inputs {
+		got := splitSFNTGraphemeClusters(input)
+		if len(got) != 1 || got[0] != input {
+			t.Errorf("splitSFNTGraphemeClusters(%q) = %#v, want one intact cluster", input, got)
+		}
+	}
+}
+
+func TestSFNTGraphemeFallbackPairsRegionalIndicatorsAndSeparatesNextPair(t *testing.T) {
+	input := "\U0001f1fa\U0001f1f8\U0001f1e8\U0001f1e6"
+	got := splitSFNTGraphemeClusters(input)
+	want := []string{"\U0001f1fa\U0001f1f8", "\U0001f1e8\U0001f1e6"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
+	}
+}
+
 func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
