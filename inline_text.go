@@ -1,6 +1,12 @@
 package goheadless
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+)
 
 // InlineTextItemKind identifies a text item produced before line construction.
 type InlineTextItemKind uint8
@@ -46,6 +52,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 	var pendingWrap bool
 	var pendingSources []InlineTextSourceRange
 	atLineStart := true
+	capitalizeNext := true
 
 	appendContent := func(text string, style TextStyle, allowWrap bool, sources []InlineTextSourceRange) {
 		if text == "" {
@@ -99,6 +106,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			pendingSpace = false
 			pendingSources = nil
 			atLineStart = true
+			capitalizeNext = true
 			var sourceRanges []InlineTextSourceRange
 			if trackSource {
 				sourceRanges = []InlineTextSourceRange{{
@@ -144,6 +152,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				pendingSpace = false
 				pendingSources = nil
 				atLineStart = true
+				capitalizeNext = true
 				var sourceRanges []InlineTextSourceRange
 				if trackSource {
 					sourceRanges = []InlineTextSourceRange{source}
@@ -158,6 +167,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				if mode == "pre-line" && atLineStart {
 					continue
 				}
+				capitalizeNext = true
 				if !pendingSpace {
 					pendingSpace = true
 					pendingStyle = run.Style
@@ -169,6 +179,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			if collapseAll && isSegmentBreak {
+				capitalizeNext = true
 				if !pendingSpace {
 					pendingSpace = true
 					pendingStyle = run.Style
@@ -180,12 +191,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			flushSpace()
+			transformed := transformInlineTextRune(r, run.Style.TextTransform, &capitalizeNext)
 			if trackSource {
 				source.TextStartByte = 0
-				source.TextEndByte = runeBytes
-				appendContent(string(r), run.Style, allowWrap, []InlineTextSourceRange{source})
+				source.TextEndByte = len(transformed)
+				appendContent(transformed, run.Style, allowWrap, []InlineTextSourceRange{source})
 			} else {
-				appendContent(string(r), run.Style, allowWrap, nil)
+				appendContent(transformed, run.Style, allowWrap, nil)
 			}
 			atLineStart = false
 		}
@@ -202,4 +214,30 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 
 func isCSSInlineWhitespace(r rune) bool {
 	return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f'
+}
+
+// transformInlineTextRune applies the supported Unicode-aware CSS
+// text-transform modes while preserving source provenance for each input rune.
+func transformInlineTextRune(r rune, value string, capitalizeNext *bool) string {
+	switch strings.ToLower(trimCSSWhitespace(value)) {
+	case "uppercase":
+		return cases.Upper(language.Und).String(string(r))
+	case "lowercase":
+		return cases.Lower(language.Und).String(string(r))
+	case "capitalize":
+		if unicode.IsLetter(r) {
+			if *capitalizeNext {
+				*capitalizeNext = false
+				return cases.Title(language.Und, cases.NoLower).String(string(r))
+			}
+			*capitalizeNext = false
+			return string(r)
+		}
+		if unicode.IsNumber(r) {
+			*capitalizeNext = false
+		} else if !unicode.IsMark(r) {
+			*capitalizeNext = true
+		}
+	}
+	return string(r)
 }

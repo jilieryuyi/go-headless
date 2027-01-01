@@ -215,3 +215,50 @@ func TestFormatTextRunsMapsPreservedCRLFToOneHardBreak(t *testing.T) {
 		t.Fatalf("CRLF source range = %#v, want %#v", got[1].SourceRanges, want)
 	}
 }
+
+
+func TestFormatTextRunsAppliesUnicodeTextTransform(t *testing.T) {
+	tests := []struct {
+		name, transform, input, want string
+	}{
+		{name: "uppercase expands sharp s", transform: "uppercase", input: "straße", want: "STRASSE"},
+		{name: "lowercase", transform: "lowercase", input: "GO HEADLESS", want: "go headless"},
+		{name: "capitalize words", transform: "capitalize", input: "hello-world 42go", want: "Hello-World 42go"},
+		{name: "none preserves source", transform: "none", input: "MiXeD", want: "MiXeD"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			style := TextStyle{WhiteSpace: "normal", TextTransform: tt.transform}
+			got := FormatTextRuns([]TextRun{{Text: tt.input, Style: style}})
+			if len(got) != 1 || got[0].Text != tt.want {
+				t.Fatalf("transformed text = %#v, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFormatTextRunsTextTransformPreservesExpandedSourceMapping(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "uppercase"}
+	got := FormatTextRuns([]TextRun{{Text: "ß", Style: style, SourceNodeID: 9}})
+	if len(got) != 1 || got[0].Text != "SS" {
+		t.Fatalf("uppercase expansion = %#v, want one SS item", got)
+	}
+	want := []InlineTextSourceRange{{
+		SourceNodeID: 9, SourceStartByte: 0, SourceEndByte: 2,
+		TextStartByte: 0, TextEndByte: 2,
+	}}
+	if !reflect.DeepEqual(got[0].SourceRanges, want) {
+		t.Fatalf("expanded source mapping = %#v, want %#v", got[0].SourceRanges, want)
+	}
+}
+
+func TestFormatTextRunsTextTransformContinuesAcrossAdjacentDOMRuns(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "capitalize"}
+	got := FormatTextRuns([]TextRun{
+		{Text: "hello-", Style: style},
+		{Text: "world", Style: style},
+	})
+	if len(got) != 1 || got[0].Text != "Hello-World" {
+		t.Fatalf("capitalized adjacent runs = %#v, want Hello-World", got)
+	}
+}
