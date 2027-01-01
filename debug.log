@@ -5,11 +5,14 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+From https://github.com/jilieryuyi/go-headless
+   174cc1e42..c58c2d512  main       -> origin/main
+Updating 174cc1e42..c58c2d512
+Fast-forward
+ development/2027-01-01-browser-sfnt-font-set.md |  15 +++
+ font_raster.go                                  | 147 +++++++++++++++++++++---
+ font_test.go                                    |  94 +++++++++++++++
+ 3 files changed, 241 insertions(+), 15 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,8 +23,10 @@ Already up to date.
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
 --- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
     font_test.go:9832: variation coordinates changed neither raster bounds nor coverage
+--- FAIL: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
+    font_test.go:79454: derive ital coordinate: goheadless: invalid fvar reserved field
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	33.088s
+FAIL	github.com/jilieryuyi/go-headless	34.275s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -32,6 +37,36 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontStyleDescriptorParsingAndAngleMatching|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
+--- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
+=== RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
+--- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
+=== RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
+    font_test.go:79454: derive ital coordinate: goheadless: invalid fvar reserved field
+--- FAIL: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.218s
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
+    font_test.go:9832: variation coordinates changed neither raster bounds nor coverage
+--- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.089s
 FAIL
 
 ===== exit 1 =====
