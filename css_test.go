@@ -44,7 +44,7 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 
 func TestComputedFontKerningInheritanceAndValidation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
-#parent { font-kerning: none; } #invalid { font-kerning: invalid; }
+#parent { font-kerning: none; } #child { font-kerning: inherit; } #invalid { font-kerning: invalid; }
 </style></head><body><div id="parent"><span id="child">text</span></div><span id="default">text</span><span id="invalid">text</span></body></html>`))
 	if err != nil { t.Fatal(err) }
 	for selector, want := range map[string]string{"#parent":"none", "#child":"none", "#default":"auto", "#invalid":"auto"} {

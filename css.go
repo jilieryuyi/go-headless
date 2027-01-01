@@ -1746,7 +1746,7 @@ func validCSSPropertyValue(property, value string) bool {
 		return len(parts) == 1 && (asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "none")
 	}
 	if property == "font-kerning" {
-		return len(parts) == 1 && (asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "normal" || asciiLower(parts[0]) == "none")
+		return len(parts) == 1 && (isCSSWideKeywordComponent(parts[0]) || asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "normal" || asciiLower(parts[0]) == "none")
 	}
 	if property == "font-variation-settings" {
 		// A zero-value TextStyle may reach the runtime parser as an empty
