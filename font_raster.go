@@ -658,14 +658,14 @@ func splitSFNTGraphemeClusters(text string) []string {
 }
 
 func isSFNTGraphemeControl(r rune) bool {
-	if r == '\u200c' || r == '\u200d' || isSFNTGraphemePrepend(r) {
+	if r == '\u200d' || isSFNTGraphemeExtend(r) || isSFNTGraphemePrepend(r) {
 		return false
 	}
 	return unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r)
 }
 
 func isSFNTGraphemeExtend(r rune) bool {
-	return unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) ||
+	return r == '\u200c' || unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) ||
 		unicode.Is(unicode.Me, r) || isUnicodeVariationSelector(r) ||
 		(r >= 0x1f3fb && r <= 0x1f3ff) || (r >= 0xe0020 && r <= 0xe007f)
 }
