@@ -414,3 +414,17 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 
 **Test fixture correction commit:** 8a2bbbfab9e8fdd9e4fd003f0353f18294996e40.
 **Status:** Fixture correction committed; local validation pending. This is a test-data fix, not a production GVAR behavior change.
+
+
+## Grapheme control boundaries and GVAR fixture correction — 2027-01-01
+
+- [x] Fix the all-points GVAR fixture: when a tuple has neither shared nor private point numbers, its payload starts directly with X deltas (no zero point-count sentinel).
+- [x] Implement grapheme control boundaries for Unicode Cc/Cf controls while preserving ZWJ, ZWNJ, Prepend, and the CRLF pair.
+- [x] Add regressions for combining marks after controls, format controls, and CRLF in the existing `font_test.go`.
+- [ ] Run gofmt, focused GVAR/variation-axis tests, focused grapheme/font-set tests, and the full suite; inspect a fresh root debug log and correlate its pulled revision.
+- [ ] Ignore CI results.
+
+**GVAR fixture commit:** 8a2bbbfab9e8fdd9e4fd003f0353f18294996e40.
+**Grapheme implementation commit:** f1a414090e6143bc0f732c951627f6195755b94e.
+**Grapheme regression commit:** 432871da4214e0750123a5c967f9b3d2ea475d6c.
+**Status:** Changes committed; local validation pending.
