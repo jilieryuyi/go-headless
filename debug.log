@@ -6,14 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4d1b78995..b84409106  main       -> origin/main
-Updating 4d1b78995..b84409106
+   956c415d5..9f31d6920  main       -> origin/main
+Updating 956c415d5..9f31d6920
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 14 ++++++
- font_raster.go                                    | 56 +++++++++++++++++++++--
- font_test.go                                      | 13 ++++++
- page_pipeline.go                                  | 14 +-----
- 4 files changed, 81 insertions(+), 16 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
+ font_test.go                                      | 14 +++++++++++---
+ 2 files changed, 21 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -23,12 +21,10 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
-    font_test.go:79888: localFont("Go") = 0x12428860c360, want first matching regular font 0x12428860c320
---- FAIL: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
+--- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
 === RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
---- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.04s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.567s
-FAIL
+--- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.05s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.570s
 
-===== exit 1 =====
+===== exit 0 =====
