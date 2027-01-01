@@ -432,3 +432,35 @@ func TestFormatTextRunsTextTransformKeepsApostrophesInsideWords(t *testing.T) {
 		}
 	}
 }
+
+func TestFormatTextRunsAppliesFullWidthTextTransform(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
+	for _, tt := range []struct {
+		input string
+		want  string
+	}{
+		{input: "Go 123!", want: "Ｇｏ　１２３！"},
+		{input: "ｶﾀｶﾅ", want: "カタカナ"},
+		{input: "漢字", want: "漢字"},
+	} {
+		got := FormatTextRuns([]TextRun{{Text: tt.input, Style: style}})
+		if len(got) != 1 || got[0].Text != tt.want {
+			t.Errorf("full-width %q = %#v, want %q", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
+	got := FormatTextRuns([]TextRun{{Text: "A", Style: style, SourceNodeID: 17}})
+	if len(got) != 1 || got[0].Text != "Ａ" {
+		t.Fatalf("full-width text = %#v, want Ａ", got)
+	}
+	want := []InlineTextSourceRange{{
+		SourceNodeID: 17, SourceStartByte: 0, SourceEndByte: 1,
+		TextStartByte: 0, TextEndByte: len("Ａ"),
+	}}
+	if !reflect.DeepEqual(got[0].SourceRanges, want) {
+		t.Fatalf("full-width source mapping = %#v, want %#v", got[0].SourceRanges, want)
+	}
+}

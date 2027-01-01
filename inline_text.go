@@ -7,6 +7,7 @@ import (
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
+	"golang.org/x/text/width"
 )
 
 // InlineTextItemKind identifies a text item produced before line construction.
@@ -250,6 +251,8 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 	switch strings.ToLower(trimCSSWhitespace(value)) {
 	case "uppercase":
 		return cases.Upper(language.Und).String(string(r))
+	case "full-width":
+		return width.Widen.String(string(r))
 	case "lowercase":
 		if r == '\u03a3' && isFinalGreekSigma(source, offset) {
 			return "\u03c2"
