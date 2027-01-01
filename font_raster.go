@@ -906,7 +906,11 @@ func cssFontStretchValue(value string) (int, bool) {
 	case "ultra-expanded":
 		return 400, true
 	}
-	number := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(value), "%"))
+	value = strings.TrimSpace(value)
+	if !strings.HasSuffix(value, "%") {
+		return 0, false
+	}
+	number := strings.TrimSpace(strings.TrimSuffix(value, "%"))
 	parsed, err := strconv.ParseFloat(number, 64)
 	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
 		return 0, false
