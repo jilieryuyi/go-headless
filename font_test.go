@@ -80831,6 +80831,10 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if opticalExplicit["opsz"] != 18 {
 		t.Fatalf("explicit opsz coordinate was overridden: %#v", opticalExplicit)
 	}
+	zeroValueSettings, err := parseCSSFontVariationSettings("")
+	if err != nil || len(zeroValueSettings) != 0 {
+		t.Fatalf("zero-value TextStyle variation settings = %#v, err=%v; want normal", zeroValueSettings, err)
+	}
 	settings, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontVariationSettings: `"wght" 650, 'wdth' 80, "opsz" 18`}, nil)
 	if err != nil {
 		t.Fatal(err)
