@@ -32977,6 +32977,31 @@ func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
 	}
 }
 
+func TestCSSRelativeFontWeightBucketBoundaries(t *testing.T) {
+	tests := []struct {
+		inherited string
+		bolder    string
+		lighter   string
+	}{
+		{inherited: "1", bolder: "400", lighter: "100"},
+		{inherited: "350", bolder: "400", lighter: "100"},
+		{inherited: "350.01", bolder: "700", lighter: "100"},
+		{inherited: "550", bolder: "700", lighter: "100"},
+		{inherited: "550.01", bolder: "900", lighter: "400"},
+		{inherited: "750", bolder: "900", lighter: "400"},
+		{inherited: "750.01", bolder: "900", lighter: "700"},
+		{inherited: "900", bolder: "900", lighter: "700"},
+	}
+	for _, test := range tests {
+		if got := resolveCSSRelativeFontWeight("bolder", test.inherited); got != test.bolder {
+			t.Errorf("bolder relative to %s = %s, want %s", test.inherited, got, test.bolder)
+		}
+		if got := resolveCSSRelativeFontWeight("lighter", test.inherited); got != test.lighter {
+			t.Errorf("lighter relative to %s = %s, want %s", test.inherited, got, test.lighter)
+		}
+	}
+}
+
 func TestCSSRelativeFontWeightComputesAgainstInheritedWeight(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		body { font-weight: 400; }
