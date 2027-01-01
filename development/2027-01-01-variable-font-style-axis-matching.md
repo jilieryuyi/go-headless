@@ -30,3 +30,20 @@ gofmt -w font_raster.go font_test.go
 ```bash
 go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetPrefersRequestedItalicFace|TestSFNTFontSetRecognizesOS2ObliqueSelectionBit|TestSFNTFontRegistrationPreservesConfiguredShaper)$' -count=1 -v -timeout=180s
 ```
+
+## Fractional CSS font-weight for variable wght axes
+
+- [x] Preserve decimal CSS font-weight values when computing the OpenType wght coordinate; integer weight classes remain unchanged for face ranking.
+- [x] Map normal/bold/bolder/lighter keywords and reject invalid, non-finite, or out-of-range values.
+- [x] Add TestCSSFontWeightCoordinatePreservesFractionalValues to the existing font_test.go.
+- [ ] Run gofmt and the focused fractional-weight and variable-style tests against the latest main commit.
+- [ ] Inspect root debug.log and all debug*.log files after the run; correlate the test log with the exact commit.
+
+**Status:** IMPLEMENTED; local validation pending. Production commit: 8452cd585d122eb2c597131b0d0a3284e5a2b0da. Regression commit: 6c14ea09e0372138878289c041ca0759241bf785.
+
+**Next commands:**
+
+```bash
+gofmt -w font_raster.go font_test.go
+go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle)$' -count=1 -v -timeout=180s
+```
