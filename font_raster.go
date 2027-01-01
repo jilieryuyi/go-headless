@@ -316,6 +316,47 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 	return set, nil
 }
 
+func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRegistration) error {
+	if config == nil || len(registrations) == 0 {
+		return nil
+	}
+	var base *SFNTFontSet
+	switch shaper := config.TextShaper.(type) {
+	case *SFNTFontSet:
+		base = shaper
+	case SFNTShaper:
+		if rasterizer, ok := config.TextRasterizer.(SFNTRasterizer); ok && rasterizer.Font == shaper.Font && shaper.Font != nil {
+			var err error
+			base, err = NewSFNTFontSet(shaper.Font)
+			if err != nil {
+				return err
+			}
+		}
+	case nil:
+		if config.TextRasterizer != nil {
+			return nil
+		}
+	default:
+		return nil
+	}
+	if base != nil {
+		if rasterizer, ok := config.TextRasterizer.(*SFNTFontSet); ok {
+			if rasterizer != base {
+				return nil
+			}
+		} else if rasterizer, ok := config.TextRasterizer.(SFNTRasterizer); !ok || rasterizer.Font != base.fonts[0] {
+			return nil
+		}
+	}
+	set, err := extendSFNTFontSet(base, registrations)
+	if err != nil {
+		return err
+	}
+	config.TextShaper = set
+	config.TextRasterizer = set
+	return nil
+}
+
 type SFNTFontSet struct {
 	fonts []*FontContainer
 	faces []sfntFaceInfo
