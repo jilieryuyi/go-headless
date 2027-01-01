@@ -19181,6 +19181,39 @@ func TestNavigateFetchesCSSFontFaceResources(t *testing.T) {
 	}
 }
 
+func TestFontFaceRegistrationDeduplicatesEquivalentDescriptors(t *testing.T) {
+	fontURL, err := url.Parse("https://example.test/fonts/shared.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{Family: " Shared  Sans ", Style: " normal ", Weight: " 400 ", Stretch: " normal", UnicodeRange: " U+0041-005A ", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "shared sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "shared sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0061-007A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "Other Sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+		},
+	}}
+	registrations := fontFaceRegistrationsForResource(stylesheets, fontURL, font)
+	if len(registrations) != 3 {
+		t.Fatalf("registrations = %#v, want equivalent descriptors deduplicated while distinct ranges and families remain", registrations)
+	}
+	if registrations[0].Family != " Shared  Sans " ||
+		registrations[1].UnicodeRange != "U+0061-007A" ||
+		registrations[2].Family != "Other Sans" {
+		t.Fatalf("registration order or descriptor preservation changed: %#v", registrations)
+	}
+}
+
 func TestFontFaceRegistrationsPreserveUnicodeRange(t *testing.T) {
 	fontURL, err := url.Parse("https://example.test/fonts/range.ttf")
 	if err != nil {
