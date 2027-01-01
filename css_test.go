@@ -33162,6 +33162,10 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 		{name: "explicit opsz wins", coordinates: map[string]float64{"opsz": 18}, fontSize: 24, setting: "auto", want: 18, wantPresent: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			originalCoordinates := make(map[string]float64, len(tc.coordinates))
+			for tag, value := range tc.coordinates {
+				originalCoordinates[tag] = value
+			}
 			got, err := automaticOpticalSizingCoordinates(font, tc.coordinates, tc.fontSize, tc.setting)
 			if err != nil {
 				t.Fatalf("automaticOpticalSizingCoordinates: %v", err)
@@ -33170,8 +33174,13 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 			if present != tc.wantPresent || present && value != tc.want {
 				t.Fatalf("opsz = %v, present %v; want %v, present %v", value, present, tc.want, tc.wantPresent)
 			}
-			if _, changed := tc.coordinates["opsz"]; changed {
-				t.Fatal("input coordinate map unexpectedly changed")
+ 			if len(tc.coordinates) != len(originalCoordinates) {
+				t.Fatal("input coordinate map size unexpectedly changed")
+			}
+			for tag, original := range originalCoordinates {
+				if current, ok := tc.coordinates[tag]; !ok || current != original {
+					t.Fatalf("input coordinate %q changed: got %v, want %v", tag, current, original)
+				}
 			}
 		})
 	}
