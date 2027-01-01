@@ -9828,7 +9828,7 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	// Use one design unit per output pixel so the dedicated asymmetric gvar
 	// contour delta is visible in raster bounds or coverage, not hidden by
 	// subpixel sampling.
-	style := TextStyle{FontSize: "1000px"}
+	style := TextStyle{FontSize: "1000px", FontWeight: "100"}
 	static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
 	if err != nil {
 		t.Fatalf("rasterize default instance: %v", err)
