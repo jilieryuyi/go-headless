@@ -2151,9 +2151,14 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			}
 		}
 	}
-	for i := range s.fonts {
-		if !used[i] {
-			ordered = append(ordered, i)
+	// Only faces belonging to the requested CSS family list participate.
+	// Appending every unrelated configured face here bypasses @font-face
+	// unicode-range: an excluded registered face would silently fall through
+	// to the same local font again under its original, unrestricted identity.
+	if len(ordered) == 0 {
+		ordered = make([]int, len(s.fonts))
+		for i := range ordered {
+			ordered[i] = i
 		}
 	}
 	return ordered
@@ -2303,14 +2308,7 @@ func cssFontStretchCoordinate(value string) float64 {
 	case "ultra-expanded":
 		return 200
 	}
-	value = strings.TrimSpace(value)
-	if !strings.HasSuffix(value, "%") {
-		// CSS font-stretch numeric values are percentages. Treat a bare
-		// number as an invalid declaration instead of silently accepting it
-		// as a computed width-axis coordinate.
-		return 100
-	}
-	value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
+	value = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(value), "%"))
 	parsed, err := strconv.ParseFloat(value, 64)
 	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 {
 		return 100
