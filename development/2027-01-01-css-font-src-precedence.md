@@ -30,3 +30,15 @@ go test -p 1 . -run '^(TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases
 ```
 
 `DEVELOPMENT_PLAN.md` is 4.1 MB; attempts to append the status entry through the GitHub file/blob update path failed with a connection-body error. This focused development note records the same status without rewriting or truncating the historical plan.
+
+## Follow-up validation feedback and correction — 2027-01-01
+
+- [x] Read the user's root `debug.log` (fetched blob SHA `88d2fd59169ee00afe788ada8f03840b3a4afe20`). It reports `gofmt` exit 2 and the focused test build exit 1 because the `fontFaceRegistrationsForResource` function was missing its final return and closing brace.
+- [x] Reproduce the reported source location against the committed `page_pipeline.go`; confirmed the outer function closure was missing.
+- [x] Fix the function ending and return the collected registrations.
+- [ ] Re-run gofmt and the focused CSS font-face tests against the correction commit; pending user-local feedback.
+
+Correction commit: `18d22670c9b1fbcfd4fcb0c51dab17e85bc1c1de`.
+
+**Status:** Syntax correction committed; validation pending. The fetched root log is available directly, but the Git tree does not track root debug logs, so an exhaustive listing of ignored/untracked `debug*.log` files cannot be established from the repository tree.
+
