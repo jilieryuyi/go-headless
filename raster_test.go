@@ -6,63 +6,91 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"image/png"
-	"image/jpeg"
 	"image/gif"
+	"image/jpeg"
+	"image/png"
 	"math"
 	"strings"
 	"testing"
 )
 
 func TestRasterizeDisplayListClipsAndPaintsInOrder(t *testing.T) {
- l:=&DisplayList{Viewport:Rect{Width:4,Height:3},Items:[]PaintCommand{
-  {Kind:PaintBackground,Rect:Rect{X:-1,Y:-1,Width:3,Height:3},Color:"red"},
-  {Kind:PaintBorder,Rect:Rect{X:1,Y:1,Width:4,Height:2},Color:"#0000ff",BorderStyle:"solid"},
- }}
- img,err:=RasterizeDisplayList(l);if err!=nil{t.Fatal(err)}
- if got:=img.RGBAAt(0,0);got!=(color.RGBA{R:255,A:255}){t.Fatalf("background=%v",got)}
- if got:=img.RGBAAt(1,1);got!=(color.RGBA{B:255,A:255}){t.Fatalf("border=%v",got)}
- if got:=img.RGBAAt(3,2);got!=(color.RGBA{B:255,A:255}){t.Fatalf("clipped edge=%v",got)}
+	l := &DisplayList{Viewport: Rect{Width: 4, Height: 3}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{X: -1, Y: -1, Width: 3, Height: 3}, Color: "red"},
+		{Kind: PaintBorder, Rect: Rect{X: 1, Y: 1, Width: 4, Height: 2}, Color: "#0000ff", BorderStyle: "solid"},
+	}}
+	img, err := RasterizeDisplayList(l)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("background=%v", got)
+	}
+	if got := img.RGBAAt(1, 1); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("border=%v", got)
+	}
+	if got := img.RGBAAt(3, 2); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("clipped edge=%v", got)
+	}
 }
 
 func TestRasterizeDisplayListAlpha(t *testing.T) {
- l:=&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{
-  {Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"#ff0000"},
-  {Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"rgba(0,0,255,0.5)"},
- }}
- img,err:=RasterizeDisplayList(l);if err!=nil{t.Fatal(err)}
- c:=img.RGBAAt(0,0);if c.R<120||c.R>130||c.B<125||c.B>130||c.A!=255{t.Fatalf("composite=%v",c)}
+	l := &DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "#ff0000"},
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgba(0,0,255,0.5)"},
+	}}
+	img, err := RasterizeDisplayList(l)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := img.RGBAAt(0, 0)
+	if c.R < 120 || c.R > 130 || c.B < 125 || c.B > 130 || c.A != 255 {
+		t.Fatalf("composite=%v", c)
+	}
 }
 
 func TestEncodePNG(t *testing.T) {
- b,err:=EncodePNG(&DisplayList{Viewport:Rect{Width:2,Height:1},Items:[]PaintCommand{{Kind:PaintBackground,Rect:Rect{Width:2,Height:1},Color:"green"}}})
- if err!=nil{t.Fatal(err)}
- img,err:=png.Decode(bytes.NewReader(b));if err!=nil{t.Fatal(err)}
- if img.Bounds().Dx()!=2||img.Bounds().Dy()!=1{t.Fatalf("bounds=%v",img.Bounds())}
+	b, err := EncodePNG(&DisplayList{Viewport: Rect{Width: 2, Height: 1}, Items: []PaintCommand{{Kind: PaintBackground, Rect: Rect{Width: 2, Height: 1}, Color: "green"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.Bounds().Dx() != 2 || img.Bounds().Dy() != 1 {
+		t.Fatalf("bounds=%v", img.Bounds())
+	}
 }
 
 func TestRasterizeRejectsTextAndInvalidColor(t *testing.T) {
- for _,c:=range []PaintCommand{{Kind:PaintText,Text:"hello"},{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"bogus"}} {
-  _,err:=RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{c}})
-  if err==nil{t.Fatalf("expected error for %+v",c)}
- }
+	for _, c := range []PaintCommand{{Kind: PaintText, Text: "hello"}, {Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "bogus"}} {
+		_, err := RasterizeDisplayList(&DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{c}})
+		if err == nil {
+			t.Fatalf("expected error for %+v", c)
+		}
+	}
 }
 
 func TestParseRasterColorValidatesFunctionalNotation(t *testing.T) {
 	tests := []struct {
-		name string
+		name  string
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
-		{name:"percentage channels round to nearest byte", input:"rgb(50%, 0%, 100%)", want:color.RGBA{R:128, B:255, A:255}},
-		{name:"rgba percentage alpha", input:"rgba(100%, 0%, 0%, 50%)", want:color.RGBA{R:255, A:128}},
-		{name:"rgba decimal alpha", input:"rgba(0, 0, 255, 0.25)", want:color.RGBA{B:255, A:64}},
+		{name: "percentage channels round to nearest byte", input: "rgb(50%, 0%, 100%)", want: color.RGBA{R: 128, B: 255, A: 255}},
+		{name: "rgba percentage alpha", input: "rgba(100%, 0%, 0%, 50%)", want: color.RGBA{R: 255, A: 128}},
+		{name: "rgba decimal alpha", input: "rgba(0, 0, 255, 0.25)", want: color.RGBA{B: 255, A: 64}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
-			if err != nil { t.Fatal(err) }
-			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
 		})
 	}
 }
@@ -81,24 +109,27 @@ func TestParseRasterColorRejectsNonFiniteAndMismatchedFunctions(t *testing.T) {
 	}
 }
 
-
 func TestParseRasterColorHSLFormsAndHueUnits(t *testing.T) {
 	tests := []struct {
-		name string
+		name  string
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
-		{name:"legacy hsl red", input:"hsl(0, 100%, 50%)", want:color.RGBA{R:255, A:255}},
-		{name:"legacy hsla green", input:"hsla(120, 100%, 50%, 0.5)", want:color.RGBA{G:255, A:128}},
-		{name:"modern space slash blue", input:"hsl(240 100% 50% / 25%)", want:color.RGBA{B:255, A:64}},
-		{name:"turn hue wraps to 120 degrees", input:"hsl(1.3333333333333333turn 100% 50%)", want:color.RGBA{G:255, A:255}},
-		{name:"negative radian hue wraps", input:"hsl(2.0943951023931953rad 100% 50%)", want:color.RGBA{G:255, A:255}},
+		{name: "legacy hsl red", input: "hsl(0, 100%, 50%)", want: color.RGBA{R: 255, A: 255}},
+		{name: "legacy hsla green", input: "hsla(120, 100%, 50%, 0.5)", want: color.RGBA{G: 255, A: 128}},
+		{name: "modern space slash blue", input: "hsl(240 100% 50% / 25%)", want: color.RGBA{B: 255, A: 64}},
+		{name: "turn hue wraps to 120 degrees", input: "hsl(1.3333333333333333turn 100% 50%)", want: color.RGBA{G: 255, A: 255}},
+		{name: "negative radian hue wraps", input: "hsl(2.0943951023931953rad 100% 50%)", want: color.RGBA{G: 255, A: 255}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
-			if err != nil { t.Fatal(err) }
-			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
 		})
 	}
 }
@@ -117,25 +148,28 @@ func TestParseRasterColorRejectsInvalidHSL(t *testing.T) {
 	}
 }
 
-
 func TestParseRasterColorModernRGBSyntax(t *testing.T) {
 	tests := []struct {
-		name string
+		name  string
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
-		{name:"space separated integer channels", input:"rgb(255 0 128)", want:color.RGBA{R:255, B:128, A:255}},
-		{name:"space separated percentages", input:"rgb(50% 0% 100%)", want:color.RGBA{R:128, B:255, A:255}},
-		{name:"slash decimal alpha", input:"rgb(255 0 0 / 0.5)", want:color.RGBA{R:255, A:128}},
-		{name:"slash percentage alpha", input:"rgb(0 0 255 / 25%)", want:color.RGBA{B:255, A:64}},
-		{name:"rgba modern alias", input:"rgba(0 255 0 / 75%)", want:color.RGBA{G:255, A:191}},
-		{name:"modern rgb without alpha", input:"rgba(255 255 255)", want:color.RGBA{R:255, G:255, B:255, A:255}},
+		{name: "space separated integer channels", input: "rgb(255 0 128)", want: color.RGBA{R: 255, B: 128, A: 255}},
+		{name: "space separated percentages", input: "rgb(50% 0% 100%)", want: color.RGBA{R: 128, B: 255, A: 255}},
+		{name: "slash decimal alpha", input: "rgb(255 0 0 / 0.5)", want: color.RGBA{R: 255, A: 128}},
+		{name: "slash percentage alpha", input: "rgb(0 0 255 / 25%)", want: color.RGBA{B: 255, A: 64}},
+		{name: "rgba modern alias", input: "rgba(0 255 0 / 75%)", want: color.RGBA{G: 255, A: 191}},
+		{name: "modern rgb without alpha", input: "rgba(255 255 255)", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
-			if err != nil { t.Fatal(err) }
-			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
 		})
 	}
 }
@@ -154,35 +188,39 @@ func TestParseRasterColorRejectsMalformedModernRGB(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeDisplayListAlphaPremultipliedComposition(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name  string
 		color string
-		want color.RGBA
+		want  color.RGBA
 	}{
-		{name:"half blue over opaque red", color:"rgba(0,0,255,0.5)", want:color.RGBA{R:127, B:128, A:255}},
-		{name:"quarter green over opaque red", color:"rgb(0 255 0 / 25%)", want:color.RGBA{R:191, G:64, A:255}},
+		{name: "half blue over opaque red", color: "rgba(0,0,255,0.5)", want: color.RGBA{R: 127, B: 128, A: 255}},
+		{name: "quarter green over opaque red", color: "rgb(0 255 0 / 25%)", want: color.RGBA{R: 191, G: 64, A: 255}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			img, err := RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{
-				{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"#ff0000"},
-				{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:tc.color},
+			img, err := RasterizeDisplayList(&DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{
+				{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "#ff0000"},
+				{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: tc.color},
 			}})
-			if err != nil { t.Fatal(err) }
-			if got := img.RGBAAt(0,0); got != tc.want { t.Fatalf("composite = %#v, want %#v", got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := img.RGBAAt(0, 0); got != tc.want {
+				t.Fatalf("composite = %#v, want %#v", got, tc.want)
+			}
 		})
 	}
 }
 
-
 func TestRasterizeDisplayListAlphaUsesPremultipliedSource(t *testing.T) {
-	img, err := RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:1,Height:1},Items:[]PaintCommand{
-		{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"#ff0000"},
-		{Kind:PaintBackground,Rect:Rect{Width:1,Height:1},Color:"rgba(0,0,255,0.5)"},
+	img, err := RasterizeDisplayList(&DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "#ff0000"},
+		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgba(0,0,255,0.5)"},
 	}})
-	if err != nil { t.Fatal(err) }
-	got := img.RGBAAt(0,0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := img.RGBAAt(0, 0)
 	if got.R < 120 || got.R > 130 || got.B < 125 || got.B > 130 || got.A != 255 {
 		t.Fatalf("composite = %v, want approximately {127 0 128 255}", got)
 	}
@@ -345,7 +383,7 @@ func TestParseRasterColorRejectsMalformedHWBFunction(t *testing.T) {
 func TestParseRasterColorLabLCH(t *testing.T) {
 	for _, tc := range []struct {
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
 		{"lab(0 0 0)", color.RGBA{A: 255}},
 		{"lab(100% 0 0)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
@@ -356,8 +394,12 @@ func TestParseRasterColorLabLCH(t *testing.T) {
 	} {
 		t.Run(tc.input, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
-			if err != nil { t.Fatal(err) }
-			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
 		})
 	}
 }
@@ -379,7 +421,7 @@ func TestParseRasterColorRejectsMalformedLabLCH(t *testing.T) {
 func TestParseRasterColorOKLabOKLCH(t *testing.T) {
 	for _, tc := range []struct {
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
 		{"oklab(0 0 0)", color.RGBA{A: 255}},
 		{"oklab(100% 0 0)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
@@ -390,8 +432,12 @@ func TestParseRasterColorOKLabOKLCH(t *testing.T) {
 	} {
 		t.Run(tc.input, func(t *testing.T) {
 			got, err := parseRasterColor(tc.input)
-			if err != nil { t.Fatal(err) }
-			if got != tc.want { t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("parseRasterColor(%q) = %#v, want %#v", tc.input, got, tc.want)
+			}
 		})
 	}
 }
@@ -403,191 +449,326 @@ func TestParseRasterColorRejectsMalformedOKLabOKLCH(t *testing.T) {
 		"oklch(0.5 0 invalid)", "oklch(0.5 0 NaN)", "oklch(0.5, 0, 0)",
 	} {
 		t.Run(input, func(t *testing.T) {
-			if _, err := parseRasterColor(input); err == nil { t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input) }
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("parseRasterColor(%q) unexpectedly succeeded", input)
+			}
 		})
 	}
 }
 
 // Test rasterizer uses a mask with a negative bearing and a partial coverage pixel.
-type testCoverageRasterizer struct { fail bool }
-func (r testCoverageRasterizer) RasterizeText(text string, style TextStyle) (*image.Alpha,error) {
- if r.fail { return nil,errors.New("test rasterizer failure") }
- if text==" " { return nil,nil }
- m:=image.NewAlpha(image.Rect(-1,-1,2,1))
- m.SetAlpha(-1,-1,color.Alpha{A:255})
- m.SetAlpha(0,-1,color.Alpha{A:128})
- m.SetAlpha(1,0,color.Alpha{A:255})
- return m,nil
+type testCoverageRasterizer struct{ fail bool }
+
+func (r testCoverageRasterizer) RasterizeText(text string, style TextStyle) (*image.Alpha, error) {
+	if r.fail {
+		return nil, errors.New("test rasterizer failure")
+	}
+	if text == " " {
+		return nil, nil
+	}
+	m := image.NewAlpha(image.Rect(-1, -1, 2, 1))
+	m.SetAlpha(-1, -1, color.Alpha{A: 255})
+	m.SetAlpha(0, -1, color.Alpha{A: 128})
+	m.SetAlpha(1, 0, color.Alpha{A: 255})
+	return m, nil
 }
 
 func TestRasterizeDisplayListWithTextCoverage(t *testing.T) {
- l:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{
-  {Kind:PaintBackground,Rect:Rect{Width:3,Height:2},Color:"white"},
-  {Kind:PaintText,Rect:Rect{X:0},Baseline:1,Text:"x",Color:"red"},
-  {Kind:PaintText,Rect:Rect{X:2},Baseline:1,Text:" ",Color:"blue"},
-  {Kind:PaintBorder,Rect:Rect{X:1,Y:1,Width:1,Height:1},Color:"blue"},
- }}
- img,err:=RasterizeDisplayListWithText(l,testCoverageRasterizer{}); if err!=nil{t.Fatal(err)}
- for _,tc:=range []struct{x,y int; want color.RGBA}{
-  {0,0,color.RGBA{R:255,G:127,B:127,A:255}},
-  {1,1,color.RGBA{B:255,A:255}},
-  {2,0,color.RGBA{R:255,G:255,B:255,A:255}},
- } { if got:=img.RGBAAt(tc.x,tc.y);got!=tc.want{t.Fatalf("pixel (%d,%d)=%v want %v",tc.x,tc.y,got,tc.want)} }
- if _,err:=RasterizeDisplayList(l);err==nil{t.Fatal("expected missing rasterizer error")}
- if _,err:=RasterizeDisplayListWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected rasterizer error")}
+	l := &DisplayList{Viewport: Rect{Width: 3, Height: 2}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 3, Height: 2}, Color: "white"},
+		{Kind: PaintText, Rect: Rect{X: 0}, Baseline: 1, Text: "x", Color: "red"},
+		{Kind: PaintText, Rect: Rect{X: 2}, Baseline: 1, Text: " ", Color: "blue"},
+		{Kind: PaintBorder, Rect: Rect{X: 1, Y: 1, Width: 1, Height: 1}, Color: "blue"},
+	}}
+	img, err := RasterizeDisplayListWithText(l, testCoverageRasterizer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		x, y int
+		want color.RGBA
+	}{
+		{0, 0, color.RGBA{R: 255, G: 127, B: 127, A: 255}},
+		{1, 1, color.RGBA{B: 255, A: 255}},
+		{2, 0, color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+	} {
+		if got := img.RGBAAt(tc.x, tc.y); got != tc.want {
+			t.Fatalf("pixel (%d,%d)=%v want %v", tc.x, tc.y, got, tc.want)
+		}
+	}
+	if _, err := RasterizeDisplayList(l); err == nil {
+		t.Fatal("expected missing rasterizer error")
+	}
+	if _, err := RasterizeDisplayListWithText(l, testCoverageRasterizer{fail: true}); err == nil {
+		t.Fatal("expected rasterizer error")
+	}
 }
 
 func TestEncodePNGWithText(t *testing.T) {
- l:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{
-  {Kind:PaintBackground,Rect:Rect{Width:3,Height:2},Color:"white"},
-  {Kind:PaintText,Rect:Rect{X:0},Baseline:1,Text:"x",Color:"red"},
- }}
- data,err:=EncodePNGWithText(l,testCoverageRasterizer{}); if err!=nil{t.Fatal(err)}
- img,err:=png.Decode(bytes.NewReader(data)); if err!=nil{t.Fatal(err)}
- if img.Bounds().Dx()!=3 || img.Bounds().Dy()!=2{t.Fatal("unexpected PNG dimensions")}
- r,g,b,a:=img.At(0,0).RGBA()
- if r!=65535 || g!=32639 || b!=32639 || a!=65535{t.Fatalf("unexpected text pixel: %d %d %d %d",r,g,b,a)}
- if _,err:=EncodePNGWithText(l,nil);err==nil{t.Fatal("expected missing rasterizer error")}
- if _,err:=EncodePNGWithText(l,testCoverageRasterizer{fail:true});err==nil{t.Fatal("expected backend error")}
+	l := &DisplayList{Viewport: Rect{Width: 3, Height: 2}, Items: []PaintCommand{
+		{Kind: PaintBackground, Rect: Rect{Width: 3, Height: 2}, Color: "white"},
+		{Kind: PaintText, Rect: Rect{X: 0}, Baseline: 1, Text: "x", Color: "red"},
+	}}
+	data, err := EncodePNGWithText(l, testCoverageRasterizer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.Bounds().Dx() != 3 || img.Bounds().Dy() != 2 {
+		t.Fatal("unexpected PNG dimensions")
+	}
+	r, g, b, a := img.At(0, 0).RGBA()
+	if r != 65535 || g != 32639 || b != 32639 || a != 65535 {
+		t.Fatalf("unexpected text pixel: %d %d %d %d", r, g, b, a)
+	}
+	if _, err := EncodePNGWithText(l, nil); err == nil {
+		t.Fatal("expected missing rasterizer error")
+	}
+	if _, err := EncodePNGWithText(l, testCoverageRasterizer{fail: true}); err == nil {
+		t.Fatal("expected backend error")
+	}
 }
 
 func TestBitmapFontShapingAndRaster(t *testing.T) {
- f:=BitmapFont{}
- style:=TextStyle{FontSize:"6px"}
- shaped,err:=f.ShapeText("A 1",style);if err!=nil{t.Fatal(err)}
- if err:=ValidateShapedText("A 1",shaped);err!=nil{t.Fatal(err)}
- if shaped.Ascent!=5 || shaped.Descent!=1 || len(shaped.Clusters)!=3 || !shaped.Clusters[1].BreakAfter || shaped.Clusters[0].Advance!=4 {t.Fatalf("shape=%+v",shaped)}
- mask,err:=f.RasterizeText("A 1",style);if err!=nil{t.Fatal(err)}
- if mask.Bounds()!=image.Rect(0,-5,12,0) || mask.AlphaAt(1,-5).A!=255 || mask.AlphaAt(4,-5).A!=0 {t.Fatal("unexpected glyph mask")}
- l:=&DisplayList{Viewport:Rect{Width:12,Height:6},Items:[]PaintCommand{{Kind:PaintText,Rect:Rect{Width:12,Height:6},Baseline:5,Text:"A 1",Color:"red",TextStyle:style}}}
- img,err:=RasterizeDisplayListWithText(l,f);if err!=nil{t.Fatal(err)}
- if img.RGBAAt(1,0)!=(color.RGBA{R:255,A:255}) {t.Fatal("missing glyph pixel")}
- for _,s:=range []string{"a","中","!"} {if _,err:=f.ShapeText(s,style);err==nil{t.Fatalf("accepted %q",s)}}
- if _,err:=f.ShapeText("A",TextStyle{FontSize:"13px"});err==nil{t.Fatal("accepted unsupported size")}
+	f := BitmapFont{}
+	style := TextStyle{FontSize: "6px"}
+	shaped, err := f.ShapeText("A 1", style)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateShapedText("A 1", shaped); err != nil {
+		t.Fatal(err)
+	}
+	if shaped.Ascent != 5 || shaped.Descent != 1 || len(shaped.Clusters) != 3 || !shaped.Clusters[1].BreakAfter || shaped.Clusters[0].Advance != 4 {
+		t.Fatalf("shape=%+v", shaped)
+	}
+	mask, err := f.RasterizeText("A 1", style)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mask.Bounds() != image.Rect(0, -5, 12, 0) || mask.AlphaAt(1, -5).A != 255 || mask.AlphaAt(4, -5).A != 0 {
+		t.Fatal("unexpected glyph mask")
+	}
+	l := &DisplayList{Viewport: Rect{Width: 12, Height: 6}, Items: []PaintCommand{{Kind: PaintText, Rect: Rect{Width: 12, Height: 6}, Baseline: 5, Text: "A 1", Color: "red", TextStyle: style}}}
+	img, err := RasterizeDisplayListWithText(l, f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.RGBAAt(1, 0) != (color.RGBA{R: 255, A: 255}) {
+		t.Fatal("missing glyph pixel")
+	}
+	for _, s := range []string{"a", "中", "!"} {
+		if _, err := f.ShapeText(s, style); err == nil {
+			t.Fatalf("accepted %q", s)
+		}
+	}
+	if _, err := f.ShapeText("A", TextStyle{FontSize: "13px"}); err == nil {
+		t.Fatal("accepted unsupported size")
+	}
 }
 
 func TestParseRasterColorDisplayP3(t *testing.T) {
- for _, tc := range []struct{ input string; want color.RGBA }{
-  {"color(display-p3 0 0 0)", color.RGBA{A:255}},
-  {"color(display-p3 1 1 1)", color.RGBA{R:255,G:255,B:255,A:255}},
-  {"color(display-p3 1 0 0 / 50%)", color.RGBA{R:255,A:128}},
-  {"color(display-p3 0 1 0)", color.RGBA{G:255,A:255}},
-  {"color(display-p3 0 0 1)", color.RGBA{B:255,A:255}},
-  {"color(display-p3 0.5 0.5 0.5)", color.RGBA{R:128,G:128,B:128,A:255}},
-  {"color(display-p3 0.5 0 0)", color.RGBA{R:140,A:255}},
- } {
-  t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
- }
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(display-p3 0 0 0)", color.RGBA{A: 255}},
+		{"color(display-p3 1 1 1)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(display-p3 1 0 0 / 50%)", color.RGBA{R: 255, A: 128}},
+		{"color(display-p3 0 1 0)", color.RGBA{G: 255, A: 255}},
+		{"color(display-p3 0 0 1)", color.RGBA{B: 255, A: 255}},
+		{"color(display-p3 0.5 0.5 0.5)", color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{"color(display-p3 0.5 0 0)", color.RGBA{R: 140, A: 255}},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
+	}
 }
 func TestParseRasterColorRejectsMalformedDisplayP3(t *testing.T) {
- for _, input := range []string{"color(display-p3 1 0)", "color(display-p3 1 0 0 1)", "color(display-p3 NaN 0 0)", "color(display-p3 0 0 0 /)", "color(display-p3 0 0 0 / 0.5 / 0.2)"} {
-  t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatal("expected error")}})
- }
+	for _, input := range []string{"color(display-p3 1 0)", "color(display-p3 1 0 0 1)", "color(display-p3 NaN 0 0)", "color(display-p3 0 0 0 /)", "color(display-p3 0 0 0 / 0.5 / 0.2)"} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatal("expected error")
+			}
+		})
+	}
 }
 
 func TestParseRasterColorCSSNamedColors(t *testing.T) {
- for _, tc := range []struct{ input string; want color.RGBA }{
-  {"aliceblue", color.RGBA{R:240,G:248,B:255,A:255}},
-  {"RebeccaPurple", color.RGBA{R:102,G:51,B:153,A:255}},
-  {"  LightGoldenRodYellow  ", color.RGBA{R:250,G:250,B:210,A:255}},
-  {"aqua", color.RGBA{G:255,B:255,A:255}},
-  {"cyan", color.RGBA{G:255,B:255,A:255}},
-  {"fuchsia", color.RGBA{R:255,B:255,A:255}},
-  {"magenta", color.RGBA{R:255,B:255,A:255}},
-  {"darkgray", color.RGBA{R:169,G:169,B:169,A:255}},
-  {"darkgrey", color.RGBA{R:169,G:169,B:169,A:255}},
-  {"green", color.RGBA{G:128,A:255}},
-  {"lime", color.RGBA{G:255,A:255}},
-  {"transparent", color.RGBA{}},
- } {
-  t.Run(tc.input,func(t *testing.T){
-   got,err:=parseRasterColor(tc.input)
-   if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)}
-  })
- }
- for _, input := range []string{"notacolor","currentcolor","rebecca purple"} {
-  if _,err:=parseRasterColor(input);err==nil {t.Fatalf("accepted %q",input)}
- }
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"aliceblue", color.RGBA{R: 240, G: 248, B: 255, A: 255}},
+		{"RebeccaPurple", color.RGBA{R: 102, G: 51, B: 153, A: 255}},
+		{"  LightGoldenRodYellow  ", color.RGBA{R: 250, G: 250, B: 210, A: 255}},
+		{"aqua", color.RGBA{G: 255, B: 255, A: 255}},
+		{"cyan", color.RGBA{G: 255, B: 255, A: 255}},
+		{"fuchsia", color.RGBA{R: 255, B: 255, A: 255}},
+		{"magenta", color.RGBA{R: 255, B: 255, A: 255}},
+		{"darkgray", color.RGBA{R: 169, G: 169, B: 169, A: 255}},
+		{"darkgrey", color.RGBA{R: 169, G: 169, B: 169, A: 255}},
+		{"green", color.RGBA{G: 128, A: 255}},
+		{"lime", color.RGBA{G: 255, A: 255}},
+		{"transparent", color.RGBA{}},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
+	}
+	for _, input := range []string{"notacolor", "currentcolor", "rebecca purple"} {
+		if _, err := parseRasterColor(input); err == nil {
+			t.Fatalf("accepted %q", input)
+		}
+	}
 }
 
 func TestParseRasterColorAdobeRGB(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(a98-rgb 0 0 0)", color.RGBA{A:255}},
-		{"color(a98-rgb 1 1 1)", color.RGBA{R:255,G:255,B:255,A:255}},
-		{"color(a98-rgb 1 0 0)", color.RGBA{R:255,A:255}},
-		{"color(a98-rgb 0 1 0 / 50%)", color.RGBA{G:255,A:128}},
-		{"color(a98-rgb 0 0 1)", color.RGBA{B:255,A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(a98-rgb 0 0 0)", color.RGBA{A: 255}},
+		{"color(a98-rgb 1 1 1)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(a98-rgb 1 0 0)", color.RGBA{R: 255, A: 255}},
+		{"color(a98-rgb 0 1 0 / 50%)", color.RGBA{G: 255, A: 128}},
+		{"color(a98-rgb 0 0 1)", color.RGBA{B: 255, A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(a98-rgb 1 0)", "color(a98-rgb 0 0 1 /)", "color(a98-rgb NaN 0 0)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterColorProPhotoRGB(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(prophoto-rgb 0 0 0)", color.RGBA{A:255}},
-		{"color(prophoto-rgb 1 1 1)", color.RGBA{R:255,G:255,B:255,A:255}},
-		{"color(prophoto-rgb 1 0 0)", color.RGBA{R:255,A:255}},
-		{"color(prophoto-rgb 0 1 0 / 50%)", color.RGBA{G:255,A:128}},
-		{"color(prophoto-rgb 0 0 1)", color.RGBA{B:255,A:255}},
-		{"color(prophoto-rgb 0.03125 0.03125 0.03125)", color.RGBA{R:6,G:6,B:6,A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(prophoto-rgb 0 0 0)", color.RGBA{A: 255}},
+		{"color(prophoto-rgb 1 1 1)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(prophoto-rgb 1 0 0)", color.RGBA{R: 255, A: 255}},
+		{"color(prophoto-rgb 0 1 0 / 50%)", color.RGBA{G: 255, A: 128}},
+		{"color(prophoto-rgb 0 0 1)", color.RGBA{B: 255, A: 255}},
+		{"color(prophoto-rgb 0.03125 0.03125 0.03125)", color.RGBA{R: 6, G: 6, B: 6, A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(prophoto-rgb 1 0)", "color(prophoto-rgb 0 0 1 /)", "color(prophoto-rgb NaN 0 0)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterColorRec2020(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(rec2020 0 0 0)", color.RGBA{A:255}},
-		{"color(rec2020 1 1 1)", color.RGBA{R:255,G:255,B:255,A:255}},
-		{"color(rec2020 1 0 0)", color.RGBA{R:255,A:255}},
-		{"color(rec2020 0 1 0 / 50%)", color.RGBA{G:255,A:128}},
-		{"color(rec2020 0 0 1)", color.RGBA{B:255,A:255}},
-		{"color(rec2020 0.045 0.045 0.045)", color.RGBA{R:25,G:25,B:25,A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(rec2020 0 0 0)", color.RGBA{A: 255}},
+		{"color(rec2020 1 1 1)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(rec2020 1 0 0)", color.RGBA{R: 255, A: 255}},
+		{"color(rec2020 0 1 0 / 50%)", color.RGBA{G: 255, A: 128}},
+		{"color(rec2020 0 0 1)", color.RGBA{B: 255, A: 255}},
+		{"color(rec2020 0.045 0.045 0.045)", color.RGBA{R: 25, G: 25, B: 25, A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(rec2020 1 0)", "color(rec2020 0 0 1 /)", "color(rec2020 NaN 0 0)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterColorXYZ(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(xyz 0 0 0)", color.RGBA{A:255}},
-		{"color(xyz-d65 0.95045593 1 1.08905775)", color.RGBA{R:255,G:255,B:255,A:255}},
-		{"color(xyz 0.4123908 0.212639 0.0193308 / 50%)", color.RGBA{R:255,A:128}},
-		{"color(xyz-d50 0.9642957 1 0.8251046)", color.RGBA{R:255,G:255,B:255,A:255}},
-		{"color(xyz-d50 0 0 0)", color.RGBA{A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(xyz 0 0 0)", color.RGBA{A: 255}},
+		{"color(xyz-d65 0.95045593 1 1.08905775)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(xyz 0.4123908 0.212639 0.0193308 / 50%)", color.RGBA{R: 255, A: 128}},
+		{"color(xyz-d50 0.9642957 1 0.8251046)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{"color(xyz-d50 0 0 0)", color.RGBA{A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(xyz 1 0)", "color(xyz-d65 0 0 1 /)", "color(xyz NaN 0 0)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterColorFunctionPercentChannels(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(srgb 100% 0% 50% / 25%)", color.RGBA{R:255,B:128,A:64}},
-		{"color(srgb-linear 0% 0% 100%)", color.RGBA{B:255,A:255}},
-		{"color(display-p3 100% 0% 0%)", color.RGBA{R:255,A:255}},
-		{"color(xyz-d65 0% 0% 0%)", color.RGBA{A:255}},
-		{"color(srgb 1 50% 0)", color.RGBA{R:255,G:128,A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(srgb 100% 0% 50% / 25%)", color.RGBA{R: 255, B: 128, A: 64}},
+		{"color(srgb-linear 0% 0% 100%)", color.RGBA{B: 255, A: 255}},
+		{"color(display-p3 100% 0% 0%)", color.RGBA{R: 255, A: 255}},
+		{"color(xyz-d65 0% 0% 0%)", color.RGBA{A: 255}},
+		{"color(srgb 1 50% 0)", color.RGBA{R: 255, G: 128, A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(srgb % 0 0)", "color(srgb 10%% 0 0)", "color(srgb NaN% 0 0)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
-
-
 
 // TestParseRasterColorFunctionRejectsConversionOverflow ensures finite CSS
 // components are rejected when a color-space transfer curve or matrix overflows.
@@ -635,20 +816,31 @@ func TestParseRasterColorFunctionExtendedRangeAcceptance(t *testing.T) {
 }
 
 func TestParseRasterColorFunctionMissingComponents(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"color(srgb none 50% none)", color.RGBA{G:128,A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"color(srgb none 50% none)", color.RGBA{G: 128, A: 255}},
 		{"color(srgb none none none / none)", color.RGBA{}},
-		{"color(srgb 1 none 0 / none)", color.RGBA{R:255}},
-		{"color(srgb-linear none 1 none / 50%)", color.RGBA{G:255,A:128}},
-		{"color(xyz none none none)", color.RGBA{A:255}},
+		{"color(srgb 1 none 0 / none)", color.RGBA{R: 255}},
+		{"color(srgb-linear none 1 none / 50%)", color.RGBA{G: 255, A: 128}},
+		{"color(xyz none none none)", color.RGBA{A: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"color(srgb nones 0 0)", "color(srgb none% 0 0)", "color(srgb 0 0 0 / nones)", "color(srgb 0 0 0 / none / none)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
-
 
 // TestParseRasterColorFunctionMissingComponentsAcrossSpaces verifies that
 // CSS none components resolve to zero consistently for every supported
@@ -714,156 +906,227 @@ func TestParseRasterColorFunctionMissingComponentsAcrossSpaces(t *testing.T) {
 }
 
 func TestParseRasterLabMissingComponents(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"lab(none none none)", color.RGBA{A:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"lab(none none none)", color.RGBA{A: 255}},
 		{"lch(none none none / none)", color.RGBA{}},
-		{"oklab(none none none)", color.RGBA{A:255}},
+		{"oklab(none none none)", color.RGBA{A: 255}},
 		{"oklch(none none none / none)", color.RGBA{}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"lab(nones 0 0)", "lch(0 0 none%)", "oklab(0 none% 0)", "oklch(0 0 0 / nones)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterModernMissingComponents(t *testing.T) {
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"rgb(none 255 none / none)", color.RGBA{G:255}},
-		{"rgba(none 0 255 / 50%)", color.RGBA{B:255,A:128}},
-		{"hsl(none 100% 50%)", color.RGBA{R:255,A:255}},
-		{"hsla(120 none 50% / none)", color.RGBA{R:128,G:128,B:128}},
-		{"hwb(none none none)", color.RGBA{R:255,A:255}},
-		{"hwb(120 0% 0% / none)", color.RGBA{G:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"rgb(none 255 none / none)", color.RGBA{G: 255}},
+		{"rgba(none 0 255 / 50%)", color.RGBA{B: 255, A: 128}},
+		{"hsl(none 100% 50%)", color.RGBA{R: 255, A: 255}},
+		{"hsla(120 none 50% / none)", color.RGBA{R: 128, G: 128, B: 128}},
+		{"hwb(none none none)", color.RGBA{R: 255, A: 255}},
+		{"hwb(120 0% 0% / none)", color.RGBA{G: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 	for _, input := range []string{"rgb(nones 0 0)", "hsl(0 none% 0%)", "hwb(0 0% 0% / nones)", "rgb(none, 0, 0)", "hsl(none, 0%, 0%)"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
 }
 
 func TestParseRasterLegacyEmptyAlpha(t *testing.T) {
 	for _, input := range []string{"rgba(1, 2, 3,)", "rgba(1, 2, 3,  )", "hsla(120, 50%, 50%,)", "hsla(120, 50%, 50%,  )"} {
-		t.Run(input,func(t *testing.T){ if _,err:=parseRasterColor(input); err==nil {t.Fatalf("expected error for %q",input)} })
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
 	}
-	for _, tc := range []struct{ input string; want color.RGBA }{
-		{"rgba(1, 2, 3, 0)", color.RGBA{R:1,G:2,B:3}},
-		{"hsla(120, 100%, 50%, 0)", color.RGBA{G:255}},
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"rgba(1, 2, 3, 0)", color.RGBA{R: 1, G: 2, B: 3}},
+		{"hsla(120, 100%, 50%, 0)", color.RGBA{G: 255}},
 	} {
-		t.Run(tc.input,func(t *testing.T){ got,err:=parseRasterColor(tc.input); if err!=nil || got!=tc.want {t.Fatalf("got %v, %v; want %v",got,err,tc.want)} })
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
 	}
 }
 
 func TestParseRasterColorNumberSyntax(t *testing.T) {
- for _, input := range []string{
-  "rgb(0x1p0 0 0)", "rgb(1_0 0 0)", "rgb(1. 0 0)",
-  "hsl(0x1p0 100% 50%)", "hwb(0 0% 0% / 0x1p-1)",
-  "lab(50 0x1p0 0)", "oklab(0.5 0 1_0)", "color(srgb 0x1p0 0 0)",
- } {
-  t.Run(input,func(t *testing.T){if _,err:=parseRasterColor(input);err==nil{t.Fatalf("expected error for %q",input)}})
- }
- for _, tc:=range []struct{input string; want color.RGBA}{
-  {"rgb(1e2 0 0)",color.RGBA{R:100,A:255}},
-  {"rgb(+.5 0 0 / 5e-1)",color.RGBA{R:1,A:128}},
- } {
-  t.Run(tc.input,func(t *testing.T){got,err:=parseRasterColor(tc.input);if err!=nil||got!=tc.want{t.Fatalf("got %v, %v; want %v",got,err,tc.want)}})
- }
+	for _, input := range []string{
+		"rgb(0x1p0 0 0)", "rgb(1_0 0 0)", "rgb(1. 0 0)",
+		"hsl(0x1p0 100% 50%)", "hwb(0 0% 0% / 0x1p-1)",
+		"lab(50 0x1p0 0)", "oklab(0.5 0 1_0)", "color(srgb 0x1p0 0 0)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
+	}
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+	}{
+		{"rgb(1e2 0 0)", color.RGBA{R: 100, A: 255}},
+		{"rgb(+.5 0 0 / 5e-1)", color.RGBA{R: 1, A: 128}},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if err != nil || got != tc.want {
+				t.Fatalf("got %v, %v; want %v", got, err, tc.want)
+			}
+		})
+	}
 }
 
 func TestParseRasterLargeHueUnits(t *testing.T) {
- for _, input := range []string{
-  "hsl(1e308turn 100% 50%)",
-  "hsl(-1e308turn 100% 50%)",
-  "hwb(1e308turn 0% 0%)",
-  "hsl(1e308rad 100% 50%)",
-  "hsl(1e308grad 100% 50%)",
- } {
-  t.Run(input, func(t *testing.T) {
-   got, err := parseRasterColor(input)
-   if err != nil || got.A != 255 { t.Fatalf("got %v, %v", got, err) }
-   if input == "hsl(1e308turn 100% 50%)" || input == "hsl(-1e308turn 100% 50%)" || input == "hwb(1e308turn 0% 0%)" {
-    if got != (color.RGBA{R:255,A:255}) { t.Fatalf("got %v; want red",got) }
-   }
-  })
- }
+	for _, input := range []string{
+		"hsl(1e308turn 100% 50%)",
+		"hsl(-1e308turn 100% 50%)",
+		"hwb(1e308turn 0% 0%)",
+		"hsl(1e308rad 100% 50%)",
+		"hsl(1e308grad 100% 50%)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			got, err := parseRasterColor(input)
+			if err != nil || got.A != 255 {
+				t.Fatalf("got %v, %v", got, err)
+			}
+			if input == "hsl(1e308turn 100% 50%)" || input == "hsl(-1e308turn 100% 50%)" || input == "hwb(1e308turn 0% 0%)" {
+				if got != (color.RGBA{R: 255, A: 255}) {
+					t.Fatalf("got %v; want red", got)
+				}
+			}
+		})
+	}
 }
 
 func TestParseRasterHueUnitAdjacency(t *testing.T) {
- for _, input := range []string{
-  "hsl(120 deg, 100%, 50%)", "hsla(1 turn, 100%, 50%, 1)",
-  "hsl(120 deg 100% 50%)", "hwb(1 turn 0% 0%)",
-  "lch(50 30 1 rad)", "oklch(0.5 0.1 1 grad)",
- } {
-  t.Run(input, func(t *testing.T) {
-   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
-  })
- }
- for _, input := range []string{"hsl(120deg, 100%, 50%)", "hsl(120deg 100% 50%)"} {
-  t.Run(input, func(t *testing.T) {
-   got, err := parseRasterColor(input)
-   if err != nil || got != (color.RGBA{G:255,A:255}) { t.Fatalf("got %v, %v", got, err) }
-  })
- }
+	for _, input := range []string{
+		"hsl(120 deg, 100%, 50%)", "hsla(1 turn, 100%, 50%, 1)",
+		"hsl(120 deg 100% 50%)", "hwb(1 turn 0% 0%)",
+		"lch(50 30 1 rad)", "oklch(0.5 0.1 1 grad)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
+	}
+	for _, input := range []string{"hsl(120deg, 100%, 50%)", "hsl(120deg 100% 50%)"} {
+		t.Run(input, func(t *testing.T) {
+			got, err := parseRasterColor(input)
+			if err != nil || got != (color.RGBA{G: 255, A: 255}) {
+				t.Fatalf("got %v, %v", got, err)
+			}
+		})
+	}
 }
 
 func TestParseRasterPercentageUnitAdjacency(t *testing.T) {
- for _, input := range []string{
-  "rgb(50 % 0% 0%)", "rgb(0 0 0 / 50 %)",
-  "hsl(0, 100 %, 50%)", "hsl(0 100% 50 %)",
-  "hwb(0 0% 0% / 50 %)", "lab(50 % 0 0)",
-  "color(srgb 50 % 0 0)",
- } {
-  t.Run(input, func(t *testing.T) {
-   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
-  })
- }
- for _, input := range []string{"rgb(50% 0% 0% / 50%)", "hsl(0, 100%, 50%)"} {
-  t.Run(input, func(t *testing.T) {
-   if _, err := parseRasterColor(input); err != nil { t.Fatal(err) }
-  })
- }
+	for _, input := range []string{
+		"rgb(50 % 0% 0%)", "rgb(0 0 0 / 50 %)",
+		"hsl(0, 100 %, 50%)", "hsl(0 100% 50 %)",
+		"hwb(0 0% 0% / 50 %)", "lab(50 % 0 0)",
+		"color(srgb 50 % 0 0)",
+	} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
+	}
+	for _, input := range []string{"rgb(50% 0% 0% / 50%)", "hsl(0, 100%, 50%)"} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
 }
 
 func TestParseRasterLegacyRGBChannelUnits(t *testing.T) {
- for _, input := range []string{"rgb(255, 0%, 0)", "rgba(100%, 0, 0%, 1)", "rgb(0%, 0%, 0)"} {
-  t.Run(input, func(t *testing.T) {
-   if _, err := parseRasterColor(input); err == nil { t.Fatalf("expected error for %q", input) }
-  })
- }
- for _, input := range []string{"rgb(255, 0, 0)", "rgba(100%, 0%, 0%, 1)", "rgb(255 0% 0)"} {
-  t.Run(input, func(t *testing.T) {
-   got, err := parseRasterColor(input)
-   if err != nil || got != (color.RGBA{R:255,A:255}) { t.Fatalf("got %v, %v", got, err) }
-  })
- }
+	for _, input := range []string{"rgb(255, 0%, 0)", "rgba(100%, 0, 0%, 1)", "rgb(0%, 0%, 0)"} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatalf("expected error for %q", input)
+			}
+		})
+	}
+	for _, input := range []string{"rgb(255, 0, 0)", "rgba(100%, 0%, 0%, 1)", "rgb(255 0% 0)"} {
+		t.Run(input, func(t *testing.T) {
+			got, err := parseRasterColor(input)
+			if err != nil || got != (color.RGBA{R: 255, A: 255}) {
+				t.Fatalf("got %v, %v", got, err)
+			}
+		})
+	}
 }
 
 func TestParseRasterHexDigits(t *testing.T) {
- for _, tc := range []struct{ input string; want color.RGBA; valid bool }{
-  {"#abc", color.RGBA{R:170,G:187,B:204,A:255}, true},
-  {"#ABCD", color.RGBA{R:170,G:187,B:204,A:221}, true},
-  {"#12345678", color.RGBA{R:18,G:52,B:86,A:120}, true},
-  {"#+12345", color.RGBA{}, false},
-  {"#1234567g", color.RGBA{}, false},
-  {"#12+456", color.RGBA{}, false},
-  {"#１２３", color.RGBA{}, false},
- } {
-  t.Run(tc.input,func(t *testing.T){
-   got,err:=parseRasterColor(tc.input)
-   if (err==nil)!=tc.valid || (tc.valid && got!=tc.want) { t.Fatalf("got %v, %v; want %v valid=%v",got,err,tc.want,tc.valid) }
-  })
- }
+	for _, tc := range []struct {
+		input string
+		want  color.RGBA
+		valid bool
+	}{
+		{"#abc", color.RGBA{R: 170, G: 187, B: 204, A: 255}, true},
+		{"#ABCD", color.RGBA{R: 170, G: 187, B: 204, A: 221}, true},
+		{"#12345678", color.RGBA{R: 18, G: 52, B: 86, A: 120}, true},
+		{"#+12345", color.RGBA{}, false},
+		{"#1234567g", color.RGBA{}, false},
+		{"#12+456", color.RGBA{}, false},
+		{"#１２３", color.RGBA{}, false},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got, err := parseRasterColor(tc.input)
+			if (err == nil) != tc.valid || (tc.valid && got != tc.want) {
+				t.Fatalf("got %v, %v; want %v valid=%v", got, err, tc.want, tc.valid)
+			}
+		})
+	}
 }
 
 func TestParseRasterXYZOverflow(t *testing.T) {
- for _, input := range []string{"color(xyz 1e308 0 0)", "color(xyz-d50 0 1e308 0)"} {
-  t.Run(input,func(t *testing.T){
-   if _,err:=parseRasterColor(input); err==nil { t.Fatal("expected conversion overflow error") }
-  })
- }
+	for _, input := range []string{"color(xyz 1e308 0 0)", "color(xyz-d50 0 1e308 0)"} {
+		t.Run(input, func(t *testing.T) {
+			if _, err := parseRasterColor(input); err == nil {
+				t.Fatal("expected conversion overflow error")
+			}
+		})
+	}
 }
-
 
 func TestParseRasterColorWideGamutNeutralMidtones(t *testing.T) {
 	// Neutral inputs exercise each color space's transfer curve and matrix
@@ -892,7 +1155,6 @@ func TestParseRasterColorWideGamutNeutralMidtones(t *testing.T) {
 	}
 }
 
-
 func TestParseRasterColorFunctionPercentComponents(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -919,7 +1181,6 @@ func TestParseRasterColorFunctionPercentComponents(t *testing.T) {
 	}
 }
 
-
 func TestParseRasterXYZD50NeutralMidtone(t *testing.T) {
 	got, err := parseRasterColor("color(xyz-d50 48.21478382% 50% 41.255230125%)")
 	if err != nil {
@@ -930,7 +1191,6 @@ func TestParseRasterXYZD50NeutralMidtone(t *testing.T) {
 		t.Fatalf("parseRasterColor(xyz-d50 neutral midpoint) = %#v, want %#v", got, want)
 	}
 }
-
 
 func TestParseRasterXYZD50SRGBPrimaries(t *testing.T) {
 	for _, tc := range []struct {
@@ -953,7 +1213,6 @@ func TestParseRasterXYZD50SRGBPrimaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseRasterWideGamutTransferCurveBoundaries(t *testing.T) {
 	for _, tc := range []struct {
@@ -990,7 +1249,6 @@ func TestParseRasterWideGamutTransferCurveBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterAdobeRGBGammaReferenceSamples checks the Adobe RGB (1998)
 // 563/256 decoding exponent against neutral reference samples. Neutral values
 // also exercise the conversion matrix without introducing gamut clipping.
@@ -1017,7 +1275,6 @@ func TestParseRasterAdobeRGBGammaReferenceSamples(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseRasterDisplayP3ReferenceSamples checks non-neutral primary and
 // mixed-channel reference values, exercising both the P3 transfer curve and
@@ -1075,7 +1332,6 @@ func TestParseRasterDisplayP3TransferCurveBoundary(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterWideGamutGamutClipping verifies that wide-gamut colors are
 // converted to linear sRGB before out-of-gamut components are clipped. The
 // mixed samples deliberately produce both negative and above-one components.
@@ -1101,7 +1357,6 @@ func TestParseRasterWideGamutGamutClipping(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseRasterAdobeProPhotoGamutClipping verifies that Adobe RGB and
 // ProPhoto RGB conversions clip negative and above-one linear sRGB components
@@ -1129,7 +1384,6 @@ func TestParseRasterAdobeProPhotoGamutClipping(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterXYZD50D65GamutClipping verifies clipping after XYZ-to-sRGB
 // conversion for both D65 input and D50 input with Bradford adaptation.
 func TestParseRasterXYZD50D65GamutClipping(t *testing.T) {
@@ -1154,7 +1408,6 @@ func TestParseRasterXYZD50D65GamutClipping(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseRasterXYZExtendedRangeAndOverflow verifies that XYZ channels may
 // exceed the nominal 0..1 range and are gamut-clipped after conversion, while
@@ -1191,7 +1444,6 @@ func TestParseRasterXYZExtendedRangeAndOverflow(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseRasterXYZReferenceWhitepoints verifies that the D65 and D50
 // reference whites both convert to neutral sRGB white after chromatic adaptation.
@@ -1276,7 +1528,7 @@ func TestParseRasterXYZD50D65EquivalentChromaticSample(t *testing.T) {
 func TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB(t *testing.T) {
 	for _, tc := range []struct {
 		name, linear, encoded string
-		want uint8
+		want                  uint8
 	}{
 		{"dark-32", "0.014443843596092545", "0.12549019607843137", 32},
 		{"shadow-64", "0.05126945837404324", "0.25098039215686274", 64},
@@ -1288,9 +1540,13 @@ func TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB(t *testing.T) {
 			linearInput := "color(srgb-linear " + tc.linear + " " + tc.linear + " " + tc.linear + ")"
 			encodedInput := "color(srgb " + tc.encoded + " " + tc.encoded + " " + tc.encoded + ")"
 			gotLinear, err := parseRasterColor(linearInput)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", linearInput, err) }
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", linearInput, err)
+			}
 			gotEncoded, err := parseRasterColor(encodedInput)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", encodedInput, err) }
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", encodedInput, err)
+			}
 			want := color.RGBA{R: tc.want, G: tc.want, B: tc.want, A: 255}
 			if gotLinear != want {
 				t.Errorf("linear sample %q = %#v, want %#v", linearInput, gotLinear, want)
@@ -1307,37 +1563,41 @@ func TestParseRasterSRGBLinearNeutralRampMatchesEncodedSRGB(t *testing.T) {
 // convert back to the same sRGB bytes, including asymmetric colors.
 func TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name    string
 		encoded [3]string
-		linear [3]string
-		want color.RGBA
+		linear  [3]string
+		want    color.RGBA
 	}{
 		{
-			name: "low-red-green-blue",
+			name:    "low-red-green-blue",
 			encoded: [3]string{"0.06274509803921569", "0.25098039215686274", "0.5019607843137255"},
-			linear: [3]string{"0.005181516702338386", "0.051269458374043238", "0.21586050011389926"},
-			want: color.RGBA{R: 16, G: 64, B: 128, A: 255},
+			linear:  [3]string{"0.005181516702338386", "0.051269458374043238", "0.21586050011389926"},
+			want:    color.RGBA{R: 16, G: 64, B: 128, A: 255},
 		},
 		{
-			name: "bright-blue-red-green",
+			name:    "bright-blue-red-green",
 			encoded: [3]string{"0.9411764705882353", "0.7529411764705882", "0.25098039215686274"},
-			linear: [3]string{"0.87136711919879717", "0.52711512570581309", "0.051269458374043238"},
-			want: color.RGBA{R: 240, G: 192, B: 64, A: 255},
+			linear:  [3]string{"0.87136711919879717", "0.52711512570581309", "0.051269458374043238"},
+			want:    color.RGBA{R: 240, G: 192, B: 64, A: 255},
 		},
 		{
-			name: "mixed-channel-order",
+			name:    "mixed-channel-order",
 			encoded: [3]string{"0.5019607843137255", "0.06274509803921569", "0.9411764705882353"},
-			linear: [3]string{"0.21586050011389926", "0.005181516702338386", "0.87136711919879717"},
-			want: color.RGBA{R: 128, G: 16, B: 240, A: 255},
+			linear:  [3]string{"0.21586050011389926", "0.005181516702338386", "0.87136711919879717"},
+			want:    color.RGBA{R: 128, G: 16, B: 240, A: 255},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			encodedInput := "color(srgb " + tc.encoded[0] + " " + tc.encoded[1] + " " + tc.encoded[2] + ")"
 			linearInput := "color(srgb-linear " + tc.linear[0] + " " + tc.linear[1] + " " + tc.linear[2] + ")"
 			gotEncoded, err := parseRasterColor(encodedInput)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", encodedInput, err) }
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", encodedInput, err)
+			}
 			gotLinear, err := parseRasterColor(linearInput)
-			if err != nil { t.Fatalf("parseRasterColor(%q): %v", linearInput, err) }
+			if err != nil {
+				t.Fatalf("parseRasterColor(%q): %v", linearInput, err)
+			}
 			if gotEncoded != tc.want {
 				t.Errorf("encoded sample %q = %#v, want %#v", encodedInput, gotEncoded, tc.want)
 			}
@@ -1354,7 +1614,7 @@ func TestParseRasterSRGBLinearChromaticSamplesMatchEncodedSRGB(t *testing.T) {
 func TestParseRasterSRGBLinearExtendedRangeClipping(t *testing.T) {
 	for _, tc := range []struct {
 		name, input string
-		want color.RGBA
+		want        color.RGBA
 	}{
 		{"negative-and-above-one", "color(srgb-linear -0.1 0.5 1.1)", color.RGBA{R: 0, G: 188, B: 255, A: 255}},
 		{"percentage-negative-and-above-one", "color(srgb-linear -10% 50% 110% / 75%)", color.RGBA{R: 0, G: 188, B: 255, A: 191}},
@@ -1377,9 +1637,9 @@ func TestParseRasterSRGBLinearExtendedRangeClipping(t *testing.T) {
 // immediately below, at, and above the linear-to-encoded sRGB breakpoint.
 func TestParseRasterSRGBLinearTransferCurveBoundary(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		linear string
-		want uint8
+		want   uint8
 	}{
 		{"below-breakpoint", "0.0031307", 10},
 		{"at-breakpoint", "0.0031308", 10},
@@ -1405,9 +1665,9 @@ func TestParseRasterSRGBLinearTransferCurveBoundary(t *testing.T) {
 // half-step boundaries rather than truncating or rounding in linear space.
 func TestParseRasterSRGBLinearByteRoundingBoundaries(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		linear string
-		want uint8
+		want   uint8
 	}{
 		{"below-64-half-step", "0.0504844832", 63},
 		{"above-64-half-step", "0.0504844852", 64},
@@ -1454,7 +1714,6 @@ func TestParseRasterWideGamutNeutralRamps(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterColorFunctionPercentEquivalent verifies that percentage
 // channels and normalized numeric channels represent the same color() value
 // in every supported color space, including XYZ D50/D65 and alpha.
@@ -1495,12 +1754,12 @@ func TestParseRasterColorFunctionPercentExtendedRangeEquivalent(t *testing.T) {
 				name, numeric, percent string
 			}{
 				{
-					name: "negative and above-one channels",
+					name:    "negative and above-one channels",
 					numeric: "color(" + space + " -0.1 0.5 1.2 / 1.2)",
 					percent: "color(" + space + " -10% 50% 120% / 120%)",
 				},
 				{
-					name: "negative alpha",
+					name:    "negative alpha",
 					numeric: "color(" + space + " 0.2 0.4 0.6 / -0.25)",
 					percent: "color(" + space + " 20% 40% 60% / -25%)",
 				},
@@ -1531,7 +1790,7 @@ func TestParseRasterColorFunctionPercentExtendedRangeEquivalent(t *testing.T) {
 // syntax rather than introducing a separate rounding or scaling behavior.
 func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 	for _, tc := range []struct {
-		space string
+		space  string
 		values []struct{ numeric, percent string }
 	}{
 		{"srgb", []struct{ numeric, percent string }{{"0.0031307", "0.31307%"}, {"0.0031308", "0.31308%"}, {"0.0031309", "0.31309%"}, {"0.040449", "4.0449%"}, {"0.04045", "4.045%"}, {"0.040451", "4.0451%"}}},
@@ -1546,9 +1805,13 @@ func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 				numericInput := "color(" + tc.space + " " + value.numeric + " " + value.numeric + " " + value.numeric + ")"
 				percentInput := "color(" + tc.space + " " + value.percent + " " + value.percent + " " + value.percent + ")"
 				gotNumeric, err := parseRasterColor(numericInput)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", numericInput, err) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", numericInput, err)
+				}
 				gotPercent, err := parseRasterColor(percentInput)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", percentInput, err) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", percentInput, err)
+				}
 				if gotPercent != gotNumeric {
 					t.Errorf("percentage form %q = %#v, numeric form %q = %#v", percentInput, gotPercent, numericInput, gotNumeric)
 				}
@@ -1559,7 +1822,6 @@ func TestParseRasterColorFunctionPercentTransferBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseRasterColorFunctionNegativeTransferExtension verifies that negative
 // encoded components use each RGB space's extended-range transfer behavior
@@ -1587,7 +1849,6 @@ func TestParseRasterColorFunctionNegativeTransferExtension(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterColorFunctionAlphaRoundingAndClamping verifies modern
 // color() alpha conversion at byte-rounding boundaries and outside [0,1].
 // Both normalized and percentage forms must produce identical 8-bit alpha.
@@ -1598,7 +1859,7 @@ func TestParseRasterColorFunctionAlphaRoundingAndClamping(t *testing.T) {
 	}
 	values := []struct {
 		name, numeric, percent string
-		want uint8
+		want                   uint8
 	}{
 		{"zero", "0", "0%", 0},
 		{"quarter", "0.25", "25%", 64},
@@ -1637,7 +1898,6 @@ func TestParseRasterColorFunctionAlphaRoundingAndClamping(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterColorFunctionRejectsInvalidAlphaTokens verifies that modern
 // color() alpha accepts finite numeric and percentage values only, rejecting
 // malformed separators and non-finite tokens in every supported color space.
@@ -1671,8 +1931,6 @@ func TestParseRasterColorFunctionRejectsInvalidAlphaTokens(t *testing.T) {
 		})
 	}
 }
-
-
 
 // TestParseRasterColorFunctionCSSNumberSyntax verifies valid CSS decimal
 // number forms (explicit signs, leading-dot decimals, and exponents) across
@@ -1797,10 +2055,16 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 				fields[channel] = "0"
 				explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
 				gotMissing, err := parseRasterColor(missing)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", missing, err)
+				}
 				gotZero, err := parseRasterColor(explicitZero)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
-				if gotMissing != gotZero { t.Errorf("none channel %q = %#v, explicit zero %q = %#v", missing, gotMissing, explicitZero, gotZero) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", explicitZero, err)
+				}
+				if gotMissing != gotZero {
+					t.Errorf("none channel %q = %#v, explicit zero %q = %#v", missing, gotMissing, explicitZero, gotZero)
+				}
 			}
 		})
 	}
@@ -1808,10 +2072,16 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 		withNone := "color(" + space + " 0.2 0.3 0.4 / none)"
 		withZero := "color(" + space + " 0.2 0.3 0.4 / 0)"
 		gotNone, err := parseRasterColor(withNone)
-		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withNone, err) }
+		if err != nil {
+			t.Fatalf("parseRasterColor(%q): %v", withNone, err)
+		}
 		gotZero, err := parseRasterColor(withZero)
-		if err != nil { t.Fatalf("parseRasterColor(%q): %v", withZero, err) }
-		if gotNone != gotZero { t.Errorf("none alpha %q = %#v, explicit zero alpha %q = %#v", withNone, gotNone, withZero, gotZero) }
+		if err != nil {
+			t.Fatalf("parseRasterColor(%q): %v", withZero, err)
+		}
+		if gotNone != gotZero {
+			t.Errorf("none alpha %q = %#v, explicit zero alpha %q = %#v", withNone, gotNone, withZero, gotZero)
+		}
 	}
 	// Percentage channels must resolve a missing component to the same zero
 	// used by an explicit 0%, independently of the selected XYZ white point.
@@ -1824,10 +2094,16 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 				fields[channel] = "0%"
 				explicitZero := "color(" + space + " " + strings.Join(fields, " ") + ")"
 				gotMissing, err := parseRasterColor(missing)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", missing, err) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", missing, err)
+				}
 				gotZero, err := parseRasterColor(explicitZero)
-				if err != nil { t.Fatalf("parseRasterColor(%q): %v", explicitZero, err) }
-				if gotMissing != gotZero { t.Errorf("none percentage channel %q = %#v, explicit 0%% %q = %#v", missing, gotMissing, explicitZero, gotZero) }
+				if err != nil {
+					t.Fatalf("parseRasterColor(%q): %v", explicitZero, err)
+				}
+				if gotMissing != gotZero {
+					t.Errorf("none percentage channel %q = %#v, explicit 0%% %q = %#v", missing, gotMissing, explicitZero, gotZero)
+				}
 			}
 		})
 	}
@@ -1838,7 +2114,7 @@ func TestParseRasterXYZMissingComponents(t *testing.T) {
 func TestParseRasterXYZNeutralGrayscaleRamp(t *testing.T) {
 	for _, tc := range []struct {
 		name, input string
-		want uint8
+		want        uint8
 	}{
 		{"d65-32", "color(xyz-d65 0.013728440023 0.014443843596 0.015726890223)", 32},
 		{"alias-32", "color(xyz 0.013728440023 0.014443843596 0.015726890223)", 32},
@@ -1869,10 +2145,8 @@ func TestParseRasterXYZNeutralGrayscaleRamp(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterColorFunctionMissingComponentsAcrossSpaces verifies that
 // missing color() channels and alpha resolve to zero in every supported space.
-
 
 // TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces verifies that CSS
 // color() function and predefined color-space identifiers are ASCII
@@ -1900,7 +2174,6 @@ func TestParseRasterColorFunctionCaseInsensitiveAcrossSpaces(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterAlphaByteRoundingAcrossColorFunctions verifies that legacy
 // and modern CSS color functions share consistent 8-bit alpha rounding.
 func TestParseRasterAlphaByteRoundingAcrossColorFunctions(t *testing.T) {
@@ -1917,7 +2190,7 @@ func TestParseRasterAlphaByteRoundingAcrossColorFunctions(t *testing.T) {
 	}
 	values := []struct {
 		name, numeric, percent string
-		want uint8
+		want                   uint8
 	}{
 		{"below-64", "0.24901960784313715", "24.901960784313715%", 63},
 		{"above-64", "0.24901960784313735", "24.901960784313735%", 64},
@@ -1949,14 +2222,13 @@ func TestParseRasterAlphaByteRoundingAcrossColorFunctions(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterLabLCHD50NeutralRamp verifies that the Lab/LCH D50 reference
 // white and Bradford adaptation preserve neutral grayscale across lightness.
 func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name     string
 		lab, lch string
-		want uint8
+		want     uint8
 	}{
 		{"black", "lab(0 0 0)", "lch(0 0 0)", 0},
 		{"quarter", "lab(25 0 0)", "lch(25 0 137deg)", 59},
@@ -1979,15 +2251,14 @@ func TestParseRasterLabLCHD50NeutralRamp(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterOKLabOKLCHNeutralRamp verifies neutral output and monotonic
 // encoded-sRGB lightness for OKLab and zero-chroma OKLCH.
 func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 	type sample struct {
-		name string
+		name  string
 		oklab string
 		oklch string
-		want uint8
+		want  uint8
 	}
 	cases := []sample{
 		{name: "black", oklab: "oklab(0 0 0)", oklch: "oklch(0 0 0deg)", want: 0},
@@ -2023,8 +2294,8 @@ func TestParseRasterOKLabOKLCHNeutralRamp(t *testing.T) {
 // in-gamut colors expressed in Lab, LCH, OKLab, and OKLCH.
 func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
 	type sample struct {
-		name string
-		want color.RGBA
+		name   string
+		want   color.RGBA
 		inputs []string
 	}
 	cases := []sample{
@@ -2092,14 +2363,13 @@ func TestParseRasterLabAndOKLabEquivalentColorSamples(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterLabOKLabGamutClipping verifies that out-of-sRGB-gamut
 // perceptual colors clip each encoded output channel at the final boundary.
 func TestParseRasterLabOKLabGamutClipping(t *testing.T) {
 	type sample struct {
-		name string
+		name   string
 		inputs []string
-		want color.RGBA
+		want   color.RGBA
 	}
 	cases := []sample{
 		{name: "positive-a", inputs: []string{"lab(60 150 0)", "lch(60 150 0deg)"}, want: color.RGBA{R: 255, B: 154, A: 255}},
@@ -2130,9 +2400,9 @@ func TestParseRasterLabOKLabGamutClipping(t *testing.T) {
 // parser's documented rasterization policy for negative chroma and lightness.
 func TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name  string
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
 		{name: "lab-negative-lightness", input: "lab(-20 0 0)", want: color.RGBA{A: 255}},
 		{name: "lab-above-white-lightness", input: "lab(120 0 0)", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
@@ -2153,12 +2423,11 @@ func TestParseRasterLabOKLCHNegativeChromaAndLightnessClamping(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterPerceptualGamutBoundaryContinuity verifies that tiny
 // component changes and hue wraparound do not cause visible channel jumps.
 func TestParseRasterPerceptualGamutBoundaryContinuity(t *testing.T) {
 	type sample struct {
-		name string
+		name   string
 		inputs []string
 	}
 	cases := []sample{
@@ -2225,14 +2494,13 @@ func TestParseRasterPerceptualGamutBoundaryContinuity(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterHueLargeFiniteUnits verifies that hue normalization reduces
 // large finite values before unit conversion, avoiding intermediate overflow.
 func TestParseRasterHueLargeFiniteUnits(t *testing.T) {
 	cases := []struct {
-		name string
+		name  string
 		input string
-		want float64
+		want  float64
 	}{
 		{name: "large-degrees", input: "1e20deg", want: 280},
 		{name: "negative-large-degrees", input: "-1e20deg", want: 80},
@@ -2260,9 +2528,9 @@ func TestParseRasterHueLargeFiniteUnits(t *testing.T) {
 // and OKLab/OKLCH conversion paths share the overflow-safe hue normalization.
 func TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		lch string
-		oklch string
+		name    string
+		lch     string
+		oklch   string
 		wantHue string
 	}{
 		{name: "degrees", lch: "lch(60 20 1e20deg)", oklch: "oklch(0.6 0.08 1e20deg)", wantHue: "280deg"},
@@ -2287,7 +2555,6 @@ func TestParseRasterPerceptualColorsAcceptLargeFiniteHueUnits(t *testing.T) {
 	}
 }
 
-
 // TestParseRasterRGBColorSpacesPreserveNeutralAxis verifies that equal encoded
 // channels in each supported RGB color space remain neutral after conversion
 // to the raster backend's sRGB output.
@@ -2303,8 +2570,12 @@ func TestParseRasterRGBColorSpacesPreserveNeutralAxis(t *testing.T) {
 					}
 					max, min := got.R, got.R
 					for _, channel := range []uint8{got.G, got.B} {
-						if channel > max { max = channel }
-						if channel < min { min = channel }
+						if channel > max {
+							max = channel
+						}
+						if channel < min {
+							min = channel
+						}
 					}
 					if int(max)-int(min) > 1 {
 						t.Fatalf("neutral input produced chromatic output: %#v (channel spread %d)", got, int(max)-int(min))
@@ -2566,9 +2837,9 @@ func TestParseRasterRGBColorSpacesExtendedRangeClipping(t *testing.T) {
 	for _, space := range []string{"srgb", "srgb-linear", "display-p3", "a98-rgb", "prophoto-rgb", "rec2020"} {
 		t.Run(space, func(t *testing.T) {
 			for _, tc := range []struct {
-				name string
+				name  string
 				input string
-				want color.RGBA
+				want  color.RGBA
 			}{
 				{"all-negative", "color(" + space + " -10 -10 -10)", color.RGBA{A: 255}},
 				{"all-high", "color(" + space + " 10 10 10)", color.RGBA{R: 255, G: 255, B: 255, A: 255}},
@@ -2732,7 +3003,7 @@ func TestParseRasterXYZColorSpacesPercentChannelsMatchNormalizedValues(t *testin
 // range after adaptation and XYZ-to-sRGB matrix conversion.
 func TestParseRasterXYZColorSpacesNeutralAxisMonotonic(t *testing.T) {
 	type whitePoint struct {
-		space string
+		space   string
 		x, y, z float64
 	}
 	whitePoints := []whitePoint{
@@ -2753,8 +3024,12 @@ func TestParseRasterXYZColorSpacesNeutralAxisMonotonic(t *testing.T) {
 				}
 				max, min := got.R, got.R
 				for _, channel := range []uint8{got.G, got.B} {
-					if channel > max { max = channel }
-					if channel < min { min = channel }
+					if channel > max {
+						max = channel
+					}
+					if channel < min {
+						min = channel
+					}
 				}
 				if int(max)-int(min) > 1 {
 					t.Errorf("neutral XYZ level %.3f produced chromatic output %#v (spread %d)",
@@ -2777,7 +3052,7 @@ func TestParseRasterXYZColorSpacesNeutralAxisMonotonic(t *testing.T) {
 // accumulating matrix/adaptation error across the 8-bit output range.
 func TestParseRasterXYZColorSpacesNeutralGrayQuantization(t *testing.T) {
 	type whitePoint struct {
-		space string
+		space   string
 		x, y, z float64
 	}
 	whitePoints := []whitePoint{
@@ -2854,7 +3129,7 @@ func TestParseRasterXYZD50BradfordAdaptationMatchesD65(t *testing.T) {
 		{-0.00924304, 0.01505519, 0.75187428},
 	}
 	cases := []struct {
-		name string
+		name    string
 		x, y, z float64
 	}{
 		{"white", 0.95047, 1, 1.08883},
@@ -2891,9 +3166,9 @@ func TestParseRasterXYZD50BradfordAdaptationMatchesD65(t *testing.T) {
 // cross-channel mixing for the sRGB cyan, magenta, and yellow reference colors.
 func TestParseRasterXYZColorSpacesSecondaryPrimaries(t *testing.T) {
 	cases := []struct {
-		name string
+		name  string
 		input string
-		want color.RGBA
+		want  color.RGBA
 	}{
 		{"cyan", "color(xyz-d65 0.5380136 0.7873272 1.0695209)", color.RGBA{G: 255, B: 255, A: 255}},
 		{"magenta", "color(xyz-d65 0.5928860 0.2848470 0.9696380)", color.RGBA{R: 255, B: 255, A: 255}},
@@ -2917,8 +3192,8 @@ func TestParseRasterXYZColorSpacesSecondaryPrimaries(t *testing.T) {
 // across multiple linear-light intensity levels.
 func TestParseRasterXYZColorSpacesSecondaryPrimariesScaled(t *testing.T) {
 	cases := []struct {
-		name string
-		x, y, z float64
+		name             string
+		x, y, z          float64
 		red, green, blue bool
 	}{
 		{"cyan", 0.5380136, 0.7873272, 1.0695209, false, true, true},
@@ -2941,9 +3216,15 @@ func TestParseRasterXYZColorSpacesSecondaryPrimariesScaled(t *testing.T) {
 					t.Fatalf("parseRasterColor(%q): %v", input, err)
 				}
 				want := color.RGBA{A: 255}
-				if tc.red { want.R = level }
-				if tc.green { want.G = level }
-				if tc.blue { want.B = level }
+				if tc.red {
+					want.R = level
+				}
+				if tc.green {
+					want.G = level
+				}
+				if tc.blue {
+					want.B = level
+				}
 				if got != want {
 					t.Errorf("level %d: parseRasterColor(%q) = %#v, want %#v",
 						level, input, got, want)
@@ -2962,8 +3243,8 @@ func TestParseRasterXYZD50SecondaryPrimariesScaled(t *testing.T) {
 		{-0.00924304, 0.01505519, 0.75187428},
 	}
 	cases := []struct {
-		name string
-		x, y, z float64
+		name             string
+		x, y, z          float64
 		red, green, blue bool
 	}{
 		{"cyan", 0.5380136, 0.7873272, 1.0695209, false, true, true},
@@ -2989,9 +3270,15 @@ func TestParseRasterXYZD50SecondaryPrimariesScaled(t *testing.T) {
 					t.Fatalf("parseRasterColor(%q): %v", input, err)
 				}
 				want := color.RGBA{A: 255}
-				if tc.red { want.R = level }
-				if tc.green { want.G = level }
-				if tc.blue { want.B = level }
+				if tc.red {
+					want.R = level
+				}
+				if tc.green {
+					want.G = level
+				}
+				if tc.blue {
+					want.B = level
+				}
 				if got != want {
 					t.Errorf("level %d: parseRasterColor(%q) = %#v, want %#v",
 						level, input, got, want)
@@ -3053,19 +3340,19 @@ func TestParseRasterPerceptualPolarCartesianHueEquivalence(t *testing.T) {
 		labA, labB := 40*math.Cos(hue), 40*math.Sin(hue)
 		okA, okB := 0.12*math.Cos(hue), 0.12*math.Sin(hue)
 		cases := []struct {
-			name string
+			name      string
 			cartesian string
-			polar string
+			polar     string
 		}{
 			{
-				name: "Lab/LCH",
+				name:      "Lab/LCH",
 				cartesian: fmt.Sprintf("lab(65 %.12f %.12f)", labA, labB),
-				polar: fmt.Sprintf("lch(65 40 %ddeg)", degrees),
+				polar:     fmt.Sprintf("lch(65 40 %ddeg)", degrees),
 			},
 			{
-				name: "OKLab/OKLCH",
+				name:      "OKLab/OKLCH",
 				cartesian: fmt.Sprintf("oklab(0.7 %.12f %.12f)", okA, okB),
-				polar: fmt.Sprintf("oklch(0.7 0.12 %ddeg)", degrees),
+				polar:     fmt.Sprintf("oklch(0.7 0.12 %ddeg)", degrees),
 			},
 		}
 		for _, tc := range cases {
@@ -3099,15 +3386,15 @@ func TestParseRasterPerceptualPolarCartesianHueEquivalence(t *testing.T) {
 // angles across degrees, gradians, radians, turns, and wrapped negative angles.
 func TestParseRasterPerceptualHueUnitEquivalence(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		angles []string
 	}{
 		{
-			name: "Lab-LCH",
+			name:   "Lab-LCH",
 			angles: []string{"30deg", "33.333333333333336grad", "0.5235987755982988rad", "0.08333333333333333turn", "390deg", "-330deg"},
 		},
 		{
-			name: "OKLab-OKLCH",
+			name:   "OKLab-OKLCH",
 			angles: []string{"30deg", "33.333333333333336grad", "0.5235987755982988rad", "0.08333333333333333turn", "390deg", "-330deg"},
 		},
 	} {
@@ -3127,8 +3414,8 @@ func TestParseRasterPerceptualHueUnitEquivalence(t *testing.T) {
 						t.Fatalf("parse hue %q: %v", angle, err)
 					}
 					for channel, pair := range [][2]uint8{
-							{want.R, got.R}, {want.G, got.G},
-							{want.B, got.B}, {want.A, got.A},
+						{want.R, got.R}, {want.G, got.G},
+						{want.B, got.B}, {want.A, got.A},
 					} {
 						delta := int(pair[0]) - int(pair[1])
 						if delta < -1 || delta > 1 {
@@ -3154,18 +3441,18 @@ func TestParseRasterPerceptualLightnessMonotonicity(t *testing.T) {
 		return math.Pow((v+0.055)/1.055, 2.4)
 	}
 	for _, tc := range []struct {
-		name string
-		format string
+		name      string
+		format    string
 		lightness []float64
 	}{
 		{
-			name: "LCH",
-			format: "lch(%.4f 18 37deg)",
+			name:      "LCH",
+			format:    "lch(%.4f 18 37deg)",
 			lightness: []float64{10, 20, 30, 40, 50, 60, 70, 80, 90},
 		},
 		{
-			name: "OKLCH",
-			format: "oklch(%.5f 0.045 217deg)",
+			name:      "OKLCH",
+			format:    "oklch(%.5f 0.045 217deg)",
 			lightness: []float64{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9},
 		},
 	} {
@@ -3205,20 +3492,20 @@ func TestParseRasterPerceptualChromaMonotonicity(t *testing.T) {
 		return math.Pow((v+0.055)/1.055, 2.4)
 	}
 	for _, tc := range []struct {
-		name string
-		format string
+		name    string
+		format  string
 		neutral string
 		chromas []float64
 	}{
 		{
-			name: "LCH",
-			format: "lch(65 %.4f 37deg)",
+			name:    "LCH",
+			format:  "lch(65 %.4f 37deg)",
 			neutral: "lab(65 0 0)",
 			chromas: []float64{0, 2, 4, 6, 8, 10, 12, 14, 16, 18},
 		},
 		{
-			name: "OKLCH",
-			format: "oklch(0.68 %.5f 217deg)",
+			name:    "OKLCH",
+			format:  "oklch(0.68 %.5f 217deg)",
 			neutral: "oklab(0.68 0 0)",
 			chromas: []float64{0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09},
 		},
@@ -3268,9 +3555,9 @@ func TestParseRasterPerceptualAlphaIndependence(t *testing.T) {
 		{name: "OKLCH", base: "oklch(0.62 0.09 333deg"},
 	}
 	alphas := []struct {
-		name string
+		name  string
 		value string
-		want uint8
+		want  uint8
 	}{
 		{name: "zero", value: "0", want: 0},
 		{name: "fraction", value: "0.125", want: 32},
@@ -3310,9 +3597,9 @@ func TestParseRasterPerceptualAlphaIndependence(t *testing.T) {
 // resolves the same way as an explicit zero component in this raster parser.
 func TestParseRasterPerceptualIndividualNoneComponents(t *testing.T) {
 	pairs := []struct {
-		name string
+		name    string
 		missing string
-		zero string
+		zero    string
 	}{
 		{name: "Lab/lightness", missing: "lab(none 24 -18)", zero: "lab(0 24 -18)"},
 		{name: "Lab/a", missing: "lab(58 none -18)", zero: "lab(58 0 -18)"},
@@ -3349,7 +3636,7 @@ func TestParseRasterPerceptualIndividualNoneComponents(t *testing.T) {
 func TestParseRasterAlphaClampsFiniteValues(t *testing.T) {
 	for _, tc := range []struct {
 		input string
-		want uint8
+		want  uint8
 	}{
 		{input: "-0.2", want: 0},
 		{input: "0", want: 0},
@@ -3383,9 +3670,9 @@ func TestParseRasterAlphaClampsFiniteValues(t *testing.T) {
 // modern color syntax applies the same CSS alpha clamping behavior.
 func TestParseRasterAlphaClampsAcrossColorFunctions(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name  string
 		input string
-		want uint8
+		want  uint8
 	}{
 		{name: "HSL percentage high", input: "hsl(0 50% 50% / 101%)", want: 255},
 		{name: "HSL numeric low", input: "hsl(0 50% 50% / -0.2)", want: 0},
@@ -3407,21 +3694,30 @@ func TestParseRasterAlphaClampsAcrossColorFunctions(t *testing.T) {
 	}
 }
 
-
 func TestEncodeJPEGAndQualityValidation(t *testing.T) {
 	list := &DisplayList{Viewport: Rect{Width: 2, Height: 1}, Items: []PaintCommand{
 		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "red"},
 	}}
 	for _, quality := range []int{1, 50, 90, 100} {
 		data, err := EncodeJPEGWithQuality(list, quality)
-		if err != nil { t.Fatalf("quality %d: %v", quality, err) }
+		if err != nil {
+			t.Fatalf("quality %d: %v", quality, err)
+		}
 		img, err := jpeg.Decode(bytes.NewReader(data))
-		if err != nil { t.Fatalf("decode quality %d: %v", quality, err) }
-		if img.Bounds().Dx() != 2 || img.Bounds().Dy() != 1 { t.Fatalf("quality %d bounds = %v", quality, img.Bounds()) }
+		if err != nil {
+			t.Fatalf("decode quality %d: %v", quality, err)
+		}
+		if img.Bounds().Dx() != 2 || img.Bounds().Dy() != 1 {
+			t.Fatalf("quality %d bounds = %v", quality, img.Bounds())
+		}
 	}
-	if _, err := EncodeJPEG(list); err != nil { t.Fatalf("EncodeJPEG: %v", err) }
+	if _, err := EncodeJPEG(list); err != nil {
+		t.Fatalf("EncodeJPEG: %v", err)
+	}
 	for _, quality := range []int{0, 101, -1} {
-		if _, err := EncodeJPEGWithQuality(list, quality); err == nil { t.Errorf("quality %d: expected validation error", quality) }
+		if _, err := EncodeJPEGWithQuality(list, quality); err == nil {
+			t.Errorf("quality %d: expected validation error", quality)
+		}
 	}
 }
 
@@ -3430,11 +3726,17 @@ func TestEncodeJPEGCompositesTransparencyOverWhite(t *testing.T) {
 		{Kind: PaintBackground, Rect: Rect{Width: 1, Height: 1}, Color: "rgba(0, 0, 0, 0)"},
 	}}
 	data, err := EncodeJPEGWithQuality(list, 100)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	img, err := jpeg.Decode(bytes.NewReader(data))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := color.RGBAModel.Convert(img.At(0, 0)).(color.RGBA)
-	if got.R < 245 || got.G < 245 || got.B < 245 { t.Fatalf("transparent pixel should composite over white, got %#v", got) }
+	if got.R < 245 || got.G < 245 || got.B < 245 {
+		t.Fatalf("transparent pixel should composite over white, got %#v", got)
+	}
 }
 
 func TestEncodeJPEGWithText(t *testing.T) {
@@ -3442,18 +3744,26 @@ func TestEncodeJPEGWithText(t *testing.T) {
 		{Kind: PaintText, Rect: Rect{X: 1, Y: 6, Width: 16, Height: 6}, Baseline: 11, Text: "A", Color: "black", TextStyle: TextStyle{FontSize: "6px"}},
 	}}
 	data, err := EncodeJPEGWithTextAndQuality(list, BitmapFont{}, 95)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	img, err := jpeg.Decode(bytes.NewReader(data))
-	if err != nil { t.Fatal(err) }
-	if img.Bounds().Dx() != 24 || img.Bounds().Dy() != 12 { t.Fatalf("bounds = %v", img.Bounds()) }
-	if _, err := EncodeJPEGWithText(list, BitmapFont{}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.Bounds().Dx() != 24 || img.Bounds().Dy() != 12 {
+		t.Fatalf("bounds = %v", img.Bounds())
+	}
+	if _, err := EncodeJPEGWithText(list, BitmapFont{}); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestPageScreenshotDispatchesConfiguredFormat(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		format OutputFormat
-		want string
+		want   string
 	}{
 		{name: "default JPEG", format: "", want: "jpeg"},
 		{name: "configured JPEG", format: FormatJPEG, want: "jpeg"},
@@ -3461,16 +3771,22 @@ func TestPageScreenshotDispatchesConfiguredFormat(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			page := &Page{
-				document: newDocument(),
+				document:     newDocument(),
 				renderConfig: RenderConfig{ViewportWidth: 2, ViewportHeight: 1, OutputFormat: tc.format, JPEGQuality: 100},
 			}
 			data, err := page.Screenshot()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			switch tc.want {
 			case "jpeg":
-				if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil { t.Fatalf("expected JPEG: %v", err) }
+				if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil {
+					t.Fatalf("expected JPEG: %v", err)
+				}
 			case "png":
-				if _, err := png.Decode(bytes.NewReader(data)); err != nil { t.Fatalf("expected PNG: %v", err) }
+				if _, err := png.Decode(bytes.NewReader(data)); err != nil {
+					t.Fatalf("expected PNG: %v", err)
+				}
 			}
 		})
 	}
@@ -3478,7 +3794,7 @@ func TestPageScreenshotDispatchesConfiguredFormat(t *testing.T) {
 
 func TestPageScreenshotWithTextDispatchesConfiguredFormat(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name   string
 		format OutputFormat
 		decode func([]byte) error
 	}{
@@ -3487,12 +3803,16 @@ func TestPageScreenshotWithTextDispatchesConfiguredFormat(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			page := &Page{
-				document: newDocument(),
+				document:     newDocument(),
 				renderConfig: RenderConfig{ViewportWidth: 2, ViewportHeight: 1, OutputFormat: tc.format, JPEGQuality: 100},
 			}
 			data, err := page.ScreenshotWithText(BitmapFont{}, BitmapFont{})
-			if err != nil { t.Fatal(err) }
-			if err := tc.decode(data); err != nil { t.Fatalf("decode %s screenshot: %v", tc.name, err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := tc.decode(data); err != nil {
+				t.Fatalf("decode %s screenshot: %v", tc.name, err)
+			}
 		})
 	}
 }
@@ -3501,11 +3821,19 @@ func TestPageScreenshotRejectsUnsupportedFormatAndNilPage(t *testing.T) {
 	page := &Page{document: newDocument(), renderConfig: RenderConfig{
 		ViewportWidth: 1, ViewportHeight: 1, OutputFormat: OutputFormat("webp"),
 	}}
-	if _, err := page.Screenshot(); err == nil { t.Fatal("Screenshot accepted unsupported format") }
-	if _, err := page.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil { t.Fatal("ScreenshotWithText accepted unsupported format") }
+	if _, err := page.Screenshot(); err == nil {
+		t.Fatal("Screenshot accepted unsupported format")
+	}
+	if _, err := page.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil {
+		t.Fatal("ScreenshotWithText accepted unsupported format")
+	}
 	var nilPage *Page
-	if _, err := nilPage.Screenshot(); err == nil { t.Fatal("nil page Screenshot succeeded") }
-	if _, err := nilPage.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil { t.Fatal("nil page ScreenshotWithText succeeded") }
+	if _, err := nilPage.Screenshot(); err == nil {
+		t.Fatal("nil page Screenshot succeeded")
+	}
+	if _, err := nilPage.ScreenshotWithText(BitmapFont{}, BitmapFont{}); err == nil {
+		t.Fatal("nil page ScreenshotWithText succeeded")
+	}
 }
 
 func TestDecodeRasterImageSupportedFormats(t *testing.T) {
@@ -3513,20 +3841,37 @@ func TestDecodeRasterImageSupportedFormats(t *testing.T) {
 	rgba.Set(0, 0, color.RGBA{R: 220, G: 20, B: 30, A: 255})
 	rgba.Set(1, 0, color.RGBA{B: 240, A: 255})
 	var pngData bytes.Buffer
-	if err := png.Encode(&pngData, rgba); err != nil { t.Fatal(err) }
+	if err := png.Encode(&pngData, rgba); err != nil {
+		t.Fatal(err)
+	}
 	var jpegData bytes.Buffer
-	if err := jpeg.Encode(&jpegData, rgba, &jpeg.Options{Quality: 100}); err != nil { t.Fatal(err) }
+	if err := jpeg.Encode(&jpegData, rgba, &jpeg.Options{Quality: 100}); err != nil {
+		t.Fatal(err)
+	}
 	var gifData bytes.Buffer
-	if err := gif.Encode(&gifData, rgba, nil); err != nil { t.Fatal(err) }
-	for _, tc := range []struct{name string; data []byte}{{"PNG", pngData.Bytes()}, {"JPEG", jpegData.Bytes()}, {"GIF", gifData.Bytes()}} {
+	if err := gif.Encode(&gifData, rgba, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{{"PNG", pngData.Bytes()}, {"JPEG", jpegData.Bytes()}, {"GIF", gifData.Bytes()}} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := DecodeRasterImage(tc.data)
-			if err != nil { t.Fatal(err) }
-			if got.Bounds().Dx() != 2 || got.Bounds().Dy() != 1 { t.Fatalf("bounds=%v", got.Bounds()) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Bounds().Dx() != 2 || got.Bounds().Dy() != 1 {
+				t.Fatalf("bounds=%v", got.Bounds())
+			}
 		})
 	}
-	if _, err := DecodeRasterImage(nil); err == nil { t.Fatal("accepted empty image data") }
-	if _, err := DecodeRasterImage([]byte("not an image")); err == nil { t.Fatal("accepted invalid image data") }
+	if _, err := DecodeRasterImage(nil); err == nil {
+		t.Fatal("accepted empty image data")
+	}
+	if _, err := DecodeRasterImage([]byte("not an image")); err == nil {
+		t.Fatal("accepted invalid image data")
+	}
 }
 
 func TestRasterizeDisplayListImageScalingCroppingAndAlpha(t *testing.T) {
@@ -3539,113 +3884,124 @@ func TestRasterizeDisplayListImageScalingCroppingAndAlpha(t *testing.T) {
 		{Kind: PaintImage, Rect: Rect{Width: 4, Height: 1}, Image: source, SourceRect: image.Rect(1, 0, 3, 1)},
 	}}
 	got, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	want := []color.RGBA{
-		{G:255,A:255}, {G:255,A:255}, {R:127,G:127,B:255,A:255}, {R:127,G:127,B:255,A:255},
+		{G: 255, A: 255}, {G: 255, A: 255}, {R: 127, G: 127, B: 255, A: 255}, {R: 127, G: 127, B: 255, A: 255},
 	}
 	for x, expected := range want {
-		actual := color.RGBAModel.Convert(got.At(x,0)).(color.RGBA)
-		if actual != expected { t.Fatalf("pixel %d = %#v, want %#v", x, actual, expected) }
+		actual := color.RGBAModel.Convert(got.At(x, 0)).(color.RGBA)
+		if actual != expected {
+			t.Fatalf("pixel %d = %#v, want %#v", x, actual, expected)
+		}
 	}
 }
 
 func TestRasterizeDisplayListRejectsMissingImage(t *testing.T) {
 	list := &DisplayList{Viewport: Rect{Width: 1, Height: 1}, Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 1, Height: 1}}}}
-	if _, err := RasterizeDisplayList(list); err == nil { t.Fatal("accepted image paint without decoded image") }
+	if _, err := RasterizeDisplayList(list); err == nil {
+		t.Fatal("accepted image paint without decoded image")
+	}
 }
 
-
 func TestRasterizeDashedAndDottedBorders(t *testing.T) {
- tests:=[]struct{
-  name string
-  command PaintCommand
-  painted []image.Point
-  clear []image.Point
- }{
-  {
-   name:"horizontal dashed",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:12,Height:2},Color:"red",BorderStyle:"dashed",BorderSide:"top"},
-   painted:[]image.Point{{0,0},{5,1},{10,0},{11,1}},
-   clear:[]image.Point{{6,0},{9,1}},
-  },
-  {
-   name:"vertical dashed",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:12},Color:"blue",BorderStyle:"dashed",BorderSide:"left"},
-   painted:[]image.Point{{0,0},{1,5},{0,10}},
-   clear:[]image.Point{{0,6},{1,9}},
-  },
-  {
-   name:"horizontal bottom dashed",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:7,Width:12,Height:2},Color:"red",BorderStyle:"dashed",BorderSide:"bottom"},
-   painted:[]image.Point{{0,7},{5,8},{10,7},{11,8}},
-   clear:[]image.Point{{6,7},{9,8}},
-  },
-  {
-   name:"vertical right dashed",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:7,Width:2,Height:12},Color:"blue",BorderStyle:"dashed",BorderSide:"right"},
-   painted:[]image.Point{{7,0},{8,5},{7,10}},
-   clear:[]image.Point{{7,6},{8,9}},
-  },
-  {
-   name:"horizontal dotted",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:3,Width:8,Height:2},Color:"green",BorderStyle:"dotted",BorderSide:"top"},
-   painted:[]image.Point{{0,3},{1,4},{4,3},{5,4}},
-   clear:[]image.Point{{2,3},{3,4},{6,3},{7,4}},
-  },
-  {
-   name:"vertical dotted",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:3,Width:2,Height:8},Color:"green",BorderStyle:"dotted",BorderSide:"left"},
-   painted:[]image.Point{{3,0},{4,1},{3,4},{4,5}},
-   clear:[]image.Point{{3,2},{4,3},{3,6},{4,7}},
-  },
-  {
-   name:"horizontal bottom dotted",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Y:7,Width:8,Height:2},Color:"green",BorderStyle:"dotted",BorderSide:"bottom"},
-   painted:[]image.Point{{0,7},{1,8},{4,7},{5,8}},
-   clear:[]image.Point{{2,7},{3,8},{6,7},{7,8}},
-  },
-  {
-   name:"vertical right dotted",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{X:7,Width:2,Height:8},Color:"green",BorderStyle:"dotted",BorderSide:"right"},
-   painted:[]image.Point{{7,0},{8,1},{7,4},{8,5}},
-   clear:[]image.Point{{7,2},{8,3},{7,6},{8,7}},
-  },
-  {
-   name:"horizontal dotted segment narrower than border",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:2,Height:4},Color:"purple",BorderStyle:"dotted",BorderSide:"top"},
-   // The circular dot is centered at (2,2) with radius 2. The
-   // center of pixel (0,0) lies just outside that circle.
-   painted:[]image.Point{{1,3}},
-   clear:[]image.Point{{0,0}},
-  },
-  {
-   name:"vertical dotted segment narrower than border",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:4,Height:2},Color:"purple",BorderStyle:"dotted",BorderSide:"left"},
-   // The circular dot is centered at (2,2) with radius 2. The
-   // center of pixel (0,0) lies just outside that circle.
-   painted:[]image.Point{{3,1}},
-   clear:[]image.Point{{0,0}},
-  },
- }
- for _,tc:=range tests {
-  t.Run(tc.name,func(t *testing.T){
-   img,err:=RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:12,Height:12},Items:[]PaintCommand{tc.command}})
-   if err!=nil { t.Fatal(err) }
-   for _,p:=range tc.painted {
-    if got:=img.RGBAAt(p.X,p.Y);got.A==0 { t.Errorf("expected painted pixel %v to be opaque",p) }
-   }
-   for _,p:=range tc.clear {
-    if got:=img.RGBAAt(p.X,p.Y);got.A!=0 { t.Errorf("expected gap pixel %v to remain transparent, got %#v",p,got) }
-   }
-  })
- }
+	tests := []struct {
+		name    string
+		command PaintCommand
+		painted []image.Point
+		clear   []image.Point
+	}{
+		{
+			name:    "horizontal dashed",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 12, Height: 2}, Color: "red", BorderStyle: "dashed", BorderSide: "top"},
+			painted: []image.Point{{0, 0}, {5, 1}, {10, 0}, {11, 1}},
+			clear:   []image.Point{{6, 0}, {9, 1}},
+		},
+		{
+			name:    "vertical dashed",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 2, Height: 12}, Color: "blue", BorderStyle: "dashed", BorderSide: "left"},
+			painted: []image.Point{{0, 0}, {1, 5}, {0, 10}},
+			clear:   []image.Point{{0, 6}, {1, 9}},
+		},
+		{
+			name:    "horizontal bottom dashed",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Y: 7, Width: 12, Height: 2}, Color: "red", BorderStyle: "dashed", BorderSide: "bottom"},
+			painted: []image.Point{{0, 7}, {5, 8}, {10, 7}, {11, 8}},
+			clear:   []image.Point{{6, 7}, {9, 8}},
+		},
+		{
+			name:    "vertical right dashed",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{X: 7, Width: 2, Height: 12}, Color: "blue", BorderStyle: "dashed", BorderSide: "right"},
+			painted: []image.Point{{7, 0}, {8, 5}, {7, 10}},
+			clear:   []image.Point{{7, 6}, {8, 9}},
+		},
+		{
+			name:    "horizontal dotted",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Y: 3, Width: 8, Height: 2}, Color: "green", BorderStyle: "dotted", BorderSide: "top"},
+			painted: []image.Point{{0, 3}, {1, 4}, {4, 3}, {5, 4}},
+			clear:   []image.Point{{2, 3}, {3, 4}, {6, 3}, {7, 4}},
+		},
+		{
+			name:    "vertical dotted",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{X: 3, Width: 2, Height: 8}, Color: "green", BorderStyle: "dotted", BorderSide: "left"},
+			painted: []image.Point{{3, 0}, {4, 1}, {3, 4}, {4, 5}},
+			clear:   []image.Point{{3, 2}, {4, 3}, {3, 6}, {4, 7}},
+		},
+		{
+			name:    "horizontal bottom dotted",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Y: 7, Width: 8, Height: 2}, Color: "green", BorderStyle: "dotted", BorderSide: "bottom"},
+			painted: []image.Point{{0, 7}, {1, 8}, {4, 7}, {5, 8}},
+			clear:   []image.Point{{2, 7}, {3, 8}, {6, 7}, {7, 8}},
+		},
+		{
+			name:    "vertical right dotted",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{X: 7, Width: 2, Height: 8}, Color: "green", BorderStyle: "dotted", BorderSide: "right"},
+			painted: []image.Point{{7, 0}, {8, 1}, {7, 4}, {8, 5}},
+			clear:   []image.Point{{7, 2}, {8, 3}, {7, 6}, {8, 7}},
+		},
+		{
+			name:    "horizontal dotted segment narrower than border",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 2, Height: 4}, Color: "purple", BorderStyle: "dotted", BorderSide: "top"},
+			// The circular dot is centered at (2,2) with radius 2. The
+			// center of pixel (0,0) lies just outside that circle.
+			painted: []image.Point{{1, 3}},
+			clear:   []image.Point{{0, 0}},
+		},
+		{
+			name:    "vertical dotted segment narrower than border",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 4, Height: 2}, Color: "purple", BorderStyle: "dotted", BorderSide: "left"},
+			// The circular dot is centered at (2,2) with radius 2. The
+			// center of pixel (0,0) lies just outside that circle.
+			painted: []image.Point{{3, 1}},
+			clear:   []image.Point{{0, 0}},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{Viewport: Rect{Width: 12, Height: 12}, Items: []PaintCommand{tc.command}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range tc.painted {
+				if got := img.RGBAAt(p.X, p.Y); got.A == 0 {
+					t.Errorf("expected painted pixel %v to be opaque", p)
+				}
+			}
+			for _, p := range tc.clear {
+				if got := img.RGBAAt(p.X, p.Y); got.A != 0 {
+					t.Errorf("expected gap pixel %v to remain transparent, got %#v", p, got)
+				}
+			}
+		})
+	}
 }
 
 func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
 	tests := []struct {
-		name string
+		name  string
 		color string
-		clip Rect
+		clip  Rect
 	}{
 		{name: "visible border", color: "red"},
 		{name: "transparent border", color: "transparent"},
@@ -3667,58 +4023,62 @@ func TestRasterizeBorderRejectsUnsupportedStyle(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeDoubleBorders(t *testing.T) {
- tests:=[]struct{
-  name string
-  command PaintCommand
-  painted []image.Point
-  clear []image.Point
- }{
-  {
-   name:"horizontal double",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:12,Height:6},Color:"red",BorderStyle:"double",BorderSide:"top"},
-   painted:[]image.Point{{0,0},{5,1},{2,4},{11,5}},
-   clear:[]image.Point{{0,2},{5,3}},
-  },
-  {
-   name:"vertical double",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:6,Height:12},Color:"blue",BorderStyle:"double",BorderSide:"left"},
-   painted:[]image.Point{{0,0},{1,5},{4,2},{5,11}},
-   clear:[]image.Point{{2,0},{3,5}},
-  },
-  {
-   name:"narrow double falls back to solid",
-   command:PaintCommand{Kind:PaintBorder,Rect:Rect{Width:8,Height:2},Color:"green",BorderStyle:"double",BorderSide:"top"},
-   painted:[]image.Point{{0,0},{4,1}},
-   clear:[]image.Point{},
-  },
- }
- for _,tc:=range tests {
-  t.Run(tc.name,func(t *testing.T){
-   img,err:=RasterizeDisplayList(&DisplayList{Viewport:Rect{Width:12,Height:12},Items:[]PaintCommand{tc.command}})
-   if err!=nil { t.Fatal(err) }
-   for _,point:=range tc.painted {
-    if got:=img.RGBAAt(point.X,point.Y);got.A==0 { t.Errorf("expected painted pixel %v to be opaque",point) }
-   }
-   for _,point:=range tc.clear {
-    if got:=img.RGBAAt(point.X,point.Y);got.A!=0 { t.Errorf("expected gap pixel %v to remain transparent, got %#v",point,got) }
-   }
-  })
- }
+	tests := []struct {
+		name    string
+		command PaintCommand
+		painted []image.Point
+		clear   []image.Point
+	}{
+		{
+			name:    "horizontal double",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 12, Height: 6}, Color: "red", BorderStyle: "double", BorderSide: "top"},
+			painted: []image.Point{{0, 0}, {5, 1}, {2, 4}, {11, 5}},
+			clear:   []image.Point{{0, 2}, {5, 3}},
+		},
+		{
+			name:    "vertical double",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 6, Height: 12}, Color: "blue", BorderStyle: "double", BorderSide: "left"},
+			painted: []image.Point{{0, 0}, {1, 5}, {4, 2}, {5, 11}},
+			clear:   []image.Point{{2, 0}, {3, 5}},
+		},
+		{
+			name:    "narrow double falls back to solid",
+			command: PaintCommand{Kind: PaintBorder, Rect: Rect{Width: 8, Height: 2}, Color: "green", BorderStyle: "double", BorderSide: "top"},
+			painted: []image.Point{{0, 0}, {4, 1}},
+			clear:   []image.Point{},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{Viewport: Rect{Width: 12, Height: 12}, Items: []PaintCommand{tc.command}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, point := range tc.painted {
+				if got := img.RGBAAt(point.X, point.Y); got.A == 0 {
+					t.Errorf("expected painted pixel %v to be opaque", point)
+				}
+			}
+			for _, point := range tc.clear {
+				if got := img.RGBAAt(point.X, point.Y); got.A != 0 {
+					t.Errorf("expected gap pixel %v to remain transparent, got %#v", point, got)
+				}
+			}
+		})
+	}
 }
-
 
 // Bevel-style borders use side-aware light and dark faces. Groove/ridge split
 // each strip into two opposing shades; inset/outset shade the whole strip.
 func TestRasterizeBevelBorders(t *testing.T) {
 	base := color.RGBA{R: 120, G: 120, B: 120, A: 255}
 	tests := []struct {
-		style string
-		side string
-		rect Rect
+		style     string
+		side      string
+		rect      Rect
 		outerDark bool
-		split bool
+		split     bool
 	}{
 		{"inset", "top", Rect{Width: 12, Height: 4}, true, false},
 		{"inset", "bottom", Rect{Y: 8, Width: 12, Height: 4}, false, false},
@@ -3752,11 +4112,15 @@ func TestRasterizeBevelBorders(t *testing.T) {
 			var outer, inner color.RGBA
 			if tc.side == "top" || tc.side == "bottom" {
 				y := 0
-				if tc.side == "bottom" { y = 8 }
+				if tc.side == "bottom" {
+					y = 8
+				}
 				outer, inner = img.RGBAAt(5, y), img.RGBAAt(5, y+3)
 			} else {
 				x := 0
-				if tc.side == "right" { x = 8 }
+				if tc.side == "right" {
+					x = 8
+				}
 				outer, inner = img.RGBAAt(x, 5), img.RGBAAt(x+3, 5)
 			}
 			if outer.A != 255 || inner.A != 255 {
@@ -3785,12 +4149,13 @@ func TestRasterizeBevelBordersPreserveAlpha(t *testing.T) {
 			Color: "rgb(120 120 120 / 50%)", BorderStyle: "inset", BorderSide: "top",
 		}},
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := img.RGBAAt(0, 0); got.A != 128 {
 		t.Fatalf("shaded border alpha=%d, want 128", got.A)
 	}
 }
-
 
 func TestRasterizeSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
 	list := &DisplayList{
@@ -3827,15 +4192,14 @@ func TestRasterizeSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner,
-			Rect: Rect{X: 0.5, Width: 1.5, Height: 2},
-			Color: "rgba(255, 0, 0, 0.5)",
-			BorderStyle: "solid",
+			Kind:           PaintBorderCorner,
+			Rect:           Rect{X: 0.5, Width: 1.5, Height: 2},
+			Color:          "rgba(255, 0, 0, 0.5)",
+			BorderStyle:    "solid",
 			BorderTriangle: [3]PaintPoint{{0.5, 0}, {2, 0}, {0.5, 2}},
 		}},
 	})
@@ -3854,20 +4218,19 @@ func TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage(t *testing.T) 
 	}
 }
 
-
 func TestRasterizeClipRectCannotExpandPaintGeometry(t *testing.T) {
 	for _, kind := range []PaintCommandKind{PaintBackground, PaintBorder} {
 		t.Run(string(kind), func(t *testing.T) {
 			command := PaintCommand{
-				Kind: kind,
-				Rect: Rect{X: 2, Y: 2, Width: 2, Height: 2},
-				ClipRect: Rect{X: 0, Y: 0, Width: 6, Height: 6},
-				Color: "red",
+				Kind:        kind,
+				Rect:        Rect{X: 2, Y: 2, Width: 2, Height: 2},
+				ClipRect:    Rect{X: 0, Y: 0, Width: 6, Height: 6},
+				Color:       "red",
 				BorderStyle: "solid",
 			}
 			img, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 6, Height: 6},
-				Items: []PaintCommand{command},
+				Items:    []PaintCommand{command},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -3888,20 +4251,19 @@ func TestRasterizeClipRectCannotExpandPaintGeometry(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeFractionalSolidBorderCornerSharedDiagonalCompositesOnce(t *testing.T) {
 	list := &DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{
 			{
-				Kind: PaintBorderCorner,
-				Rect: Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
+				Kind:  PaintBorderCorner,
+				Rect:  Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
 				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 				BorderTriangle: [3]PaintPoint{{0.5, 0.5}, {2, 0.5}, {2, 2}},
 			},
 			{
-				Kind: PaintBorderCorner,
-				Rect: Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
+				Kind:  PaintBorderCorner,
+				Rect:  Rect{X: 0.5, Y: 0.5, Width: 1.5, Height: 1.5},
 				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 				BorderTriangle: [3]PaintPoint{{0.5, 0.5}, {2, 2}, {0.5, 2}},
 			},
@@ -3928,10 +4290,9 @@ func TestRasterizeFractionalSolidBorderCornerSharedDiagonalCompositesOnce(t *tes
 	}
 }
 
-
 func TestRasterizeBorderCornerRejectsNonFiniteVertices(t *testing.T) {
 	invalid := []struct {
-		name string
+		name  string
 		point PaintPoint
 	}{
 		{name: "nan x", point: PaintPoint{X: math.NaN(), Y: 1}},
@@ -3944,8 +4305,8 @@ func TestRasterizeBorderCornerRejectsNonFiniteVertices(t *testing.T) {
 			_, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 4, Height: 4},
 				Items: []PaintCommand{{
-					Kind: PaintBorderCorner,
-					Rect: Rect{Width: 4, Height: 4},
+					Kind:  PaintBorderCorner,
+					Rect:  Rect{Width: 4, Height: 4},
 					Color: "red", BorderStyle: "solid",
 					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, tc.point},
 				}},
@@ -3956,7 +4317,6 @@ func TestRasterizeBorderCornerRejectsNonFiniteVertices(t *testing.T) {
 		})
 	}
 }
-
 
 func TestRasterizeBorderCornerRejectsVerticesOutsidePaintRect(t *testing.T) {
 	invalid := []struct {
@@ -3973,8 +4333,8 @@ func TestRasterizeBorderCornerRejectsVerticesOutsidePaintRect(t *testing.T) {
 			_, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 4, Height: 4},
 				Items: []PaintCommand{{
-					Kind: PaintBorderCorner,
-					Rect: Rect{Width: 4, Height: 4},
+					Kind:  PaintBorderCorner,
+					Rect:  Rect{Width: 4, Height: 4},
 					Color: "red", BorderStyle: "solid",
 					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, tc.point},
 				}},
@@ -3986,182 +4346,177 @@ func TestRasterizeBorderCornerRejectsVerticesOutsidePaintRect(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeBorderCornerRejectsInvalidPaintRectangles(t *testing.T) {
- invalid := []struct {
-  name string
-  rect Rect
-  want string
- }{
-  {name: "nan x", rect: Rect{X: math.NaN(), Width: 4, Height: 4}, want: "non-finite value"},
-  {name: "infinite width", rect: Rect{Width: math.Inf(1), Height: 4}, want: "non-finite value"},
-  {name: "negative width", rect: Rect{Width: -1, Height: 4}, want: "negative dimension"},
-  {name: "negative height", rect: Rect{Width: 4, Height: -1}, want: "negative dimension"},
-  {name: "overflowing right edge", rect: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 4}, want: "non-finite edge"},
-  {name: "overflowing bottom edge", rect: Rect{Y: math.MaxFloat64, Width: 4, Height: math.MaxFloat64}, want: "non-finite edge"},
- }
- for _, tc := range invalid {
-  t.Run(tc.name, func(t *testing.T) {
-   _, err := RasterizeDisplayList(&DisplayList{
-    Viewport: Rect{Width: 4, Height: 4},
-    Items: []PaintCommand{{
-     Kind: PaintBorderCorner, Rect: tc.rect,
-     Color: "transparent", BorderStyle: "solid",
-     BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
-    }},
-   })
-   if err == nil || !strings.Contains(err.Error(), tc.want) {
-    t.Fatalf("expected %q paint-rectangle error, got %v", tc.want, err)
-   }
-  })
- }
+	invalid := []struct {
+		name string
+		rect Rect
+		want string
+	}{
+		{name: "nan x", rect: Rect{X: math.NaN(), Width: 4, Height: 4}, want: "non-finite value"},
+		{name: "infinite width", rect: Rect{Width: math.Inf(1), Height: 4}, want: "non-finite value"},
+		{name: "negative width", rect: Rect{Width: -1, Height: 4}, want: "negative dimension"},
+		{name: "negative height", rect: Rect{Width: 4, Height: -1}, want: "negative dimension"},
+		{name: "overflowing right edge", rect: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 4}, want: "non-finite edge"},
+		{name: "overflowing bottom edge", rect: Rect{Y: math.MaxFloat64, Width: 4, Height: math.MaxFloat64}, want: "non-finite edge"},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner, Rect: tc.rect,
+					Color: "transparent", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
+				}},
+			})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected %q paint-rectangle error, got %v", tc.want, err)
+			}
+		})
+	}
 }
 
-
 func TestRasterizeBorderCornerRejectsInvalidClipRectangles(t *testing.T) {
- invalid := []struct {
-  name string
-  clip Rect
-  want string
- }{
-  {name: "nan x", clip: Rect{X: math.NaN(), Width: 2, Height: 2}, want: "non-finite value"},
-  {name: "infinite y", clip: Rect{Y: math.Inf(-1), Width: 2, Height: 2}, want: "non-finite value"},
-  {name: "infinite width", clip: Rect{Width: math.Inf(1), Height: 2}, want: "non-finite value"},
-  {name: "negative width", clip: Rect{Width: -1, Height: 2}, want: "negative dimension"},
-  {name: "negative height", clip: Rect{Width: 2, Height: -1}, want: "negative dimension"},
-  {name: "overflowing right edge", clip: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 2}, want: "non-finite edge"},
-  {name: "overflowing bottom edge", clip: Rect{Y: math.MaxFloat64, Width: 2, Height: math.MaxFloat64}, want: "non-finite edge"},
- }
- for _, tc := range invalid {
-  t.Run(tc.name, func(t *testing.T) {
-   _, err := RasterizeDisplayList(&DisplayList{
-    Viewport: Rect{Width: 4, Height: 4},
-    Items: []PaintCommand{{
-     Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
-     ClipRect: tc.clip, Color: "transparent", BorderStyle: "solid",
-     BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
-    }},
-   })
-   if err == nil || !strings.Contains(err.Error(), tc.want) {
-    t.Fatalf("expected %q clip-rectangle error, got %v", tc.want, err)
-   }
-  })
- }
+	invalid := []struct {
+		name string
+		clip Rect
+		want string
+	}{
+		{name: "nan x", clip: Rect{X: math.NaN(), Width: 2, Height: 2}, want: "non-finite value"},
+		{name: "infinite y", clip: Rect{Y: math.Inf(-1), Width: 2, Height: 2}, want: "non-finite value"},
+		{name: "infinite width", clip: Rect{Width: math.Inf(1), Height: 2}, want: "non-finite value"},
+		{name: "negative width", clip: Rect{Width: -1, Height: 2}, want: "negative dimension"},
+		{name: "negative height", clip: Rect{Width: 2, Height: -1}, want: "negative dimension"},
+		{name: "overflowing right edge", clip: Rect{X: math.MaxFloat64, Width: math.MaxFloat64, Height: 2}, want: "non-finite edge"},
+		{name: "overflowing bottom edge", clip: Rect{Y: math.MaxFloat64, Width: 2, Height: math.MaxFloat64}, want: "non-finite edge"},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+					ClipRect: tc.clip, Color: "transparent", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {1, 0}, {0, 1}},
+				}},
+			})
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("expected %q clip-rectangle error, got %v", tc.want, err)
+			}
+		})
+	}
 }
 
 func TestRasterizeBorderCornerAcceptsEmptyClipRect(t *testing.T) {
- _, err := RasterizeDisplayList(&DisplayList{
-  Viewport: Rect{Width: 2, Height: 2},
-  Items: []PaintCommand{{
-   Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
-   ClipRect: Rect{}, Color: "red", BorderStyle: "solid",
-   BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
-  }},
- })
- if err != nil {
-  t.Fatalf("empty clip rectangle should mean no clip: %v", err)
- }
+	_, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 2, Height: 2},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+			ClipRect: Rect{}, Color: "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+		}},
+	})
+	if err != nil {
+		t.Fatalf("empty clip rectangle should mean no clip: %v", err)
+	}
 }
-
 
 func TestRasterizeBorderCornerZeroAreaClipPaintsNothing(t *testing.T) {
- clips := []struct {
-  name string
-  clip Rect
- }{
-  {name: "zero width", clip: Rect{X: 1, Y: 0, Width: 0, Height: 2}},
-  {name: "zero height", clip: Rect{X: 0, Y: 1, Width: 2, Height: 0}},
-  {name: "zero width at origin with nonzero height", clip: Rect{X: 0, Y: 0, Width: 0, Height: 2}},
- }
- for _, tc := range clips {
-  t.Run(tc.name, func(t *testing.T) {
-   img, err := RasterizeDisplayList(&DisplayList{
-    Viewport: Rect{Width: 2, Height: 2},
-    Items: []PaintCommand{{
-     Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
-     ClipRect: tc.clip, Color: "red", BorderStyle: "solid",
-     BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
-    }},
-   })
-   if err != nil {
-    t.Fatal(err)
-   }
-   for y := 0; y < 2; y++ {
-    for x := 0; x < 2; x++ {
-     if got := img.RGBAAt(x, y); got.A != 0 {
-      t.Errorf("zero-area clip painted pixel (%d,%d): %#v", x, y, got)
-     }
-    }
-   }
-  })
- }
+	clips := []struct {
+		name string
+		clip Rect
+	}{
+		{name: "zero width", clip: Rect{X: 1, Y: 0, Width: 0, Height: 2}},
+		{name: "zero height", clip: Rect{X: 0, Y: 1, Width: 2, Height: 0}},
+		{name: "zero width at origin with nonzero height", clip: Rect{X: 0, Y: 0, Width: 0, Height: 2}},
+	}
+	for _, tc := range clips {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 2, Height: 2},
+				Items: []PaintCommand{{
+					Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
+					ClipRect: tc.clip, Color: "red", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					if got := img.RGBAAt(x, y); got.A != 0 {
+						t.Errorf("zero-area clip painted pixel (%d,%d): %#v", x, y, got)
+					}
+				}
+			}
+		})
+	}
 }
 
-
 func TestRasterizeBorderCornerClipRestrictsOriginalTriangle(t *testing.T) {
- img, err := RasterizeDisplayList(&DisplayList{
-  Viewport: Rect{Width: 4, Height: 4},
-  Items: []PaintCommand{{
-   Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
-   ClipRect: Rect{X: 1, Y: 1, Width: 2, Height: 2},
-   Color: "red", BorderStyle: "solid",
-   BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
-  }},
- })
- if err != nil {
-  t.Fatal(err)
- }
- if got := img.RGBAAt(1, 1); got != (color.RGBA{R: 255, A: 255}) {
-  t.Fatalf("triangle should remain painted inside the clip: %#v", got)
- }
- for _, point := range [][2]int{{0, 0}, {3, 1}, {1, 3}, {3, 3}} {
-  if got := img.RGBAAt(point[0], point[1]); got.A != 0 {
-   t.Errorf("corner paint escaped clip at (%d,%d): %#v", point[0], point[1], got)
-  }
- }
+	img, err := RasterizeDisplayList(&DisplayList{
+		Viewport: Rect{Width: 4, Height: 4},
+		Items: []PaintCommand{{
+			Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
+			ClipRect: Rect{X: 1, Y: 1, Width: 2, Height: 2},
+			Color:    "red", BorderStyle: "solid",
+			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.RGBAAt(1, 1); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("triangle should remain painted inside the clip: %#v", got)
+	}
+	for _, point := range [][2]int{{0, 0}, {3, 1}, {1, 3}, {3, 3}} {
+		if got := img.RGBAAt(point[0], point[1]); got.A != 0 {
+			t.Errorf("corner paint escaped clip at (%d,%d): %#v", point[0], point[1], got)
+		}
+	}
 }
 
 func TestRasterizeBorderCornerDisjointClipPaintsNothing(t *testing.T) {
- clips := []struct {
-  name string
-  clip Rect
- }{
-  {name: "left", clip: Rect{X: -3, Y: 1, Width: 1, Height: 2}},
-  {name: "right", clip: Rect{X: 4, Y: 1, Width: 1, Height: 2}},
-  {name: "above", clip: Rect{X: 1, Y: -3, Width: 2, Height: 1}},
-  {name: "below", clip: Rect{X: 1, Y: 4, Width: 2, Height: 1}},
- }
- for _, tc := range clips {
-  t.Run(tc.name, func(t *testing.T) {
-   img, err := RasterizeDisplayList(&DisplayList{
-    Viewport: Rect{Width: 4, Height: 4},
-    Items: []PaintCommand{{Kind: PaintBorderCorner,
-     Rect: Rect{Width: 4, Height: 4}, ClipRect: tc.clip,
-     Color: "blue", BorderStyle: "solid",
-     BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
-    }},
-   })
-   if err != nil {
-    t.Fatal(err)
-   }
-   for y := 0; y < 4; y++ {
-    for x := 0; x < 4; x++ {
-     if got := img.RGBAAt(x, y); got.A != 0 {
-      t.Errorf("disjoint clip %q painted (%d,%d): %#v", tc.name, x, y, got)
-     }
-    }
-   }
-  })
- }
+	clips := []struct {
+		name string
+		clip Rect
+	}{
+		{name: "left", clip: Rect{X: -3, Y: 1, Width: 1, Height: 2}},
+		{name: "right", clip: Rect{X: 4, Y: 1, Width: 1, Height: 2}},
+		{name: "above", clip: Rect{X: 1, Y: -3, Width: 2, Height: 1}},
+		{name: "below", clip: Rect{X: 1, Y: 4, Width: 2, Height: 1}},
+	}
+	for _, tc := range clips {
+		t.Run(tc.name, func(t *testing.T) {
+			img, err := RasterizeDisplayList(&DisplayList{
+				Viewport: Rect{Width: 4, Height: 4},
+				Items: []PaintCommand{{Kind: PaintBorderCorner,
+					Rect: Rect{Width: 4, Height: 4}, ClipRect: tc.clip,
+					Color: "blue", BorderStyle: "solid",
+					BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
+				}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					if got := img.RGBAAt(x, y); got.A != 0 {
+						t.Errorf("disjoint clip %q painted (%d,%d): %#v", tc.name, x, y, got)
+					}
+				}
+			}
+		})
+	}
 }
-
 
 func TestRasterizeBorderCornerClipsTriangleAtRightAndBottomViewportEdges(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner,
-			Rect: Rect{Width: 4, Height: 4},
+			Kind:  PaintBorderCorner,
+			Rect:  Rect{Width: 4, Height: 4},
 			Color: "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {4, 4}},
 		}},
@@ -4184,8 +4539,8 @@ func TestRasterizeBorderCornerClipsTriangleToViewport(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner,
-			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			Kind:  PaintBorderCorner,
+			Rect:  Rect{X: -2, Y: -2, Width: 6, Height: 6},
 			Color: "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{-2, -2}, {4, -2}, {-2, 4}},
 		}},
@@ -4211,10 +4566,10 @@ func TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip(t *testin
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner,
-			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			Kind:     PaintBorderCorner,
+			Rect:     Rect{X: -2, Y: -2, Width: 6, Height: 6},
 			ClipRect: Rect{X: 0.5, Y: 0.5, Width: 1, Height: 1},
-			Color: "red", BorderStyle: "solid",
+			Color:    "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{-2, -2}, {4, -2}, {-2, 4}},
 		}},
 	})
@@ -4245,8 +4600,8 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 	render := func(clip Rect, withClip bool) *image.RGBA {
 		t.Helper()
 		command := PaintCommand{
-			Kind: PaintBorderCorner,
-			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			Kind:  PaintBorderCorner,
+			Rect:  Rect{X: -2, Y: -2, Width: 6, Height: 6},
 			Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 			BorderTriangle: triangle,
 		}
@@ -4255,7 +4610,7 @@ func TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport(
 		}
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 2, Height: 2},
-			Items: []PaintCommand{command},
+			Items:    []PaintCommand{command},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -4379,10 +4734,10 @@ func TestRasterizeBorderCornerTriangleIsInvariantToVertexOrder(t *testing.T) {
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 6, Height: 6},
 			Items: []PaintCommand{{
-				Kind: PaintBorder,
-				Rect: Rect{Width: 5, Height: 5},
+				Kind:           PaintBorder,
+				Rect:           Rect{Width: 5, Height: 5},
 				BorderTriangle: ordered,
-				Color: "rgba(220, 40, 80, 0.6)",
+				Color:          "rgba(220, 40, 80, 0.6)",
 			}},
 		})
 		if err != nil {
@@ -4397,7 +4752,6 @@ func TestRasterizeBorderCornerTriangleIsInvariantToVertexOrder(t *testing.T) {
 		}
 	}
 }
-
 
 func TestClipRasterPolygonAxisPreservesAreaAcrossTranslatedBoundaryOrders(t *testing.T) {
 	type clipPlane struct {
@@ -4557,24 +4911,24 @@ func TestRasterTrianglePixelIntersectionAreaIsWindingInvariantAndRejectsDegenera
 
 func TestClipRasterPolygonAxisPinsIntersectionsToBoundary(t *testing.T) {
 	tests := []struct {
-		name       string
-		axis       int
-		boundary   float64
+		name        string
+		axis        int
+		boundary    float64
 		keepGreater bool
-		polygon    []PaintPoint
-		want       PaintPoint
+		polygon     []PaintPoint
+		want        PaintPoint
 	}{
 		{
 			name: "vertical",
 			axis: 0, boundary: 2.5, keepGreater: true,
 			polygon: []PaintPoint{{X: 0, Y: 1}, {X: 4, Y: 3}, {X: 4, Y: 5}},
-			want: PaintPoint{X: 2.5, Y: 2.25},
+			want:    PaintPoint{X: 2.5, Y: 2.25},
 		},
 		{
 			name: "horizontal",
 			axis: 1, boundary: 2.5, keepGreater: true,
 			polygon: []PaintPoint{{X: 1, Y: 0}, {X: 3, Y: 4}, {X: 5, Y: 4}},
-			want: PaintPoint{X: 2.25, Y: 2.5},
+			want:    PaintPoint{X: 2.25, Y: 2.5},
 		},
 	}
 	for _, tt := range tests {
@@ -4740,10 +5094,10 @@ func TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary(
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 2, Height: 2},
 		Items: []PaintCommand{{
-			Kind: PaintBorderCorner,
-			Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+			Kind:     PaintBorderCorner,
+			Rect:     Rect{X: -2, Y: -2, Width: 6, Height: 6},
 			ClipRect: Rect{X: 1, Y: 0, Width: 1, Height: 2},
-			Color: "red", BorderStyle: "solid",
+			Color:    "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{-2, -2}, {4, -2}, {-2, 4}},
 		}},
 	})
@@ -4790,10 +5144,10 @@ func TestRasterizeBorderCornerPixelAlignedClipBoundaryIsSymmetricOnAllSides(t *t
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 2, Height: 2},
 			Items: []PaintCommand{{
-				Kind: PaintBorderCorner,
-				Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+				Kind:     PaintBorderCorner,
+				Rect:     Rect{X: -2, Y: -2, Width: 6, Height: 6},
 				ClipRect: clip,
-				Color: "red", BorderStyle: "solid",
+				Color:    "red", BorderStyle: "solid",
 				BorderTriangle: triangle,
 			}},
 		})
@@ -4805,7 +5159,7 @@ func TestRasterizeBorderCornerPixelAlignedClipBoundaryIsSymmetricOnAllSides(t *t
 
 	base := render(false, false)
 	for _, tc := range []struct {
-		name string
+		name         string
 		flipX, flipY bool
 	}{
 		{name: "left", flipX: true},
@@ -4834,7 +5188,7 @@ func TestRasterizeBorderCornerPixelAlignedClipBoundaryIsSymmetricOnAllSides(t *t
 
 func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *testing.T) {
 	triangles := []struct {
-		name string
+		name     string
 		triangle [3]PaintPoint
 	}{
 		{name: "horizontal collinear", triangle: [3]PaintPoint{{-2, 1}, {1, 1}, {4, 1}}},
@@ -4847,10 +5201,10 @@ func TestRasterizeBorderCornerViewportClippedDegenerateTrianglesPaintNothing(t *
 			img, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 2, Height: 2},
 				Items: []PaintCommand{{
-					Kind: PaintBorderCorner,
-					Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+					Kind:     PaintBorderCorner,
+					Rect:     Rect{X: -2, Y: -2, Width: 6, Height: 6},
 					ClipRect: Rect{X: 0.25, Y: 0.25, Width: 1.5, Height: 1.5},
-					Color: "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
+					Color:    "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
 					BorderTriangle: tc.triangle,
 				}},
 			})
@@ -4889,10 +5243,10 @@ func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTransla
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: viewportSize, Height: viewportSize},
 			Items: []PaintCommand{{
-				Kind: PaintBorderCorner,
-				Rect: Rect{X: -2 + offset, Y: -2 + offset, Width: 6, Height: 6},
+				Kind:     PaintBorderCorner,
+				Rect:     Rect{X: -2 + offset, Y: -2 + offset, Width: 6, Height: 6},
 				ClipRect: translatedClip,
-				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				Color:    "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 				BorderTriangle: triangle,
 			}},
 		})
@@ -4932,10 +5286,10 @@ func TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToVertexWinding(
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 2, Height: 2},
 			Items: []PaintCommand{{
-				Kind: PaintBorderCorner,
-				Rect: Rect{X: -2, Y: -2, Width: 6, Height: 6},
+				Kind:     PaintBorderCorner,
+				Rect:     Rect{X: -2, Y: -2, Width: 6, Height: 6},
 				ClipRect: clip,
-				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+				Color:    "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 				BorderTriangle: triangle,
 			}},
 		})
@@ -4971,8 +5325,8 @@ func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 4, Height: 4},
 			Items: []PaintCommand{{
-				Kind: PaintBorderCorner,
-				Rect: Rect{Width: 4, Height: 4},
+				Kind:  PaintBorderCorner,
+				Rect:  Rect{Width: 4, Height: 4},
 				Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 				BorderTriangle: triangle,
 			}},
@@ -4989,7 +5343,6 @@ func TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding(t *testing.T) {
 		}
 	}
 }
-
 
 func TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding(t *testing.T) {
 	vertices := [3]PaintPoint{
@@ -5092,23 +5445,23 @@ func TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring(
 
 func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 	triangles := []struct {
-		name string
+		name     string
 		triangle [3]PaintPoint
 	}{
 		{
-			name: "horizontal collinear",
+			name:     "horizontal collinear",
 			triangle: [3]PaintPoint{{0, 1}, {2, 1}, {4, 1}},
 		},
 		{
-			name: "vertical collinear",
+			name:     "vertical collinear",
 			triangle: [3]PaintPoint{{2, 0}, {2, 2}, {2, 4}},
 		},
 		{
-			name: "repeated vertices",
+			name:     "repeated vertices",
 			triangle: [3]PaintPoint{{1, 1}, {1, 1}, {3, 3}},
 		},
 		{
-			name: "near zero area",
+			name:     "near zero area",
 			triangle: [3]PaintPoint{{0, 0}, {3, 3}, {3, 3 + 1e-12}},
 		},
 	}
@@ -5117,8 +5470,8 @@ func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 			img, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 4, Height: 4},
 				Items: []PaintCommand{{
-					Kind: PaintBorderCorner,
-					Rect: Rect{Width: 4, Height: 4},
+					Kind:  PaintBorderCorner,
+					Rect:  Rect{Width: 4, Height: 4},
 					Color: "rgba(0, 0, 255, 0.5)", BorderStyle: "solid",
 					BorderTriangle: tc.triangle,
 				}},
@@ -5136,7 +5489,6 @@ func TestRasterizeBorderCornerDegenerateTrianglesPaintNothing(t *testing.T) {
 		})
 	}
 }
-
 
 func TestRasterizeBorderCornerTransparentColorLeavesExistingPixels(t *testing.T) {
 	for _, clip := range []Rect{{}, {X: 1, Y: 1, Width: 2, Height: 2}} {
@@ -5218,7 +5570,7 @@ func TestRasterizeBorderCornerSharedFractionalEdgeCompositesOnce(t *testing.T) {
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 2, Height: 2},
-			Items: []PaintCommand{first, second},
+			Items:    []PaintCommand{first, second},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -5238,12 +5590,11 @@ func TestRasterizeBorderCornerSharedFractionalEdgeCompositesOnce(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeBorderCornerSharedFractionalEdgeRespectsClipAndCommandOrder(t *testing.T) {
 	a := PaintCommand{
 		Kind: PaintBorderCorner, Rect: Rect{Width: 3, Height: 3},
 		ClipRect: Rect{X: 0.375, Y: 0.375, Width: 1, Height: 1},
-		Color: "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
+		Color:    "rgba(255, 0, 0, 0.5)", BorderStyle: "solid",
 		BorderTriangle: [3]PaintPoint{{0.25, 0.25}, {1.75, 0.25}, {1.75, 1.75}},
 	}
 	b := a
@@ -5252,7 +5603,7 @@ func TestRasterizeBorderCornerSharedFractionalEdgeRespectsClipAndCommandOrder(t 
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 3, Height: 3},
-			Items: []PaintCommand{first, second},
+			Items:    []PaintCommand{first, second},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -5288,7 +5639,7 @@ func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
 		Items: []PaintCommand{{
 			Kind: PaintBorderCorner, Rect: Rect{Width: 4, Height: 4},
 			ClipRect: Rect{X: 0.5, Y: 0.5, Width: 1, Height: 1},
-			Color: "red", BorderStyle: "solid",
+			Color:    "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{0, 0}, {4, 0}, {0, 4}},
 		}},
 	})
@@ -5304,7 +5655,6 @@ func TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage(t *testing.T) {
 		}
 	}
 }
-
 
 func TestRasterizeBorderCornerFractionalClipHonorsHalfOpenEdges(t *testing.T) {
 	clips := []struct {
@@ -5340,7 +5690,6 @@ func TestRasterizeBorderCornerFractionalClipHonorsHalfOpenEdges(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeBorderCornerFractionalClipUsesHalfOpenSampleBoundaries(t *testing.T) {
 	// The 4×4 sample centers in one pixel are .125, .375, .625, and .875.
 	// A clip ending at .625 must exclude samples exactly on its right/bottom
@@ -5350,7 +5699,7 @@ func TestRasterizeBorderCornerFractionalClipUsesHalfOpenSampleBoundaries(t *test
 		Items: []PaintCommand{{
 			Kind: PaintBorderCorner, Rect: Rect{Width: 2, Height: 2},
 			ClipRect: Rect{X: 0.125, Y: 0.125, Width: 0.5, Height: 0.5},
-			Color: "red", BorderStyle: "solid",
+			Color:    "red", BorderStyle: "solid",
 			BorderTriangle: [3]PaintPoint{{0, 0}, {2, 0}, {0, 2}},
 		}},
 	})
@@ -5362,7 +5711,6 @@ func TestRasterizeBorderCornerFractionalClipUsesHalfOpenSampleBoundaries(t *test
 		t.Fatalf("half-open sample coverage = %#v, want 4/16 coverage", got)
 	}
 }
-
 
 func TestRasterizeSolidBorderUsesFractionalGeometryCoverage(t *testing.T) {
 	cases := []struct {
@@ -5384,7 +5732,9 @@ func TestRasterizeSolidBorderUsesFractionalGeometryCoverage(t *testing.T) {
 					Color: "red", BorderStyle: "solid",
 				}},
 			})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if got := img.RGBAAt(0, 0); got != tc.want {
 				t.Fatalf("fractional solid border pixel = %#v, want %#v", got, tc.want)
 			}
@@ -5395,14 +5745,13 @@ func TestRasterizeSolidBorderUsesFractionalGeometryCoverage(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 	cases := []struct {
-		name string
+		name  string
 		style string
-		rect Rect
-		side string
-		want color.RGBA
+		rect  Rect
+		side  string
+		want  color.RGBA
 	}{
 		{name: "dashed half-pixel strip", style: "dashed", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 128, A: 128}},
 		{name: "dotted half-pixel strip", style: "dotted", rect: Rect{Width: 0.5, Height: 1}, side: "top", want: color.RGBA{R: 96, A: 96}},
@@ -5411,7 +5760,9 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			clip := Rect{}
-			if tc.name == "dashed fractional clip" { clip = Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1} }
+			if tc.name == "dashed fractional clip" {
+				clip = Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1}
+			}
 			img, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 2, Height: 2},
 				Items: []PaintCommand{{
@@ -5419,7 +5770,9 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 					BorderSide: tc.side, BorderStyle: tc.style, Color: "red",
 				}},
 			})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if got := img.RGBAAt(0, 0); got != tc.want {
 				t.Fatalf("fractional %s pixel = %#v, want %#v", tc.style, got, tc.want)
 			}
@@ -5430,7 +5783,6 @@ func TestRasterizeDashedAndDottedBordersUseFractionalCoverage(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeDoubleAndBevelBordersUseFractionalCoverage(t *testing.T) {
 	for _, style := range []string{"double", "groove", "ridge", "inset", "outset"} {
 		t.Run(style, func(t *testing.T) {
@@ -5438,11 +5790,13 @@ func TestRasterizeDoubleAndBevelBordersUseFractionalCoverage(t *testing.T) {
 				Viewport: Rect{Width: 2, Height: 2},
 				Items: []PaintCommand{{
 					Kind: PaintBorder, Rect: Rect{Width: 4, Height: 4},
-					ClipRect: Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1},
+					ClipRect:   Rect{X: 0.25, Y: 0, Width: 0.5, Height: 1},
 					BorderSide: "top", BorderStyle: style, Color: "#808080",
 				}},
 			})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if got := img.RGBAAt(0, 0); got.A != 128 {
 				t.Fatalf("%s fractional clip alpha = %d, want 128", style, got.A)
 			}
@@ -5452,7 +5806,6 @@ func TestRasterizeDoubleAndBevelBordersUseFractionalCoverage(t *testing.T) {
 		})
 	}
 }
-
 
 func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testing.T) {
 	cases := []struct {
@@ -5505,7 +5858,6 @@ func TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage(t *testin
 	}
 }
 
-
 func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -5540,7 +5892,6 @@ func TestRasterizeFractionalDashedAndDottedBordersRespectPatternPhase(t *testing
 	}
 }
 
-
 func TestRasterizeHorizontalFractionalDashedAndDottedBordersRespectPatternPhase(t *testing.T) {
 	for _, side := range []string{"top", "bottom"} {
 		for _, style := range []string{"dashed", "dotted"} {
@@ -5549,7 +5900,7 @@ func TestRasterizeHorizontalFractionalDashedAndDottedBordersRespectPatternPhase(
 					Viewport: Rect{Width: 5, Height: 1},
 					Items: []PaintCommand{{
 						Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-						ClipRect: Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
+						ClipRect:   Rect{X: 1.75, Y: 0, Width: 0.25, Height: 1},
 						BorderSide: side, BorderStyle: style, Color: "red",
 					}},
 				})
@@ -5569,7 +5920,7 @@ func TestRasterizeHorizontalFractionalDashedAndDottedBordersRespectPatternPhase(
 					Viewport: Rect{Width: 5, Height: 1},
 					Items: []PaintCommand{{
 						Kind: PaintBorder, Rect: Rect{X: -1, Width: 8, Height: 1},
-						ClipRect: Rect{X: 2.25, Y: 0, Width: 0.25, Height: 1},
+						ClipRect:   Rect{X: 2.25, Y: 0, Width: 0.25, Height: 1},
 						BorderSide: side, BorderStyle: style, Color: "red",
 					}},
 				})
@@ -5592,7 +5943,7 @@ func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t 
 					Viewport: Rect{Width: 1, Height: 5},
 					Items: []PaintCommand{{
 						Kind: PaintBorder, Rect: Rect{Y: -1, Width: 1, Height: 8},
-						ClipRect: Rect{X: 0, Y: 1.75, Width: 1, Height: 0.25},
+						ClipRect:   Rect{X: 0, Y: 1.75, Width: 1, Height: 0.25},
 						BorderSide: side, BorderStyle: style, Color: "red",
 					}},
 				})
@@ -5615,7 +5966,7 @@ func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t 
 					Viewport: Rect{Width: 1, Height: 5},
 					Items: []PaintCommand{{
 						Kind: PaintBorder, Rect: Rect{Y: -1, Width: 1, Height: 8},
-						ClipRect: Rect{X: 0, Y: 2.25, Width: 1, Height: 0.25},
+						ClipRect:   Rect{X: 0, Y: 2.25, Width: 1, Height: 0.25},
 						BorderSide: side, BorderStyle: style, Color: "red",
 					}},
 				})
@@ -5629,7 +5980,6 @@ func TestRasterizeVerticalFractionalDashedAndDottedBordersRespectPatternPhase(t 
 		}
 	}
 }
-
 
 func TestRasterizeFractionalDottedBordersUseCircularDotCoverage(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
@@ -5649,14 +5999,13 @@ func TestRasterizeFractionalDottedBordersUseCircularDotCoverage(t *testing.T) {
 	}
 }
 
-
 func TestRasterizeFractionalDottedBordersRespectFractionalThickness(t *testing.T) {
 	img, err := RasterizeDisplayList(&DisplayList{
 		Viewport: Rect{Width: 4, Height: 3},
 		Items: []PaintCommand{{
-			Kind: PaintBorder,
-			Rect: Rect{Y: 0.25, Width: 4, Height: 1.5},
-			ClipRect: Rect{X: 0, Y: 0.25, Width: 1, Height: 1.5},
+			Kind:       PaintBorder,
+			Rect:       Rect{Y: 0.25, Width: 4, Height: 1.5},
+			ClipRect:   Rect{X: 0, Y: 0.25, Width: 1, Height: 1.5},
 			BorderSide: "top", BorderStyle: "dotted", Color: "red",
 		}},
 	})
@@ -5678,9 +6027,11 @@ func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSide
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 6, Height: 6},
-			Items: []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: style, Color: cssColor}},
+			Items:    []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: style, Color: cssColor}},
 		})
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return img
 	}
 	assertSame := func(name string, a, b *image.RGBA) {
@@ -5695,7 +6046,11 @@ func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSide
 	}
 
 	for _, style := range []string{"dashed", "dotted"} {
-		for _, fixture := range []struct { name string; clip Rect; color string }{
+		for _, fixture := range []struct {
+			name  string
+			clip  Rect
+			color string
+		}{
 			{name: "opaque-unclipped", color: "red"},
 			{name: "translucent-fractional-clip", clip: Rect{X: 0.75, Y: 0.5, Width: 3.25, Height: 1.25}, color: "rgba(255, 0, 0, 0.5)"},
 		} {
@@ -5706,7 +6061,9 @@ func TestRasterizeFractionalDashedAndDottedBordersAreSymmetricAcrossOppositeSide
 			t.Run(style+"/"+fixture.name+"/vertical", func(t *testing.T) {
 				rect := Rect{X: 0.25, Y: 0.25, Width: 2, Height: 4}
 				clip := fixture.clip
-				if fixture.name == "translucent-fractional-clip" { clip = Rect{X: 0.5, Y: 0.75, Width: 1.25, Height: 3.25} }
+				if fixture.name == "translucent-fractional-clip" {
+					clip = Rect{X: 0.5, Y: 0.75, Width: 1.25, Height: 3.25}
+				}
 				assertSame(style+" vertical symmetry", render(rect, clip, "left", style, fixture.color), render(rect, clip, "right", style, fixture.color))
 			})
 		}
@@ -5730,14 +6087,18 @@ func TestRasterizeFractionalDashedBordersRespectFractionalThickness(t *testing.T
 		t.Run(tc.name, func(t *testing.T) {
 			img, err := RasterizeDisplayList(&DisplayList{
 				Viewport: Rect{Width: 4, Height: 4},
-				Items: []PaintCommand{{Kind: PaintBorder, Rect: tc.rect, ClipRect: tc.clip, BorderSide: tc.side, BorderStyle: "dashed", Color: "red"}},
+				Items:    []PaintCommand{{Kind: PaintBorder, Rect: tc.rect, ClipRect: tc.clip, BorderSide: tc.side, BorderStyle: "dashed", Color: "red"}},
 			})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if got := img.RGBAAt(0, 0); got != tc.want {
 				t.Fatalf("fractional-thickness dashed coverage = %#v, want %#v", got, tc.want)
 			}
 			if tc.side == "top" || tc.side == "bottom" {
-				if got := img.RGBAAt(1, 0); got.A != 0 { t.Fatalf("horizontal dashed border escaped clip: %#v", got) }
+				if got := img.RGBAAt(1, 0); got.A != 0 {
+					t.Fatalf("horizontal dashed border escaped clip: %#v", got)
+				}
 			} else if got := img.RGBAAt(0, 1); got.A != 0 {
 				t.Fatalf("vertical dashed border escaped clip: %#v", got)
 			}
@@ -5750,9 +6111,11 @@ func TestRasterizeFractionalDottedThicknessIsSymmetricAcrossOppositeSides(t *tes
 		t.Helper()
 		img, err := RasterizeDisplayList(&DisplayList{
 			Viewport: Rect{Width: 6, Height: 6},
-			Items: []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: "dotted", Color: "red"}},
+			Items:    []PaintCommand{{Kind: PaintBorder, Rect: rect, ClipRect: clip, BorderSide: side, BorderStyle: "dotted", Color: "red"}},
 		})
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return img
 	}
 	assertSame := func(name string, a, b *image.RGBA) {
@@ -5788,7 +6151,9 @@ func TestRasterizeFractionalDottedBorderCompositesCoverageOverBackground(t *test
 				BorderSide: "top", BorderStyle: "dotted", Color: "rgba(255, 0, 0, 0.5)"},
 		},
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	// Nine of sixteen samples are covered. Half-alpha red therefore
 	// contributes 72 premultiplied red/alpha units over opaque blue.
 	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 72, B: 183, A: 255}); got != want {
@@ -5808,7 +6173,9 @@ func TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground(t *test
 				BorderSide: "top", BorderStyle: "dashed", Color: "rgba(255, 0, 0, 0.5)"},
 		},
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	// The top strip covers twelve of sixteen samples in the first pixel.
 	// Half-alpha red contributes 96 premultiplied red units over blue.
 	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 96, B: 159, A: 255}); got != want {
@@ -5827,11 +6194,13 @@ func TestRasterizeFractionalClippedDashedBorderCompositesCoverageOverBackground(
 		Items: []PaintCommand{
 			{Kind: PaintBackground, Rect: Rect{Width: 4, Height: 3}, Color: "blue"},
 			{Kind: PaintBorder, Rect: Rect{Y: 0.25, Width: 4, Height: 2},
-				ClipRect: Rect{X: 0.25, Y: 0.25, Width: 0.5, Height: 0.5},
+				ClipRect:   Rect{X: 0.25, Y: 0.25, Width: 0.5, Height: 0.5},
 				BorderSide: "top", BorderStyle: "dashed", Color: "rgba(255, 0, 0, 0.5)"},
 		},
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	// The fractional clip admits four of sixteen samples in pixel (0,0).
 	// Half-alpha red therefore contributes 32 premultiplied red units.
 	if got, want := img.RGBAAt(0, 0), (color.RGBA{R: 32, B: 223, A: 255}); got != want {
@@ -6210,9 +6579,9 @@ func TestRasterizeBorderCornerAcceptsFiniteTrianglesWhoseFastAreaOverflows(t *te
 func TestRasterBorderCornerRejectsInvalidRectangleArithmetic(t *testing.T) {
 	validTriangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 2}}
 	cases := []struct {
-		name string
-		rect Rect
-		clip Rect
+		name    string
+		rect    Rect
+		clip    Rect
 		wantErr bool
 	}{
 		{name: "nan paint origin", rect: Rect{X: math.NaN(), Width: 2, Height: 2}, wantErr: true},
@@ -6253,9 +6622,9 @@ func TestRasterBorderCornerRejectsInvalidRectangleArithmetic(t *testing.T) {
 func TestRasterBorderCornerClipUsesHalfOpenPixelBounds(t *testing.T) {
 	dst := image.NewRGBA(image.Rect(0, 0, 3, 3))
 	err := rasterBorderCorner(dst, PaintCommand{
-		Rect: Rect{Width: 3, Height: 3},
-		ClipRect: Rect{X: 1, Y: 0, Width: 1, Height: 3},
-		BorderStyle: "solid",
+		Rect:           Rect{Width: 3, Height: 3},
+		ClipRect:       Rect{X: 1, Y: 0, Width: 1, Height: 3},
+		BorderStyle:    "solid",
 		BorderTriangle: [3]PaintPoint{{X: 0, Y: 0}, {X: 3, Y: 0}, {X: 0, Y: 3}},
 	}, dst.Bounds(), color.RGBA{R: 255, A: 255})
 	if err != nil {
@@ -6274,9 +6643,9 @@ func TestRasterBorderCornerClipUsesHalfOpenPixelBounds(t *testing.T) {
 func TestRasterBorderCornerClipUsesHalfOpenVerticalPixelBounds(t *testing.T) {
 	dst := image.NewRGBA(image.Rect(0, 0, 3, 3))
 	err := rasterBorderCorner(dst, PaintCommand{
-		Rect: Rect{Width: 3, Height: 3},
-		ClipRect: Rect{X: 0, Y: 1, Width: 3, Height: 1},
-		BorderStyle: "solid",
+		Rect:           Rect{Width: 3, Height: 3},
+		ClipRect:       Rect{X: 0, Y: 1, Width: 3, Height: 1},
+		BorderStyle:    "solid",
 		BorderTriangle: [3]PaintPoint{{X: 0, Y: 0}, {X: 3, Y: 0}, {X: 0, Y: 3}},
 	}, dst.Bounds(), color.RGBA{R: 255, A: 255})
 	if err != nil {
@@ -6291,7 +6660,6 @@ func TestRasterBorderCornerClipUsesHalfOpenVerticalPixelBounds(t *testing.T) {
 		}
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaHonorsFractionalClipGeometry verifies
 // that geometric clipping preserves fractional area and rejects edge-only contact.
@@ -6314,7 +6682,6 @@ func TestRasterTrianglePixelIntersectionAreaHonorsFractionalClipGeometry(t *test
 		t.Fatalf("edge-only clip contact produced area %.16g, want 0", got)
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaWithClipIsWindingInvariant verifies
 // that clipping and area accumulation do not depend on triangle vertex order.
@@ -6348,7 +6715,6 @@ func TestRasterTrianglePixelIntersectionAreaWithClipIsWindingInvariant(t *testin
 	}
 }
 
-
 // TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries
 // verifies that per-pixel clipped areas conserve the total geometric area.
 func TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries(t *testing.T) {
@@ -6371,7 +6737,6 @@ func TestRasterTrianglePixelIntersectionAreaIsAdditiveAcrossPixelBoundaries(t *t
 		t.Fatalf("sum of per-pixel clipped areas = %.16g, want %.16g", total, want)
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaConservesMultiRowClipArea verifies
 // that pixel partitioning preserves the area of a fractional clip fully
@@ -6399,7 +6764,6 @@ func TestRasterTrianglePixelIntersectionAreaConservesMultiRowClipArea(t *testing
 		}
 	}
 }
-
 
 // TestRasterSharedEdgeTrianglePairConservesClippedArea verifies that two
 // triangles forming a square neither lose nor double-count area along their
@@ -6436,7 +6800,6 @@ func TestRasterSharedEdgeTrianglePairConservesClippedArea(t *testing.T) {
 		}
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaIsStableAcrossClipIntersectionOrder
 // verifies that intersecting multiple clip rectangles in any order, or
@@ -6497,7 +6860,6 @@ func TestRasterTrianglePixelIntersectionAreaIsStableAcrossClipIntersectionOrder(
 	}
 }
 
-
 // TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea checks
 // that very thin triangles retain their analytic area at both ordinary and
 // large translated coordinates, independent of vertex winding.
@@ -6527,7 +6889,7 @@ func TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea(t *testing
 			pixelX, pixelY := int(offset), int(offset)
 			// Derive the oracle from the represented float64 vertices: adding a tiny
 			// height to a non-zero Y origin can round the stored apex coordinate.
-			want := 0.5 * (triangle[1].X-triangle[0].X) * (triangle[2].Y-triangle[0].Y)
+			want := 0.5 * (triangle[1].X - triangle[0].X) * (triangle[2].Y - triangle[0].Y)
 			tolerance := math.Max(1e-24, want*1e-9)
 			for _, reverse := range []bool{false, true} {
 				points := triangle
@@ -6544,7 +6906,6 @@ func TestRasterTrianglePixelIntersectionAreaPreservesThinTriangleArea(t *testing
 		})
 	}
 }
-
 
 // TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries verifies
 // that a thin triangle split by a pixel edge conserves its area, and that a
@@ -6578,7 +6939,7 @@ func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T
 				Width: 0.5, Height: 0.8,
 			}
 			// Use the actual stored vertex separation rather than the nominal height.
-			fullWant := 0.5 * (triangle[1].X-triangle[0].X) * (triangle[2].Y-triangle[0].Y)
+			fullWant := 0.5 * (triangle[1].X - triangle[0].X) * (triangle[2].Y - triangle[0].Y)
 			halfWant := fullWant / 2
 			tolerance := math.Max(1e-23, fullWant*1e-8)
 			for _, reverse := range []bool{false, true} {
@@ -6605,7 +6966,6 @@ func TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries(t *testing.T
 		})
 	}
 }
-
 
 // TestRasterThinTriangleNearApexClipPreservesSliverArea verifies the small
 // triangular cap left by a clip boundary close to the apex, and confirms
@@ -6638,7 +6998,7 @@ func TestRasterThinTriangleNearApexClipPreservesSliverArea(t *testing.T) {
 			// area follows from similarity, using represented coordinates.
 			cutY := apexY - height/8
 			ratio := (apexY - cutY) / height
-			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			fullArea := 0.5 * (triangle[1].X - triangle[0].X) * height
 			want := fullArea * ratio * ratio
 			clip := Rect{X: offset, Y: cutY, Width: 1, Height: 1}
 			tolerance := math.Max(1e-24, want*1e-8)
@@ -6669,7 +7029,6 @@ func TestRasterThinTriangleNearApexClipPreservesSliverArea(t *testing.T) {
 	}
 }
 
-
 // TestRasterThinTriangleNearApexPixelSplitConservesSliverArea checks that
 // splitting a near-apex sliver at a pixel boundary conserves its area.
 func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
@@ -6699,7 +7058,7 @@ func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
 			}
 			cutY := apexY - height/8
 			ratio := (apexY - cutY) / height
-			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			fullArea := 0.5 * (triangle[1].X - triangle[0].X) * height
 			want := fullArea * ratio * ratio
 			midX := offset + 0.5
 			leftClip := Rect{X: offset, Y: cutY, Width: 0.5, Height: 1}
@@ -6731,7 +7090,6 @@ func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
 	}
 }
 
-
 // TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce guards the
 // final rounding of a clipping intersection. Computing a rounded crossing
 // parameter first and then applying FMA can land one ULP away from the
@@ -6739,11 +7097,11 @@ func TestRasterThinTriangleNearApexPixelSplitConservesSliverArea(t *testing.T) {
 // represented float64 inputs.
 func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) {
 	const (
-		fromAxis = 4.0810123577299855
-		toAxis = -4.482743093074437
-		boundary = 0.8877080115842806
+		fromAxis  = 4.0810123577299855
+		toAxis    = -4.482743093074437
+		boundary  = 0.8877080115842806
 		fromOther = -30415.00197792126
-		toOther = 83024.75483145303
+		toOther   = 83024.75483145303
 		wantOther = 11885.092942591631
 	)
 	for _, axis := range []int{0, 1} {
@@ -6794,7 +7152,6 @@ func TestClipRasterPolygonAxisRoundsExactRationalIntersectionOnce(t *testing.T) 
 		}
 	}
 }
-
 
 // TestClipRasterPolygonAxisUsesTiesToEvenForExactMidpointIntersection
 // verifies that the final conversion from an exact rational intersection to
@@ -6896,39 +7253,39 @@ func TestClipRasterPolygonAxisHandlesBoundaryVerticesAndDegeneratePolygons(t *te
 		want    []PaintPoint
 	}{
 		{
-			name: "boundary vertex between inside vertices",
+			name:    "boundary vertex between inside vertices",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
-			want: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
+			want:    []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
 		},
 		{
-			name: "boundary vertex adjacent to outside vertex",
+			name:    "boundary vertex adjacent to outside vertex",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: -1, Y: 1}, {X: 2, Y: 2}},
-			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 4.0 / 3.0}, {X: 2, Y: 2}},
+			want:    []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 4.0 / 3.0}, {X: 2, Y: 2}},
 		},
 		{
-			name: "boundary edge with outside third vertex",
+			name:    "boundary edge with outside third vertex",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: -1, Y: 1}},
-			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}},
+			want:    []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}},
 		},
 		{
-			name: "all vertices on boundary",
+			name:    "all vertices on boundary",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: 0, Y: 1}},
-			want: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: 0, Y: 1}},
+			want:    []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 2}, {X: 0, Y: 1}},
 		},
 		{
-			name: "repeated consecutive and closing vertices",
+			name:    "repeated consecutive and closing vertices",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}, {X: 0, Y: 0}},
-			want: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
+			want:    []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 1, Y: 2}},
 		},
 		{
-			name: "single boundary point",
+			name:    "single boundary point",
 			polygon: []PaintPoint{{X: 0, Y: 3}},
-			want: []PaintPoint{{X: 0, Y: 3}},
+			want:    []PaintPoint{{X: 0, Y: 3}},
 		},
 		{
-			name: "two boundary points",
+			name:    "two boundary points",
 			polygon: []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
-			want: []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
+			want:    []PaintPoint{{X: 0, Y: 1}, {X: 0, Y: 4}},
 		},
 	}
 	transform := func(point PaintPoint, axis int, keepGreater bool) PaintPoint {
@@ -7081,7 +7438,6 @@ func TestClipRasterPolygonAxisPreservesAreaAcrossBoundaryOrderings(t *testing.T)
 	}
 }
 
-
 // TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea checks
 // that independently clipping a near-apex sliver into four quadrants conserves
 // its area at large positive and negative coordinate offsets.
@@ -7106,7 +7462,7 @@ func TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea(t *tes
 			midY := cutY + (apexY-cutY)/2
 			midX := offset + 0.5
 			ratio := (apexY - cutY) / height
-			fullArea := 0.5 * (triangle[1].X-triangle[0].X) * height
+			fullArea := 0.5 * (triangle[1].X - triangle[0].X) * height
 			want := fullArea * ratio * ratio
 			tolerance := math.Max(1e-24, want*1e-8)
 			quadrants := []struct {
@@ -7144,17 +7500,16 @@ func TestRasterThinTriangleNearApexTwoDimensionalSplitConservesSliverArea(t *tes
 	}
 }
 
-
 // TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect verifies
 // that the pixel square and an optional external clip rectangle are
 // intersected together, including partial, disjoint, and tangent clips.
 func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.T) {
 	triangle := [3]PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}}
 	tests := []struct {
-		name string
-		clip Rect
+		name   string
+		clip   Rect
 		active bool
-		want float64
+		want   float64
 	}{
 		{name: "inactive clip", want: 0.5},
 		{name: "clip contains pixel", clip: Rect{X: -1, Y: -1, Width: 3, Height: 3}, active: true, want: 0.5},
@@ -7187,7 +7542,6 @@ func TestRasterTrianglePixelIntersectionAreaCombinesPixelAndClipRect(t *testing.
 		})
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaConservesFourQuadrants verifies
 // that four disjoint clip rectangles partition the unit right-triangle area
@@ -7235,9 +7589,9 @@ func TestRasterTrianglePixelIntersectionAreaConservesFourQuadrants(t *testing.T)
 func TestRasterTrianglePixelIntersectionAreaConservesTranslatedQuadrants(t *testing.T) {
 	const offset = float64(1 << 40)
 	quadrants := []struct {
-		name string
+		name   string
 		dx, dy float64
-		want float64
+		want   float64
 	}{
 		{name: "lower-left", dx: 0, dy: 0, want: 0.25},
 		{name: "lower-right", dx: 0.5, dy: 0, want: 0.125},
@@ -7245,7 +7599,7 @@ func TestRasterTrianglePixelIntersectionAreaConservesTranslatedQuadrants(t *test
 		{name: "upper-right", dx: 0.5, dy: 0.5, want: 0},
 	}
 	for _, translation := range []struct {
-		name string
+		name  string
 		delta float64
 	}{
 		{name: "origin", delta: 0},
@@ -7370,7 +7724,7 @@ func TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect(t *tes
 	const offset = float64(1 << 40)
 	const want = 0.25
 	for _, translation := range []struct {
-		name string
+		name  string
 		delta float64
 	}{
 		{name: "origin", delta: 0},
@@ -7384,9 +7738,9 @@ func TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect(t *tes
 				{X: translation.delta, Y: translation.delta + 2},
 			}
 			clip := Rect{
-				X: translation.delta + 0.125,
-				Y: translation.delta + 0.125,
-				Width: 0.5,
+				X:      translation.delta + 0.125,
+				Y:      translation.delta + 0.125,
+				Width:  0.5,
 				Height: 0.5,
 			}
 			pixelX, pixelY := int(translation.delta), int(translation.delta)
@@ -7405,7 +7759,6 @@ func TestRasterTrianglePixelIntersectionAreaIsStableForTranslatedClipRect(t *tes
 		})
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaConservesTranslatedUnevenStrips verifies
 // that non-uniform horizontal and vertical partitions remain area-additive when
@@ -7429,9 +7782,9 @@ func TestRasterTrianglePixelIntersectionAreaConservesTranslatedUnevenStrips(t *t
 			}
 			pixelX, pixelY := int(delta), int(delta)
 			partitions := []struct {
-				name   string
-				clips  []Rect
-				wants  []float64
+				name  string
+				clips []Rect
+				wants []float64
 			}{
 				{
 					name: "vertical",
@@ -7481,7 +7834,6 @@ func TestRasterTrianglePixelIntersectionAreaConservesTranslatedUnevenStrips(t *t
 		})
 	}
 }
-
 
 // TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel verifies that
 // external clip rectangles extending beyond multiple pixel edges are first
@@ -7534,9 +7886,6 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixel(t *testing.T) {
 		})
 	}
 }
-
-
-
 
 // TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets
 // verifies multi-edge clip intersections remain stable after translating the
@@ -7635,9 +7984,9 @@ func TestRasterTrianglePixelIntersectionAreaPreservesTranslatedULPSlivers(t *tes
 func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t *testing.T) {
 	const offset = float64(1 << 40)
 	tests := []struct {
-		name string
+		name                string
 		x, y, width, height float64
-		want float64
+		want                float64
 	}{
 		{name: "left-top corner", x: -0.25, y: -0.25, width: 0.75, height: 0.75, want: 0.25},
 		{name: "right-bottom corner", x: 0.25, y: 0.25, width: 1, height: 1, want: 0.125},
@@ -7645,7 +7994,7 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t
 		{name: "left-bottom crossing", x: -0.5, y: 0.5, width: 1, height: 1, want: 0.125},
 	}
 	for _, translation := range []struct {
-		name string
+		name  string
 		delta float64
 	}{
 		{name: "origin", delta: 0},
@@ -7684,7 +8033,6 @@ func TestRasterTrianglePixelIntersectionAreaClipsRectBeyondPixelAtLargeOffsets(t
 		})
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder verifies that
 // retaining rational intersection coordinates makes the clipped area
@@ -7747,7 +8095,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrder(t *testing.T) {
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesULPSliverPartitions verifies
 // partitioning a sub-ULP diagonal cap does not create or lose exact area.
 func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T) {
@@ -7800,7 +8147,6 @@ func TestRasterExactClippedPolygonAreaConservesULPSliverPartitions(t *testing.T)
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions verifies
 // that a tiny diagonal cap is conserved across a two-axis partition grid.
 func TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions(t *testing.T) {
@@ -7819,9 +8165,9 @@ func TestRasterExactClippedPolygonAreaConservesTwoAxisGridPartitions(t *testing.
 			x0, x1, x2 := 0.5-2*delta, 0.5-delta, 0.5
 			y0, y1, y2 := 0.5, 0.5+delta, 0.5+2*delta
 			cells := []struct {
-				name string
+				name                   string
 				xmin, xmax, ymin, ymax float64
-				want float64
+				want                   float64
 			}{
 				{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: delta * delta},
 				{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: 0.5 * delta * delta},
@@ -7914,7 +8260,6 @@ func TestRasterExactClippedPolygonAreaIgnoresRedundantClipPlanes(t *testing.T) {
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes verifies
 // that duplicate and nonrestrictive constraints do not disturb per-cell area
 // or total-area conservation when a ULP-scale cap is partitioned on both axes.
@@ -7934,9 +8279,9 @@ func TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes(t *testin
 			x0, x1, x2 := 0.5-2*delta, 0.5-delta, 0.5
 			y0, y1, y2 := 0.5, 0.5+delta, 0.5+2*delta
 			cells := []struct {
-				name string
+				name                   string
 				xmin, xmax, ymin, ymax float64
-				want float64
+				want                   float64
 			}{
 				{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: delta * delta},
 				{name: "upper-left", xmin: x0, xmax: x1, ymin: y1, ymax: y2, want: 0.5 * delta * delta},
@@ -7991,7 +8336,6 @@ func TestRasterExactClippedPolygonAreaConservesGridWithRedundantPlanes(t *testin
 		})
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaHandlesBoundaryAndEmptyIntersections verifies
 // inclusive boundary handling, empty intersections, and the no-plane identity
@@ -8049,7 +8393,6 @@ func TestRasterExactClippedPolygonAreaHandlesBoundaryAndEmptyIntersections(t *te
 		t.Errorf("empty polygon area = %.17g, want 0", got)
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaIgnoresRedundantPolygonVertices verifies
 // duplicate and collinear input vertices do not change exact clipped area.
@@ -8209,12 +8552,12 @@ func TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates(t *testing
 		want   float64
 	}{
 		{
-			name: "unclipped huge finite triangle saturates coverage",
+			name:   "unclipped huge finite triangle saturates coverage",
 			points: []PaintPoint{{X: 0, Y: 0}, {X: max, Y: 0}, {X: 0, Y: max}},
-			want: 1,
+			want:   1,
 		},
 		{
-			name: "huge finite triangle clipped to unit square",
+			name:   "huge finite triangle clipped to unit square",
 			points: []PaintPoint{{X: 0, Y: 0}, {X: max, Y: 0}, {X: 0, Y: max}},
 			planes: []rasterExactClipPlane{
 				{axis: 0, boundary: 0, keepGreater: true},
@@ -8225,9 +8568,9 @@ func TestRasterExactClippedPolygonAreaHandlesExtremeFiniteCoordinates(t *testing
 			want: 1,
 		},
 		{
-			name: "subnormal triangle area rounds to zero",
+			name:   "subnormal triangle area rounds to zero",
 			points: []PaintPoint{{X: 0, Y: 0}, {X: minSubnormal, Y: 0}, {X: 0, Y: minSubnormal}},
-			want: 0,
+			want:   0,
 		},
 	}
 	for _, tc := range tests {
@@ -8423,9 +8766,9 @@ func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *te
 		{X: 0, Y: 1},
 	}
 	cells := []struct {
-		name string
+		name                   string
 		xmin, xmax, ymin, ymax float64
-		want float64
+		want                   float64
 	}{
 		{name: "lower-left", xmin: 0, xmax: 0.5, ymin: 0, ymax: 0.5, want: 0.25},
 		{name: "lower-right", xmin: 0.5, xmax: 1, ymin: 0, ymax: 0.5, want: 0.25},
@@ -8462,8 +8805,6 @@ func TestRasterExactClippedPolygonAreaConservesVertexAlignedGridPartitions(t *te
 		}
 	}
 }
-
-
 
 // TestRasterExactClippedPolygonAreaConservesBinadeBoundaryPartitions verifies that adjacent clips conserve area on both sides
 // of the 0.5 floating-point binade boundary, where the representable spacing changes.
@@ -8524,12 +8865,11 @@ func TestRasterExactClippedPolygonAreaConservesBinadeBoundaryPartitions(t *testi
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesTranslatedULPPartitions verifies that exact clipping area is invariant under
 // translation to positive and negative coordinate scales with representable two-ULP partitions.
 func TestRasterExactClippedPolygonAreaConservesTranslatedULPPartitions(t *testing.T) {
 	bases := []struct {
-		name string
+		name  string
 		value float64
 	}{
 		{name: "positive unit scale", value: 1},
@@ -8584,7 +8924,6 @@ func TestRasterExactClippedPolygonAreaConservesTranslatedULPPartitions(t *testin
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesMixedScaleGridPartitions verifies area conservation when the X and Y axes
 // have different ULP sizes and each axis is split at an exactly representable interior boundary.
 func TestRasterExactClippedPolygonAreaConservesMixedScaleGridPartitions(t *testing.T) {
@@ -8627,7 +8966,7 @@ func TestRasterExactClippedPolygonAreaConservesMixedScaleGridPartitions(t *testi
 				}
 				total := 0.0
 				for _, cell := range []struct {
-					name string
+					name                   string
 					xmin, xmax, ymin, ymax float64
 				}{
 					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1},
@@ -8654,7 +8993,6 @@ func TestRasterExactClippedPolygonAreaConservesMixedScaleGridPartitions(t *testi
 		})
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaConservesAsymmetricGridPartitions verifies exact area conservation when
 // clipping boundaries divide a mixed-scale rectangle at deliberately unequal representable intervals.
@@ -8699,9 +9037,9 @@ func TestRasterExactClippedPolygonAreaConservesAsymmetricGridPartitions(t *testi
 					t.Errorf("reverse winding %v: whole area = %.17g, want %.17g", reverse, whole, wantWhole)
 				}
 				cells := []struct {
-					name string
+					name                   string
 					xmin, xmax, ymin, ymax float64
-					want float64
+					want                   float64
 				}{
 					{name: "left-bottom", xmin: x0, xmax: x1, ymin: y0, ymax: y2, want: xLeft * yBottom},
 					{name: "right-bottom", xmin: x1, xmax: x3, ymin: y0, ymax: y2, want: xRight * yBottom},
@@ -8730,7 +9068,6 @@ func TestRasterExactClippedPolygonAreaConservesAsymmetricGridPartitions(t *testi
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTrianglePartitions verifies that clipping planes
 // coincident with triangle edges and passing through existing vertices do not lose or duplicate area.
 func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTrianglePartitions(t *testing.T) {
@@ -8740,9 +9077,9 @@ func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTriangleParti
 		{X: 0, Y: 1},
 	}
 	cells := []struct {
-		name string
+		name                   string
 		xmin, xmax, ymin, ymax float64
-		want float64
+		want                   float64
 	}{
 		{name: "lower-left", xmin: 0, xmax: 0.25, ymin: 0, ymax: 0.25, want: 1.0 / 16},
 		{name: "lower-right", xmin: 0.25, xmax: 1, ymin: 0, ymax: 0.25, want: 5.0 / 32},
@@ -8786,7 +9123,6 @@ func TestRasterExactClippedPolygonAreaConservesVertexAndEdgeAlignedTriangleParti
 		}
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaIsInvariantToAllFourPlaneOrders verifies the area result for every
 // ordering of four distinct axis-aligned clipping planes on a rectangle.
@@ -8834,7 +9170,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToAllFourPlaneOrders(t *testing
 		}
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraintMultiplicity verifies that repeating
 // an already-applied clipping plane any number of times does not change the clipped polygon area.
@@ -9029,7 +9364,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes
 // verifies one-ULP-wide positive intersections for both axes, windings, cyclic starts, and plane orders.
 func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersectionOnBothAxes(t *testing.T) {
@@ -9042,7 +9376,7 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 		{X: 0, Y: 1},
 	}
 	for _, tc := range []struct {
-		name string
+		name     string
 		thinAxis int
 	}{
 		{name: "thin on X", thinAxis: 0},
@@ -9052,8 +9386,8 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 			basePlanes := []rasterExactClipPlane{
 				{axis: tc.thinAxis, boundary: lower, keepGreater: true},
 				{axis: tc.thinAxis, boundary: upper, keepGreater: false},
-				{axis: 1-tc.thinAxis, boundary: 0.25, keepGreater: true},
-				{axis: 1-tc.thinAxis, boundary: 0.75, keepGreater: false},
+				{axis: 1 - tc.thinAxis, boundary: 0.25, keepGreater: true},
+				{axis: 1 - tc.thinAxis, boundary: 0.75, keepGreater: false},
 			}
 			want := (upper - lower) * 0.5
 			for rotation := range basePolygon {
@@ -9095,7 +9429,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToPlaneOrderForULPThinIntersect
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections verifies exact area
 // preservation for one-ULP strips around a negative coordinate on both axes.
 func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *testing.T) {
@@ -9108,7 +9441,7 @@ func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *t
 		{X: -1, Y: 1},
 	}
 	for _, tc := range []struct {
-		name string
+		name     string
 		thinAxis int
 	}{
 		{name: "negative thin X", thinAxis: 0},
@@ -9118,8 +9451,8 @@ func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *t
 			basePlanes := []rasterExactClipPlane{
 				{axis: tc.thinAxis, boundary: lower, keepGreater: true},
 				{axis: tc.thinAxis, boundary: upper, keepGreater: false},
-				{axis: 1-tc.thinAxis, boundary: -0.75, keepGreater: true},
-				{axis: 1-tc.thinAxis, boundary: 0.25, keepGreater: false},
+				{axis: 1 - tc.thinAxis, boundary: -0.75, keepGreater: true},
+				{axis: 1 - tc.thinAxis, boundary: 0.25, keepGreater: false},
 			}
 			want := (upper - lower) * 1.0
 			for rotation := range basePolygon {
@@ -9161,7 +9494,6 @@ func TestRasterExactClippedPolygonAreaPreservesNegativeULPThinIntersections(t *t
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordinateScales
 // verifies adjacent-float strips at several positive and negative magnitudes on both axes.
 func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordinateScales(t *testing.T) {
@@ -9172,7 +9504,7 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordin
 		{X: -16, Y: 16},
 	}
 	centers := []struct {
-		name string
+		name  string
 		value float64
 	}{
 		{name: "negative-eight", value: -8},
@@ -9191,8 +9523,8 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordin
 				planesBase := []rasterExactClipPlane{
 					{axis: axis, boundary: lower, keepGreater: true},
 					{axis: axis, boundary: upper, keepGreater: false},
-					{axis: 1-axis, boundary: -0.25, keepGreater: true},
-					{axis: 1-axis, boundary: 0.75, keepGreater: false},
+					{axis: 1 - axis, boundary: -0.25, keepGreater: true},
+					{axis: 1 - axis, boundary: 0.75, keepGreater: false},
 				}
 				for rotation := range basePolygon {
 					for _, reverse := range []bool{false, true} {
@@ -9234,12 +9566,11 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossCoordin
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtremeScales
 // covers subnormal through very large finite coordinates on both clipping axes.
 func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtremeScales(t *testing.T) {
 	centers := []struct {
-		name string
+		name  string
 		value float64
 	}{
 		{name: "zero-to-min-subnormal", value: 0},
@@ -9332,12 +9663,11 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsAcrossExtreme
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoincidentEdges
 // verifies exact area when orthogonal clipping planes coincide with polygon edges.
 func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoincidentEdges(t *testing.T) {
 	centers := []struct {
-		name string
+		name  string
 		value float64
 	}{
 		{name: "zero-subnormal", value: 0},
@@ -9426,7 +9756,6 @@ func TestRasterExactClippedPolygonAreaPreservesULPThinIntersectionsWithCoinciden
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders verifies
 // that clipping intersections whose geometric area exceeds one remain normalized to one,
 // independently of polygon ordering and clipping-plane ordering.
@@ -9482,7 +9811,6 @@ func TestRasterExactClippedPolygonAreaPreservesNormalizedCapAcrossPlaneOrders(t 
 		}
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaPreservesValuesAroundNormalizedCap verifies
 // the exact transition immediately below, at, and above unit normalized coverage.
@@ -9828,7 +10156,6 @@ func TestRasterExactClippedPolygonAreaIsTranslationInvariant(t *testing.T) {
 	}
 }
 
-
 // TestClipRasterPolygonAxisPreservesWindingAcrossPlaneOrders verifies that
 // Sutherland-Hodgman clipping preserves the input polygon's winding while
 // the four viewport constraints are applied in every order and from every
@@ -9909,7 +10236,6 @@ func TestClipRasterPolygonAxisPreservesWindingAcrossPlaneOrders(t *testing.T) {
 		t.Fatalf("checked %d clipping orders, want 24", checked)
 	}
 }
-
 
 // TestClipRasterPolygonAxisPreservesWindingAcrossLargeTranslations verifies
 // signed-area orientation when the same clipped polygon is represented around
@@ -10003,7 +10329,6 @@ func TestClipRasterPolygonAxisPreservesWindingAcrossLargeTranslations(t *testing
 	}
 }
 
-
 // TestClipRasterPolygonAxisPinsTranslatedIntersectionsExactly verifies that
 // large common coordinate offsets do not move an intersection off its exact
 // clipping plane or perturb the independently interpolated coordinate.
@@ -10062,7 +10387,6 @@ func TestClipRasterPolygonAxisPinsTranslatedIntersectionsExactly(t *testing.T) {
 		}
 	}
 }
-
 
 // TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades
 // verifies exact clipped area around positive and negative floating-point
@@ -10141,7 +10465,6 @@ func TestRasterExactClippedPolygonAreaIsTranslationInvariantAcrossBinades(t *tes
 	}
 }
 
-
 // TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges
 // verifies exact area conservation for one-ULP grid cells immediately around
 // positive and negative powers of two, where spacing changes across a binade.
@@ -10196,9 +10519,9 @@ func TestRasterExactClippedPolygonAreaConservesPartitionsAcrossBinadeEdges(t *te
 					xFractions, yFractions = smallFractions, largeFractions
 				}
 				cells := []struct {
-					name string
+					name                   string
 					xmin, xmax, ymin, ymax float64
-					want float64
+					want                   float64
 				}{
 					{name: "lower-left", xmin: x0, xmax: x1, ymin: y0, ymax: y1, want: xFractions[0] * yFractions[0]},
 					{name: "lower-right", xmin: x1, xmax: x2, ymin: y0, ymax: y1, want: xFractions[1] * yFractions[0]},
@@ -10297,10 +10620,8 @@ func TestRasterExactClippedPolygonAreaIsMonotonicAsConstraintsTighten(t *testing
 // TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly verifies
 // exact rational areas at the float64 underflow and normal/subnormal boundaries.
 
-
 // TestRasterExactClippedPolygonAreaIgnoresRedundantInputVertices verifies
 // that zero-length boundary edges do not change exact polygon coverage.
-
 
 // TestRasterExactClippedPolygonAreaIsInvariantToCollinearEdgeSubdivision
 // verifies that inserting points along existing straight edges preserves area.
@@ -10408,34 +10729,34 @@ func TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly(t *testin
 		want    float64
 	}{
 		{
-			name: "half-smallest-subnormal-rounds-to-zero",
+			name:    "half-smallest-subnormal-rounds-to-zero",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: minSubnormal}, {X: 1, Y: 0}},
-			want: 0,
+			want:    0,
 		},
 		{
-			name: "smallest-subnormal",
+			name:    "smallest-subnormal",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: minSubnormal}, {X: 0, Y: minSubnormal}},
-			want: minSubnormal,
+			want:    minSubnormal,
 		},
 		{
-			name: "two-subnormal-units",
+			name:    "two-subnormal-units",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 2, Y: minSubnormal}, {X: 0, Y: minSubnormal}},
-			want: 2 * minSubnormal,
+			want:    2 * minSubnormal,
 		},
 		{
-			name: "largest-subnormal",
+			name:    "largest-subnormal",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: largestSubnormal}, {X: 0, Y: largestSubnormal}},
-			want: largestSubnormal,
+			want:    largestSubnormal,
 		},
 		{
-			name: "smallest-normal",
+			name:    "smallest-normal",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: smallestNormal}, {X: 0, Y: smallestNormal}},
-			want: smallestNormal,
+			want:    smallestNormal,
 		},
 		{
-			name: "first-normal-successor",
+			name:    "first-normal-successor",
 			polygon: []PaintPoint{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: math.Nextafter(smallestNormal, math.Inf(1))}, {X: 0, Y: math.Nextafter(smallestNormal, math.Inf(1))}},
-			want: math.Nextafter(smallestNormal, math.Inf(1)),
+			want:    math.Nextafter(smallestNormal, math.Inf(1)),
 		},
 	}
 	for _, tc := range cases {
@@ -10456,9 +10777,6 @@ func TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly(t *testin
 		})
 	}
 }
-
-
-
 
 // TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraints verifies
 // that applying the same axis-aligned clipping constraint more than once
@@ -10517,7 +10835,6 @@ func TestRasterExactClippedPolygonAreaIsInvariantToRepeatedConstraints(t *testin
 	}
 }
 
-
 // TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates verifies that
 // non-finite triangle vertices and sample coordinates cannot be classified
 // as covered by the top-left edge rule.
@@ -10573,33 +10890,32 @@ func TestRasterTriangleContainsTopLeftRejectsNonFiniteCoordinates(t *testing.T) 
 	}
 }
 
-
 // TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales verifies
 // endpoint reversal preserves exact determinant sign even when float64
 // subtraction or multiplication overflows or underflows.
 func TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales(t *testing.T) {
 	minSubnormal := math.SmallestNonzeroFloat64
 	cases := []struct {
-		name string
+		name    string
 		a, b, p PaintPoint
 	}{
 		{
 			name: "opposite-huge-endpoints-overflow-delta",
-			a: PaintPoint{X: -1e308, Y: 0},
-			b: PaintPoint{X: 1e308, Y: 0},
-			p: PaintPoint{X: 0, Y: 1},
+			a:    PaintPoint{X: -1e308, Y: 0},
+			b:    PaintPoint{X: 1e308, Y: 0},
+			p:    PaintPoint{X: 0, Y: 1},
 		},
 		{
 			name: "subnormal-products-underflow",
-			a: PaintPoint{X: 0, Y: 0},
-			b: PaintPoint{X: 2 * minSubnormal, Y: 0},
-			p: PaintPoint{X: minSubnormal, Y: minSubnormal},
+			a:    PaintPoint{X: 0, Y: 0},
+			b:    PaintPoint{X: 2 * minSubnormal, Y: 0},
+			p:    PaintPoint{X: minSubnormal, Y: minSubnormal},
 		},
 		{
 			name: "large-translated-near-collinear",
-			a: PaintPoint{X: 1e150, Y: 1e150},
-			b: PaintPoint{X: math.Nextafter(1e150, math.Inf(1)), Y: math.Nextafter(1e150, math.Inf(1))},
-			p: PaintPoint{X: 1e150, Y: math.Nextafter(1e150, math.Inf(1))},
+			a:    PaintPoint{X: 1e150, Y: 1e150},
+			b:    PaintPoint{X: math.Nextafter(1e150, math.Inf(1)), Y: math.Nextafter(1e150, math.Inf(1))},
+			p:    PaintPoint{X: 1e150, Y: math.Nextafter(1e150, math.Inf(1))},
 		},
 	}
 	for _, tc := range cases {
@@ -10619,7 +10935,6 @@ func TestRasterTriangleEdgeIsAntisymmetricAcrossExtremeFiniteScales(t *testing.T
 		})
 	}
 }
-
 
 // TestRasterTriangleEdgeMatchesExactSignAcrossFloatExponentRange sweeps
 // representable coordinate scales from subnormal values to near MaxFloat64.
@@ -10657,7 +10972,6 @@ func TestRasterTriangleEdgeMatchesExactSignAcrossFloatExponentRange(t *testing.T
 	}
 }
 
-
 // TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns
 // differentially checks the fast edge path against exact rational arithmetic.
 func TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns(t *testing.T) {
@@ -10691,7 +11005,6 @@ func TestRasterTriangleEdgeMatchesExactSignForDeterministicFiniteBitPatterns(t *
 		}
 	}
 }
-
 
 // TestRasterTriangleTopLeftCoverageIsInvariantToCyclicVertexOrder verifies
 // cyclic rotations preserve orientation and therefore preserve coverage.
@@ -10762,13 +11075,12 @@ func TestRasterAdjacentTrianglesShareTopLeftEdgeExactlyOnce(t *testing.T) {
 	}
 }
 
-
 // TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales verifies
 // top-left ownership for both square tessellations at translated and scaled
 // coordinates, including shared-edge endpoints and interior samples.
 func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testing.T) {
 	cases := []struct {
-		name string
+		name                   string
 		originX, originY, size float64
 	}{
 		{name: "unit", originX: 0, originY: 0, size: 4},
@@ -10782,21 +11094,21 @@ func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testi
 			x0, y0, size := tc.originX, tc.originY, tc.size
 			x1, y1 := x0+size, y0+size
 			triangulations := []struct {
-				name string
+				name          string
 				first, second [3]PaintPoint
-				start, end PaintPoint
+				start, end    PaintPoint
 			}{
 				{
-					name: "descending-diagonal",
-					first: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y0},{X:x0,Y:y1}},
-					second: [3]PaintPoint{{X:x1,Y:y0},{X:x1,Y:y1},{X:x0,Y:y1}},
-					start: PaintPoint{X:x1,Y:y0}, end: PaintPoint{X:x0,Y:y1},
+					name:   "descending-diagonal",
+					first:  [3]PaintPoint{{X: x0, Y: y0}, {X: x1, Y: y0}, {X: x0, Y: y1}},
+					second: [3]PaintPoint{{X: x1, Y: y0}, {X: x1, Y: y1}, {X: x0, Y: y1}},
+					start:  PaintPoint{X: x1, Y: y0}, end: PaintPoint{X: x0, Y: y1},
 				},
 				{
-					name: "ascending-diagonal",
-					first: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y0},{X:x1,Y:y1}},
-					second: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y1},{X:x0,Y:y1}},
-					start: PaintPoint{X:x0,Y:y0}, end: PaintPoint{X:x1,Y:y1},
+					name:   "ascending-diagonal",
+					first:  [3]PaintPoint{{X: x0, Y: y0}, {X: x1, Y: y0}, {X: x1, Y: y1}},
+					second: [3]PaintPoint{{X: x0, Y: y0}, {X: x1, Y: y1}, {X: x0, Y: y1}},
+					start:  PaintPoint{X: x0, Y: y0}, end: PaintPoint{X: x1, Y: y1},
 				},
 			}
 			for _, split := range triangulations {
@@ -10820,7 +11132,6 @@ func TestRasterAdjacentTrianglesOwnBothDiagonalOrientationsAcrossScales(t *testi
 		})
 	}
 }
-
 
 // TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings verifies that the diagonal shared by two adjacent triangles
 // is owned by exactly one triangle for every equivalent vertex ordering.
@@ -10859,7 +11170,6 @@ func TestRasterTopLeftSharedDiagonalOwnershipAcrossEquivalentTriangleOrderings(t
 	}
 }
 
-
 // TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries verifies
 // shared-edge ownership when square vertices occupy only two ULP steps,
 // including subnormal, binade-boundary, and very large coordinates.
@@ -10891,21 +11201,21 @@ func TestRasterTopLeftSharedEdgeOwnershipAtAdjacentFloatBoundaries(t *testing.T)
 				t.Fatalf("fixture is not strictly increasing: %.17g, %.17g, %.17g", x0, x1, x2)
 			}
 			triangulations := []struct {
-				name string
+				name          string
 				first, second [3]PaintPoint
-				samples [3]PaintPoint
+				samples       [3]PaintPoint
 			}{
 				{
-					name: "descending-diagonal",
-					first: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y0},{X:x0,Y:y2}},
-					second: [3]PaintPoint{{X:x2,Y:y0},{X:x2,Y:y2},{X:x0,Y:y2}},
-					samples: [3]PaintPoint{{X:x2,Y:y0},{X:x1,Y:y1},{X:x0,Y:y2}},
+					name:    "descending-diagonal",
+					first:   [3]PaintPoint{{X: x0, Y: y0}, {X: x2, Y: y0}, {X: x0, Y: y2}},
+					second:  [3]PaintPoint{{X: x2, Y: y0}, {X: x2, Y: y2}, {X: x0, Y: y2}},
+					samples: [3]PaintPoint{{X: x2, Y: y0}, {X: x1, Y: y1}, {X: x0, Y: y2}},
 				},
 				{
-					name: "ascending-diagonal",
-					first: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y0},{X:x2,Y:y2}},
-					second: [3]PaintPoint{{X:x0,Y:y0},{X:x2,Y:y2},{X:x0,Y:y2}},
-					samples: [3]PaintPoint{{X:x0,Y:y0},{X:x1,Y:y1},{X:x2,Y:y2}},
+					name:    "ascending-diagonal",
+					first:   [3]PaintPoint{{X: x0, Y: y0}, {X: x2, Y: y0}, {X: x2, Y: y2}},
+					second:  [3]PaintPoint{{X: x0, Y: y0}, {X: x2, Y: y2}, {X: x0, Y: y2}},
+					samples: [3]PaintPoint{{X: x0, Y: y0}, {X: x1, Y: y1}, {X: x2, Y: y2}},
 				},
 			}
 			for _, split := range triangulations {
@@ -11075,7 +11385,7 @@ func TestRasterTopLeftSharedOwnershipAcrossEdgeDirectionOctants(t *testing.T) {
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
 	}
 	directions := []struct {
-		name string
+		name   string
 		dx, dy float64
 	}{
 		{name: "east", dx: 8, dy: 0},
@@ -11181,18 +11491,21 @@ func TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales(t *testing.T) {
 	max := math.MaxFloat64
 	tiny := math.SmallestNonzeroFloat64
 	fixtures := []struct {
-		name string
-		a, b PaintPoint
+		name    string
+		a, b    PaintPoint
 		samples []struct {
 			point PaintPoint
-			want float64
+			want  float64
 		}
 	}{
 		{
 			name: "overflowing-horizontal-edge",
-			a: PaintPoint{X: -max, Y: 0},
-			b: PaintPoint{X: max, Y: 0},
-			samples: []struct { point PaintPoint; want float64 }{
+			a:    PaintPoint{X: -max, Y: 0},
+			b:    PaintPoint{X: max, Y: 0},
+			samples: []struct {
+				point PaintPoint
+				want  float64
+			}{
 				{PaintPoint{X: 0, Y: 1}, 1},
 				{PaintPoint{X: 0, Y: -1}, -1},
 				{PaintPoint{X: 0, Y: 0}, 0},
@@ -11200,9 +11513,12 @@ func TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales(t *testing.T) {
 		},
 		{
 			name: "underflowing-horizontal-determinant",
-			a: PaintPoint{X: 0, Y: 0},
-			b: PaintPoint{X: tiny, Y: 0},
-			samples: []struct { point PaintPoint; want float64 }{
+			a:    PaintPoint{X: 0, Y: 0},
+			b:    PaintPoint{X: tiny, Y: 0},
+			samples: []struct {
+				point PaintPoint
+				want  float64
+			}{
 				{PaintPoint{X: 0, Y: tiny}, 1},
 				{PaintPoint{X: 0, Y: -tiny}, -1},
 				{PaintPoint{X: tiny, Y: 0}, 0},
@@ -11210,9 +11526,12 @@ func TestRasterTriangleEdgeExactSignAtOverflowAndSubnormalScales(t *testing.T) {
 		},
 		{
 			name: "underflowing-diagonal-determinant",
-			a: PaintPoint{X: 0, Y: 0},
-			b: PaintPoint{X: tiny, Y: tiny},
-			samples: []struct { point PaintPoint; want float64 }{
+			a:    PaintPoint{X: 0, Y: 0},
+			b:    PaintPoint{X: tiny, Y: tiny},
+			samples: []struct {
+				point PaintPoint
+				want  float64
+			}{
 				{PaintPoint{X: tiny, Y: 0}, -1},
 				{PaintPoint{X: 0, Y: tiny}, 1},
 				{PaintPoint{X: tiny, Y: tiny}, 0},
@@ -11245,33 +11564,33 @@ func TestRasterTriangleContainsTopLeftRejectsDegenerateTriangles(t *testing.T) {
 		{0, 2, 1}, {2, 1, 0}, {1, 0, 2},
 	}
 	fixtures := []struct {
-		name string
-		points [3]PaintPoint
+		name    string
+		points  [3]PaintPoint
 		samples []PaintPoint
 	}{
 		{
-			name: "horizontal-collinear",
-			points: [3]PaintPoint{{X: 0, Y: 2}, {X: 4, Y: 2}, {X: 8, Y: 2}},
+			name:    "horizontal-collinear",
+			points:  [3]PaintPoint{{X: 0, Y: 2}, {X: 4, Y: 2}, {X: 8, Y: 2}},
 			samples: []PaintPoint{{X: 2, Y: 2}, {X: 4, Y: 2}, {X: 6, Y: 2}, {X: 2, Y: 3}, {X: 2, Y: 1}},
 		},
 		{
-			name: "vertical-collinear",
-			points: [3]PaintPoint{{X: 3, Y: 0}, {X: 3, Y: 4}, {X: 3, Y: 8}},
+			name:    "vertical-collinear",
+			points:  [3]PaintPoint{{X: 3, Y: 0}, {X: 3, Y: 4}, {X: 3, Y: 8}},
 			samples: []PaintPoint{{X: 3, Y: 2}, {X: 3, Y: 4}, {X: 3, Y: 6}, {X: 4, Y: 2}, {X: 2, Y: 2}},
 		},
 		{
-			name: "diagonal-collinear",
-			points: [3]PaintPoint{{X: -4, Y: -2}, {X: 0, Y: 0}, {X: 4, Y: 2}},
+			name:    "diagonal-collinear",
+			points:  [3]PaintPoint{{X: -4, Y: -2}, {X: 0, Y: 0}, {X: 4, Y: 2}},
 			samples: []PaintPoint{{X: -2, Y: -1}, {X: 0, Y: 0}, {X: 2, Y: 1}, {X: 0, Y: 1}, {X: 0, Y: -1}},
 		},
 		{
-			name: "repeated-first-vertex",
-			points: [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 1, Y: 1}},
+			name:    "repeated-first-vertex",
+			points:  [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 1, Y: 1}},
 			samples: []PaintPoint{{X: 1, Y: 1}, {X: 3, Y: 1}, {X: 3, Y: 2}, {X: 3, Y: 0}},
 		},
 		{
-			name: "repeated-last-vertices",
-			points: [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 5, Y: 1}},
+			name:    "repeated-last-vertices",
+			points:  [3]PaintPoint{{X: 1, Y: 1}, {X: 5, Y: 1}, {X: 5, Y: 1}},
 			samples: []PaintPoint{{X: 5, Y: 1}, {X: 3, Y: 1}, {X: 3, Y: 2}, {X: 3, Y: 0}},
 		},
 	}
@@ -11292,8 +11611,6 @@ func TestRasterTriangleContainsTopLeftRejectsDegenerateTriangles(t *testing.T) {
 	}
 }
 
-
-
 // TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales verifies
 // that exact collinearity remains zero-area at subnormal, ordinary, and
 // translated ULP scales, even when float64 determinant intermediates underflow.
@@ -11304,18 +11621,18 @@ func TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales(t *testing.T
 	}
 	tiny := math.SmallestNonzeroFloat64
 	fixtures := []struct {
-		name string
-		points [3]PaintPoint
+		name    string
+		points  [3]PaintPoint
 		samples []PaintPoint
 	}{
 		{
-			name: "subnormal-diagonal",
-			points: [3]PaintPoint{{X: 0, Y: 0}, {X: tiny, Y: tiny}, {X: 2 * tiny, Y: 2 * tiny}},
+			name:    "subnormal-diagonal",
+			points:  [3]PaintPoint{{X: 0, Y: 0}, {X: tiny, Y: tiny}, {X: 2 * tiny, Y: 2 * tiny}},
 			samples: []PaintPoint{{X: 0, Y: 0}, {X: tiny, Y: tiny}, {X: 0, Y: tiny}, {X: tiny, Y: 0}},
 		},
 		{
-			name: "maximum-finite-horizontal",
-			points: [3]PaintPoint{{X: -math.MaxFloat64, Y: 0}, {X: 0, Y: 0}, {X: math.MaxFloat64, Y: 0}},
+			name:    "maximum-finite-horizontal",
+			points:  [3]PaintPoint{{X: -math.MaxFloat64, Y: 0}, {X: 0, Y: 0}, {X: math.MaxFloat64, Y: 0}},
 			samples: []PaintPoint{{X: -math.MaxFloat64, Y: 0}, {X: 0, Y: 0}, {X: math.MaxFloat64, Y: 0}, {X: 0, Y: 1}, {X: 0, Y: -1}},
 		},
 		{
@@ -11347,7 +11664,6 @@ func TestRasterTopLeftRejectsDegenerateTrianglesAcrossExtremeScales(t *testing.T
 	}
 }
 
-
 // TestRasterTopLeftBoundaryOwnershipAtExtremeScales verifies that each
 // triangle edge's midpoint is included exactly when that directed edge is
 // top-left, including subnormal and translated-ULP coordinate fixtures.
@@ -11359,11 +11675,11 @@ func TestRasterTopLeftBoundaryOwnershipAtExtremeScales(t *testing.T) {
 	tiny := math.SmallestNonzeroFloat64
 	step := math.Nextafter(math.Ldexp(1, 500), math.Inf(1)) - math.Ldexp(1, 500)
 	fixtures := []struct {
-		name string
+		name   string
 		points [3]PaintPoint
 	}{
 		{
-			name: "subnormal",
+			name:   "subnormal",
 			points: [3]PaintPoint{{X: 0, Y: 0}, {X: 8 * tiny, Y: 0}, {X: 0, Y: 8 * tiny}},
 		},
 		{
@@ -11405,7 +11721,6 @@ func TestRasterTopLeftBoundaryOwnershipAtExtremeScales(t *testing.T) {
 	}
 }
 
-
 // TestRasterTopLeftSharedEdgeHasExactlyOneOwnerAtExtremeScales verifies
 // that adjacent triangles never both include or both exclude their common
 // edge, independent of winding and coordinate magnitude.
@@ -11418,8 +11733,8 @@ func TestRasterTopLeftSharedEdgeHasExactlyOneOwnerAtExtremeScales(t *testing.T) 
 	base := math.Ldexp(1, 500)
 	step := math.Nextafter(base, math.Inf(1)) - base
 	fixtures := []struct {
-		name string
-		square [4]PaintPoint
+		name           string
+		square         [4]PaintPoint
 		sharedMidpoint PaintPoint
 	}{
 		{
@@ -11472,7 +11787,6 @@ func TestRasterTopLeftSharedEdgeHasExactlyOneOwnerAtExtremeScales(t *testing.T) 
 	}
 }
 
-
 // TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant verifies
 // that half-open edge ownership at every tessellation vertex is unchanged
 // by independently reordering either adjacent triangle's vertices.
@@ -11485,7 +11799,7 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 	base := math.Ldexp(1, 500)
 	step := math.Nextafter(base, math.Inf(1)) - base
 	fixtures := []struct {
-		name string
+		name   string
 		square [4]PaintPoint
 	}{
 		{
@@ -11528,7 +11842,7 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 						owners := 0
 						for triangleIndex, order := range [2][3]int{firstOrder, secondOrder} {
 							original := triangles[triangleIndex]
-						a, b, c := original[order[0]], original[order[1]], original[order[2]]
+							a, b, c := original[order[0]], original[order[1]], original[order[2]]
 							orientation := rasterTriangleEdge(a, b, c.X, c.Y)
 							if orientation < 0 {
 								b, c = c, b
@@ -11548,7 +11862,6 @@ func TestRasterTopLeftSharedVertexOwnershipIsPermutationInvariant(t *testing.T) 
 	}
 }
 
-
 // TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength
 // verifies ownership at every interior ULP/subnormal step of a shared edge,
 // not only at its midpoint.
@@ -11561,8 +11874,8 @@ func TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength(t *tes
 	base := math.Ldexp(1, 500)
 	step := math.Nextafter(base, math.Inf(1)) - base
 	fixtures := []struct {
-		name string
-		square [4]PaintPoint
+		name          string
+		square        [4]PaintPoint
 		sharedSamples []PaintPoint
 	}{
 		{
@@ -11630,7 +11943,6 @@ func TestRasterTopLeftSharedEdgeInteriorHasExactlyOneOwnerAcrossItsLength(t *tes
 	}
 }
 
-
 // TestRasterTopLeftSharedOwnershipIsInvariantToSignedZero verifies that the sign bit of zero coordinates cannot change
 // ownership of a shared horizontal edge. IEEE-754 +0 and -0 denote the same
 // geometric location, so all endpoint/sample sign combinations and vertex
@@ -11687,7 +11999,6 @@ func TestRasterTopLeftSharedOwnershipIsInvariantToSignedZero(t *testing.T) {
 	}
 }
 
-
 // TestRasterTopLeftDiagonalSharedEdgeOwnershipIsInvariantToSignedZero verifies
 // signed-zero sample coordinates on a diagonal shared edge through the origin.
 func TestRasterTopLeftDiagonalSharedEdgeOwnershipIsInvariantToSignedZero(t *testing.T) {
@@ -11739,7 +12050,6 @@ func TestRasterTopLeftDiagonalSharedEdgeOwnershipIsInvariantToSignedZero(t *test
 		})
 	}
 }
-
 
 // TestRasterTopLeftDiagonalSharedEdgeOwnsSubnormalSamplesAroundSignedZero
 // verifies that every representable subnormal sample around the origin on a
@@ -11799,7 +12109,6 @@ func TestRasterTopLeftDiagonalSharedEdgeOwnsSubnormalSamplesAroundSignedZero(t *
 		})
 	}
 }
-
 
 // TestRasterTopLeftShallowDiagonalSharedEdgeOwnsSubnormalSamples verifies
 // exact ownership for subnormal samples on a non-unit-slope shared diagonal.
@@ -11864,7 +12173,6 @@ func TestRasterTopLeftShallowDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T
 		})
 	}
 }
-
 
 // TestRasterTopLeftThreeHalvesDiagonalSharedEdgeOwnsSubnormalSamples verifies
 // ownership on a slope-3/2 edge using exactly representable subnormal pairs.
@@ -11934,7 +12242,6 @@ func TestRasterTopLeftThreeHalvesDiagonalSharedEdgeOwnsSubnormalSamples(t *testi
 	}
 }
 
-
 // TestRasterTopLeftHalfSlopeDiagonalSharedEdgeOwnsSubnormalSamples verifies
 // shared-edge ownership for exact subnormal samples on a slope-1/2 diagonal.
 func TestRasterTopLeftHalfSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12000,7 +12307,6 @@ func TestRasterTopLeftHalfSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing
 		})
 	}
 }
-
 
 // TestRasterTopLeftThreeQuarterSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a slope-3/4 diagonal at subnormal magnitudes.
@@ -12068,7 +12374,6 @@ func TestRasterTopLeftThreeQuarterSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t 
 	}
 }
 
-
 // TestRasterTopLeftNegativeThreeQuarterSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative-slope diagonal at subnormal magnitudes.
 func TestRasterTopLeftNegativeThreeQuarterSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12134,7 +12439,6 @@ func TestRasterTopLeftNegativeThreeQuarterSlopeDiagonalSharedEdgeOwnsSubnormalSa
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeHalfSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-1/2 diagonal at subnormal magnitudes.
@@ -12202,7 +12506,6 @@ func TestRasterTopLeftNegativeHalfSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t 
 	}
 }
 
-
 // TestRasterTopLeftNegativeThreeHalvesSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-3/2 diagonal at subnormal magnitudes.
 func TestRasterTopLeftNegativeThreeHalvesSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12268,7 +12571,6 @@ func TestRasterTopLeftNegativeThreeHalvesSlopeDiagonalSharedEdgeOwnsSubnormalSam
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeTwoThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-2/3 diagonal at subnormal magnitudes.
@@ -12336,7 +12638,6 @@ func TestRasterTopLeftNegativeTwoThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSampl
 	}
 }
 
-
 // TestRasterTopLeftNegativeThirdSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-1/3 diagonal at subnormal magnitudes.
 func TestRasterTopLeftNegativeThirdSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12402,7 +12703,6 @@ func TestRasterTopLeftNegativeThirdSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeFourThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-4/3 diagonal at subnormal magnitudes.
@@ -12470,7 +12770,6 @@ func TestRasterTopLeftNegativeFourThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamp
 	}
 }
 
-
 // TestRasterTopLeftNegativeFiveThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-5/3 diagonal at subnormal magnitudes.
 func TestRasterTopLeftNegativeFiveThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12536,7 +12835,6 @@ func TestRasterTopLeftNegativeFiveThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamp
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeFiveQuartersSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-5/4 diagonal at subnormal magnitudes.
@@ -12604,7 +12902,6 @@ func TestRasterTopLeftNegativeFiveQuartersSlopeDiagonalSharedEdgeOwnsSubnormalSa
 	}
 }
 
-
 // TestRasterTopLeftNegativeSevenQuartersSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-7/4 diagonal at subnormal magnitudes.
 func TestRasterTopLeftNegativeSevenQuartersSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -12670,7 +12967,6 @@ func TestRasterTopLeftNegativeSevenQuartersSlopeDiagonalSharedEdgeOwnsSubnormalS
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeSevenThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-7/3 diagonal at subnormal magnitudes.
@@ -12803,8 +13099,6 @@ func TestRasterTopLeftNegativeNineQuartersSlopeDiagonalSharedEdgeOwnsSubnormalSa
 		})
 	}
 }
-
-
 
 // TestRasterTopLeftNegativeEightThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a negative slope-8/3 diagonal at subnormal magnitudes.
@@ -13070,7 +13364,6 @@ func TestRasterTopLeftPositiveElevenThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSa
 	}
 }
 
-
 // TestRasterTopLeftPositiveTenThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a positive slope-10/3 diagonal at subnormal magnitudes.
 func TestRasterTopLeftPositiveTenThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -13137,7 +13430,6 @@ func TestRasterTopLeftPositiveTenThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSampl
 	}
 }
 
-
 // TestRasterTopLeftPositiveNineThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a positive slope-9/3 diagonal at subnormal magnitudes.
 func TestRasterTopLeftPositiveNineThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -13203,7 +13495,6 @@ func TestRasterTopLeftPositiveNineThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamp
 		})
 	}
 }
-
 
 // TestRasterTopLeftPositiveEightThirdsSlopeDiagonalSharedEdgeOwnsSubnormalSamples
 // verifies exact ownership on a positive slope-8/3 diagonal at subnormal magnitudes.
@@ -14379,7 +14670,6 @@ func TestRasterTopLeftNegativeThirteenThirdsSlopeDiagonalSharedEdgeOwnsExactSubn
 	}
 }
 
-
 // TestRasterTopLeftNegativeFourteenThirdsDiagonalSharedEdgeOwnsSubnormalSamples verifies exact shared-edge ownership for subnormal samples
 // on the negative slope-14/3 diagonal, including all signed-zero forms.
 func TestRasterTopLeftNegativeFourteenThirdsDiagonalSharedEdgeOwnsSubnormalSamples(t *testing.T) {
@@ -14445,7 +14735,6 @@ func TestRasterTopLeftNegativeFourteenThirdsDiagonalSharedEdgeOwnsSubnormalSampl
 	}
 }
 
-
 // TestRasterTopLeftNegativeFifteenFourthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-15/4 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
 func TestRasterTopLeftNegativeFifteenFourthsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -14465,8 +14754,12 @@ func TestRasterTopLeftNegativeFifteenFourthsDiagonalSharedEdgeOwnsExactSubnormal
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14492,8 +14785,12 @@ func TestRasterTopLeftNegativeFifteenFourthsDiagonalSharedEdgeOwnsExactSubnormal
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-fifteen-fourths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14504,7 +14801,6 @@ func TestRasterTopLeftNegativeFifteenFourthsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeSixteenFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-16/5 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14525,8 +14821,12 @@ func TestRasterTopLeftNegativeSixteenFifthsDiagonalSharedEdgeOwnsExactSubnormalS
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14552,8 +14852,12 @@ func TestRasterTopLeftNegativeSixteenFifthsDiagonalSharedEdgeOwnsExactSubnormalS
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-sixteen-fifths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14564,7 +14868,6 @@ func TestRasterTopLeftNegativeSixteenFifthsDiagonalSharedEdgeOwnsExactSubnormalS
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeSeventeenFourthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-17/4 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14585,8 +14888,12 @@ func TestRasterTopLeftNegativeSeventeenFourthsDiagonalSharedEdgeOwnsExactSubnorm
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14612,8 +14919,12 @@ func TestRasterTopLeftNegativeSeventeenFourthsDiagonalSharedEdgeOwnsExactSubnorm
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-seventeen-fourths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14624,7 +14935,6 @@ func TestRasterTopLeftNegativeSeventeenFourthsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeEighteenFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-18/5 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14645,8 +14955,12 @@ func TestRasterTopLeftNegativeEighteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14672,8 +14986,12 @@ func TestRasterTopLeftNegativeEighteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-eighteen-fifths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14684,7 +15002,6 @@ func TestRasterTopLeftNegativeEighteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeNineteenFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-19/5 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14705,8 +15022,12 @@ func TestRasterTopLeftNegativeNineteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14732,8 +15053,12 @@ func TestRasterTopLeftNegativeNineteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-nineteen-fifths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14744,7 +15069,6 @@ func TestRasterTopLeftNegativeNineteenFifthsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeTwentySeventhsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-20/7 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14765,8 +15089,12 @@ func TestRasterTopLeftNegativeTwentySeventhsDiagonalSharedEdgeOwnsExactSubnormal
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14792,8 +15120,12 @@ func TestRasterTopLeftNegativeTwentySeventhsDiagonalSharedEdgeOwnsExactSubnormal
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-twenty-sevenths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14804,7 +15136,6 @@ func TestRasterTopLeftNegativeTwentySeventhsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeTwentyOneFourthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-21/4 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14825,8 +15156,12 @@ func TestRasterTopLeftNegativeTwentyOneFourthsDiagonalSharedEdgeOwnsExactSubnorm
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14852,8 +15187,12 @@ func TestRasterTopLeftNegativeTwentyOneFourthsDiagonalSharedEdgeOwnsExactSubnorm
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-twenty-one-fourths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14864,7 +15203,6 @@ func TestRasterTopLeftNegativeTwentyOneFourthsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-22/5 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14885,8 +15223,12 @@ func TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnorma
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14912,8 +15254,12 @@ func TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnorma
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-twenty-two-fifths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -14924,7 +15270,6 @@ func TestRasterTopLeftNegativeTwentyTwoFifthsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 // TestRasterTopLeftNegativeTwentyThreeFourthsDiagonalSharedEdgeOwnsExactSubnormalSamples verifies exact ownership on the negative slope-23/4 shared edge
 // for subnormal samples and all signed-zero representations at the origin.
@@ -14945,8 +15290,12 @@ func TestRasterTopLeftNegativeTwentyThreeFourthsDiagonalSharedEdgeOwnsExactSubno
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -14972,8 +15321,12 @@ func TestRasterTopLeftNegativeTwentyThreeFourthsDiagonalSharedEdgeOwnsExactSubno
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-twenty-three-fourths fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -15004,8 +15357,12 @@ func TestRasterTopLeftNegativeFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 				continue
 			}
@@ -15032,8 +15389,12 @@ func TestRasterTopLeftNegativeFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate negative-four-thirds fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("sample %d (%g,%g), vertex permutations %d/%d: owners=%d, want exactly one",
@@ -15044,7 +15405,6 @@ func TestRasterTopLeftNegativeFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 		})
 	}
 }
-
 
 func TestRasterTopLeftNegativeFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15110,7 +15470,6 @@ func TestRasterTopLeftNegativeFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 	}
 }
 
-
 func TestRasterTopLeftNegativeSixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15174,7 +15533,6 @@ func TestRasterTopLeftNegativeSixThirdsDiagonalSharedEdgeOwnsExactSubnormalSampl
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15240,7 +15598,6 @@ func TestRasterTopLeftPositiveTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSampl
 	}
 }
 
-
 func TestRasterTopLeftPositiveFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15304,7 +15661,6 @@ func TestRasterTopLeftPositiveFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15370,7 +15726,6 @@ func TestRasterTopLeftPositiveFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamp
 	}
 }
 
-
 func TestRasterTopLeftPositiveSevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15434,7 +15789,6 @@ func TestRasterTopLeftPositiveSevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15500,7 +15854,6 @@ func TestRasterTopLeftPositiveEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 	}
 }
 
-
 func TestRasterTopLeftPositiveTenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15564,7 +15917,6 @@ func TestRasterTopLeftPositiveTenThirdsDiagonalSharedEdgeOwnsExactSubnormalSampl
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveElevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15630,7 +15982,6 @@ func TestRasterTopLeftPositiveElevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSa
 	}
 }
 
-
 func TestRasterTopLeftPositiveThirteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15694,7 +16045,6 @@ func TestRasterTopLeftPositiveThirteenThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveFourteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15760,7 +16110,6 @@ func TestRasterTopLeftPositiveFourteenThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 func TestRasterTopLeftPositiveFifteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15824,7 +16173,6 @@ func TestRasterTopLeftPositiveFifteenThirdsDiagonalSharedEdgeOwnsExactSubnormalS
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveSixteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -15890,7 +16238,6 @@ func TestRasterTopLeftPositiveSixteenThirdsDiagonalSharedEdgeOwnsExactSubnormalS
 	}
 }
 
-
 func TestRasterTopLeftPositiveSeventeenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -15954,7 +16301,6 @@ func TestRasterTopLeftPositiveSeventeenThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveEighteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -16020,7 +16366,6 @@ func TestRasterTopLeftPositiveEighteenThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 func TestRasterTopLeftPositiveNineteenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -16084,7 +16429,6 @@ func TestRasterTopLeftPositiveNineteenThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveTwentyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -16150,7 +16494,6 @@ func TestRasterTopLeftPositiveTwentyThirdsDiagonalSharedEdgeOwnsExactSubnormalSa
 	}
 }
 
-
 func TestRasterTopLeftPositiveTwentyOneThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -16214,7 +16557,6 @@ func TestRasterTopLeftPositiveTwentyOneThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 func TestRasterTopLeftPositiveTwentyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
@@ -16280,7 +16622,6 @@ func TestRasterTopLeftPositiveTwentyTwoThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 func TestRasterTopLeftPositiveTwentyThreeThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
 	permutations := [][3]int{
 		{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
@@ -16344,7 +16685,6 @@ func TestRasterTopLeftPositiveTwentyThreeThirdsDiagonalSharedEdgeOwnsExactSubnor
 		})
 	}
 }
-
 
 // Stage 2413: cover the negative 17/5 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -16412,7 +16752,6 @@ func TestRasterTopLeftNegativeSeventeenFifthsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2441: cover the positive 24/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveTwentyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -16478,7 +16817,6 @@ func TestRasterTopLeftPositiveTwentyFourThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2442: cover the positive 25/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -16546,7 +16884,6 @@ func TestRasterTopLeftPositiveTwentyFiveThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2443: cover the positive 26/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveTwentySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -16612,7 +16949,6 @@ func TestRasterTopLeftPositiveTwentySixThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 // Stage 2444: cover the positive 27/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -16680,7 +17016,6 @@ func TestRasterTopLeftPositiveTwentySevenThirdsDiagonalSharedEdgeOwnsExactSubnor
 	}
 }
 
-
 // Stage 2445: cover the positive 28/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveTwentyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -16747,7 +17082,6 @@ func TestRasterTopLeftPositiveTwentyEightThirdsDiagonalSharedEdgeOwnsExactSubnor
 	}
 }
 
-
 // Stage 2446: cover the positive 30/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveThirtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -16813,7 +17147,6 @@ func TestRasterTopLeftPositiveThirtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSa
 		})
 	}
 }
-
 
 // Stage 2447: cover the positive 31/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -16947,7 +17280,6 @@ func TestRasterTopLeftPositiveThirtyTwoThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2449: cover the positive 33/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveThirtyThreeThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17013,7 +17345,6 @@ func TestRasterTopLeftPositiveThirtyThreeThirdsDiagonalSharedEdgeOwnsExactSubnor
 		})
 	}
 }
-
 
 // Stage 2450: cover the positive 34/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17081,7 +17412,6 @@ func TestRasterTopLeftPositiveThirtyFourThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2451: cover the positive 35/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveThirtyFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17147,7 +17477,6 @@ func TestRasterTopLeftPositiveThirtyFiveThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2452: cover the positive 36/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17215,7 +17544,6 @@ func TestRasterTopLeftPositiveThirtySixThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2453: cover the positive 37/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveThirtySevenThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17281,7 +17609,6 @@ func TestRasterTopLeftPositiveThirtySevenThirdsDiagonalSharedEdgeOwnsExactSubnor
 		})
 	}
 }
-
 
 // Stage 2454: cover the positive 38/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17547,7 +17874,6 @@ func TestRasterTopLeftPositiveFortyOneThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 // Stage 2459: cover the positive 42/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFortyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17613,7 +17939,6 @@ func TestRasterTopLeftPositiveFortyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // Stage 2460: cover the positive 43/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17681,7 +18006,6 @@ func TestRasterTopLeftPositiveFortyThreeThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2461: cover the positive 44/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFortyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17747,7 +18071,6 @@ func TestRasterTopLeftPositiveFortyFourThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 // Stage 2462: cover the positive 45/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17815,7 +18138,6 @@ func TestRasterTopLeftPositiveFortyFiveThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2463: cover the positive 46/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFortySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -17881,7 +18203,6 @@ func TestRasterTopLeftPositiveFortySixThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // Stage 2464: cover the positive 47/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -17949,7 +18270,6 @@ func TestRasterTopLeftPositiveFortySevenThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2465: cover the positive 48/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFortyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18015,7 +18335,6 @@ func TestRasterTopLeftPositiveFortyEightThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2466: cover the positive 49/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18083,7 +18402,6 @@ func TestRasterTopLeftPositiveFortyNineThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2467: cover the positive 50/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFiftyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18149,7 +18467,6 @@ func TestRasterTopLeftPositiveFiftyThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 		})
 	}
 }
-
 
 // Stage 2468: cover the positive 51/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18217,7 +18534,6 @@ func TestRasterTopLeftPositiveFiftyOneThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 // Stage 2469: cover the positive 52/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFiftyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18283,7 +18599,6 @@ func TestRasterTopLeftPositiveFiftyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // Stage 2470: cover the positive 53/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18351,7 +18666,6 @@ func TestRasterTopLeftPositiveFiftyThreeThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2471: cover the positive 54/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFiftyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18417,7 +18731,6 @@ func TestRasterTopLeftPositiveFiftyFourThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 // Stage 2472: cover the positive 55/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18485,7 +18798,6 @@ func TestRasterTopLeftPositiveFiftyFiveThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2473: cover the positive 56/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFiftySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18551,7 +18863,6 @@ func TestRasterTopLeftPositiveFiftySixThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // Stage 2474: cover the positive 57/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18619,7 +18930,6 @@ func TestRasterTopLeftPositiveFiftySevenThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2475: cover the positive 58/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveFiftyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18685,7 +18995,6 @@ func TestRasterTopLeftPositiveFiftyEightThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2476: cover the positive 59/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18753,7 +19062,6 @@ func TestRasterTopLeftPositiveFiftyNineThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2477: cover the positive 60/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSixtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18819,7 +19127,6 @@ func TestRasterTopLeftPositiveSixtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 		})
 	}
 }
-
 
 // Stage 2478: cover the positive 61/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -18887,7 +19194,6 @@ func TestRasterTopLeftPositiveSixtyOneThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 // Stage 2479: cover the positive 62/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSixtyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -18953,7 +19259,6 @@ func TestRasterTopLeftPositiveSixtyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormal
 		})
 	}
 }
-
 
 // Stage 2480: cover the positive 63/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19021,7 +19326,6 @@ func TestRasterTopLeftPositiveSixtyThreeThirdsDiagonalSharedEdgeOwnsExactSubnorm
 	}
 }
 
-
 // Stage 2481: cover the positive 64/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSixtyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19088,7 +19392,6 @@ func TestRasterTopLeftPositiveSixtyFourThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2482: cover the positive 65/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSixtyFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19154,7 +19457,6 @@ func TestRasterTopLeftPositiveSixtyFiveThirdsDiagonalSharedEdgeOwnsExactSubnorma
 		})
 	}
 }
-
 
 // Stage 2484: cover the positive 67/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19288,7 +19590,6 @@ func TestRasterTopLeftPositiveSixtySixThirdsDiagonalSharedEdgeOwnsExactSubnormal
 	}
 }
 
-
 // Stage 2485: cover the positive 68/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSixtyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19354,7 +19655,6 @@ func TestRasterTopLeftPositiveSixtyEightThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2486: cover the positive 69/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19422,7 +19722,6 @@ func TestRasterTopLeftPositiveSixtyNineThirdsDiagonalSharedEdgeOwnsExactSubnorma
 	}
 }
 
-
 // Stage 2487: cover the positive 70/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSeventyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19442,8 +19741,12 @@ func TestRasterTopLeftPositiveSeventyThirdsDiagonalSharedEdgeOwnsExactSubnormalS
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -19465,8 +19768,12 @@ func TestRasterTopLeftPositiveSeventyThirdsDiagonalSharedEdgeOwnsExactSubnormalS
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate positive-seventy-thirds fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("vertex permutations %d/%d, exact shared-edge sample %+v: owners=%d, want exactly one", firstPermutation, secondPermutation, sample, owners)
@@ -19476,7 +19783,6 @@ func TestRasterTopLeftPositiveSeventyThirdsDiagonalSharedEdgeOwnsExactSubnormalS
 		})
 	}
 }
-
 
 // Stage 2488: cover the positive SeventyOneThirds diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19497,8 +19803,12 @@ func TestRasterTopLeftPositiveSeventyOneThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -19523,8 +19833,12 @@ func TestRasterTopLeftPositiveSeventyOneThirdsDiagonalSharedEdgeOwnsExactSubnorm
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate positive-seventyonethirds fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("vertex permutations %d/%d, exact shared-edge sample %+v: owners=%d, want exactly one", firstPermutation, secondPermutation, sample, owners)
@@ -19534,7 +19848,6 @@ func TestRasterTopLeftPositiveSeventyOneThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2489: cover the positive SeventyTwoThirds diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19555,8 +19868,12 @@ func TestRasterTopLeftPositiveSeventyTwoThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		if step == 0 {
 			for mask := 0; mask < 4; mask++ {
 				x, y := 0.0, 0.0
-				if mask&1 != 0 { x = math.Copysign(0, -1) }
-				if mask&2 != 0 { y = math.Copysign(0, -1) }
+				if mask&1 != 0 {
+					x = math.Copysign(0, -1)
+				}
+				if mask&2 != 0 {
+					y = math.Copysign(0, -1)
+				}
 				samples = append(samples, PaintPoint{X: x, Y: y})
 			}
 			continue
@@ -19581,8 +19898,12 @@ func TestRasterTopLeftPositiveSeventyTwoThirdsDiagonalSharedEdgeOwnsExactSubnorm
 						if orientation == 0 || math.IsNaN(orientation) {
 							t.Fatalf("degenerate positive-seventytwothirds fixture: %+v", triangle)
 						}
-						if orientation < 0 { b, c = c, b }
-						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) { owners++ }
+						if orientation < 0 {
+							b, c = c, b
+						}
+						if rasterTriangleContainsTopLeft(a, b, c, sample.X, sample.Y) {
+							owners++
+						}
 					}
 					if owners != 1 {
 						t.Errorf("vertex permutations %d/%d, exact shared-edge sample %+v: owners=%d, want exactly one", firstPermutation, secondPermutation, sample, owners)
@@ -19592,7 +19913,6 @@ func TestRasterTopLeftPositiveSeventyTwoThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2490: cover the positive 73/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19660,7 +19980,6 @@ func TestRasterTopLeftPositiveSeventyThreeThirdsDiagonalSharedEdgeOwnsExactSubno
 	}
 }
 
-
 // Stage 2491: cover the positive 74/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSeventyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19726,7 +20045,6 @@ func TestRasterTopLeftPositiveSeventyFourThirdsDiagonalSharedEdgeOwnsExactSubnor
 		})
 	}
 }
-
 
 // Stage 2492: cover the positive 75/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -19794,7 +20112,6 @@ func TestRasterTopLeftPositiveSeventyFiveThirdsDiagonalSharedEdgeOwnsExactSubnor
 	}
 }
 
-
 // Stage 2493: cover the positive 76/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveSeventySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -19860,7 +20177,6 @@ func TestRasterTopLeftPositiveSeventySixThirdsDiagonalSharedEdgeOwnsExactSubnorm
 		})
 	}
 }
-
 
 // Stage 2494: cover the positive 77/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -22700,7 +23016,6 @@ func TestRasterTopLeftPositiveOneHundredNineteenThirdsDiagonalSharedEdgeOwnsExac
 	}
 }
 
-
 // Stage 2537: cover the positive 120/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredTwentyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -22766,7 +23081,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyThirdsDiagonalSharedEdgeOwnsExactS
 		})
 	}
 }
-
 
 // Stage 2538: cover the positive 121/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -22834,7 +23148,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyOneThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2539: cover the positive 122/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredTwentyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -22900,7 +23213,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyTwoThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2540: cover the positive 123/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -22968,7 +23280,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyThreeThirdsDiagonalSharedEdgeOwnsE
 	}
 }
 
-
 // Stage 2541: cover the positive 124/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredTwentyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23035,7 +23346,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyFourThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2542: cover the positive 125/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredTwentyFiveThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23101,7 +23411,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyFiveThirdsDiagonalSharedEdgeOwnsEx
 		})
 	}
 }
-
 
 // Stage 2543: cover the positive 126/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -23367,7 +23676,6 @@ func TestRasterTopLeftPositiveOneHundredTwentyNineThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2547: cover the positive 130/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredThirtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23433,7 +23741,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyThirdsDiagonalSharedEdgeOwnsExactS
 		})
 	}
 }
-
 
 // Stage 2548: cover the positive 131/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -23501,7 +23808,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyOneThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2549: cover the positive 132/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredThirtyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23567,7 +23873,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyTwoThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2550: cover the positive 133/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -23635,7 +23940,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyThreeThirdsDiagonalSharedEdgeOwnsE
 	}
 }
 
-
 // Stage 2551: cover the positive 134/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredThirtyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23701,7 +24005,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyFourThirdsDiagonalSharedEdgeOwnsEx
 		})
 	}
 }
-
 
 // Stage 2552: cover the positive 135/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -23769,7 +24072,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyFiveThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2553: cover the positive 136/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredThirtySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23835,7 +24137,6 @@ func TestRasterTopLeftPositiveOneHundredThirtySixThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2554: cover the positive 137/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -23903,7 +24204,6 @@ func TestRasterTopLeftPositiveOneHundredThirtySevenThirdsDiagonalSharedEdgeOwnsE
 	}
 }
 
-
 // Stage 2555: cover the positive 138/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredThirtyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -23969,7 +24269,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyEightThirdsDiagonalSharedEdgeOwnsE
 		})
 	}
 }
-
 
 // Stage 2556: cover the positive 139/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24037,7 +24336,6 @@ func TestRasterTopLeftPositiveOneHundredThirtyNineThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2557: cover the positive 140/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterStage2557Positive140ThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24103,7 +24401,6 @@ func TestRasterStage2557Positive140ThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 		})
 	}
 }
-
 
 // Stage 2558: cover the positive 141/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24171,7 +24468,6 @@ func TestRasterStage2558Positive141ThirdsDiagonalSharedEdgeOwnsExactSubnormalSam
 	}
 }
 
-
 // Stage 2559: cover the positive 142/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFortyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24237,7 +24533,6 @@ func TestRasterTopLeftPositiveOneHundredFortyTwoThirdsDiagonalSharedEdgeOwnsExac
 		})
 	}
 }
-
 
 // Stage 2560: cover the positive 143/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24305,7 +24600,6 @@ func TestRasterTopLeftPositiveOneHundredFortyThreeThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2561: cover the positive 144/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFortyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24371,7 +24665,6 @@ func TestRasterTopLeftPositiveOneHundredFortyFourThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2562: cover the positive 145/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24439,7 +24732,6 @@ func TestRasterTopLeftPositiveOneHundredFortyFiveThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2563: cover the positive 146/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFortySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24505,7 +24797,6 @@ func TestRasterTopLeftPositiveOneHundredFortySixThirdsDiagonalSharedEdgeOwnsExac
 		})
 	}
 }
-
 
 // Stage 2564: cover the positive 147/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24705,7 +24996,6 @@ func TestRasterTopLeftPositiveOneHundredFortyNineThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2567: cover the positive 150/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFiftyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24771,7 +25061,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyThirdsDiagonalSharedEdgeOwnsExactSu
 		})
 	}
 }
-
 
 // Stage 2568: cover the positive 151/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24839,7 +25128,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyOneThirdsDiagonalSharedEdgeOwnsExac
 	}
 }
 
-
 // Stage 2569: cover the positive 152/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFiftyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -24905,7 +25193,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyTwoThirdsDiagonalSharedEdgeOwnsExac
 		})
 	}
 }
-
 
 // Stage 2570: cover the positive 153/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -24973,7 +25260,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyThreeThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2571: cover the positive 154/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFiftyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25039,7 +25325,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyFourThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2572: cover the positive 155/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25107,7 +25392,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyFiveThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2573: cover the positive 156/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFiftySixThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25173,7 +25457,6 @@ func TestRasterTopLeftPositiveOneHundredFiftySixThirdsDiagonalSharedEdgeOwnsExac
 		})
 	}
 }
-
 
 // Stage 2574: cover the positive 157/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25241,7 +25524,6 @@ func TestRasterTopLeftPositiveOneHundredFiftySevenThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2575: cover the positive 158/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredFiftyEightThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25307,7 +25589,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyEightThirdsDiagonalSharedEdgeOwnsEx
 		})
 	}
 }
-
 
 // Stage 2576: cover the positive 159/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25375,7 +25656,6 @@ func TestRasterTopLeftPositiveOneHundredFiftyNineThirdsDiagonalSharedEdgeOwnsExa
 	}
 }
 
-
 // Stage 2577: cover the positive 160/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredSixtyThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25441,7 +25721,6 @@ func TestRasterTopLeftPositiveOneHundredSixtyThirdsDiagonalSharedEdgeOwnsExactSu
 		})
 	}
 }
-
 
 // Stage 2578: cover the positive 161/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25509,7 +25788,6 @@ func TestRasterTopLeftPositiveOneHundredSixtyOneThirdsDiagonalSharedEdgeOwnsExac
 	}
 }
 
-
 // Stage 2579: cover the positive 162/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredSixtyTwoThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25575,7 +25853,6 @@ func TestRasterTopLeftPositiveOneHundredSixtyTwoThirdsDiagonalSharedEdgeOwnsExac
 		})
 	}
 }
-
 
 // Stage 2580: cover the positive 163/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25643,7 +25920,6 @@ func TestRasterTopLeftPositiveOneHundredSixtyThreeThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 // Stage 2581: cover the positive 164/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
 func TestRasterTopLeftPositiveOneHundredSixtyFourThirdsDiagonalSharedEdgeOwnsExactSubnormalSamples(t *testing.T) {
@@ -25709,7 +25985,6 @@ func TestRasterTopLeftPositiveOneHundredSixtyFourThirdsDiagonalSharedEdgeOwnsExa
 		})
 	}
 }
-
 
 // Stage 2582: cover the positive 165/3 diagonal at exact subnormal coordinates,
 // including signed-zero variants and all vertex permutations.
@@ -25843,7 +26118,6 @@ func TestRasterTopLeftPositiveOneHundredSixtySevenThirdsDiagonalSharedEdgeOwnsEx
 	}
 }
 
-
 type mutatingShapedTextRasterizer struct{}
 
 func (mutatingShapedTextRasterizer) RasterizeText(string, TextStyle) (*image.Alpha, error) {
@@ -25871,7 +26145,7 @@ func TestRasterizeDisplayListWithTextIsolatesShapedClustersFromRasterizerMutatio
 			ShapedClusters: []ShapedCluster{{
 				Text: "fi", Advance: 4, GlyphID: 17, HasGlyph: true,
 				VariationCoordinates: coordinates,
-				LigatureComponents: components,
+				LigatureComponents:   components,
 			}},
 		}},
 	}
