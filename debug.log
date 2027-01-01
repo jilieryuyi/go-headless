@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   12c3cdb44..097860b71  main       -> origin/main
-Updating 12c3cdb44..097860b71
+   c0b1c787e..e869dc380  main       -> origin/main
+Updating c0b1c787e..e869dc380
 Fast-forward
- .../2027-01-01-indic-conjunct-sfnt-fallback.md     |  9 ++++
- font_test.go                                       | 51 ++++++++++++++++++++++
- 2 files changed, 60 insertions(+)
+ .../2027-01-01-indic-conjunct-sfnt-fallback.md     | 10 +++++++
+ font_raster.go                                     | 33 +++++++++++++++++++++-
+ font_test.go                                       | 19 +++++++++++++
+ 3 files changed, 61 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.210s
+ok  	github.com/jilieryuyi/go-headless	35.174s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -52,6 +53,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestIndicConjunctBoundarySkipsOnlyInCBExtend
 --- PASS: TestIndicConjunctBoundarySkipsOnlyInCBExtend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.069s
+ok  	github.com/jilieryuyi/go-headless	0.071s
 
 ===== exit 0 =====

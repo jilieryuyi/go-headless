@@ -80356,7 +80356,6 @@ func TestIndicConjunctBoundarySkipsOnlyInCBExtend(t *testing.T) {
 	}
 }
 
-
 func TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend(t *testing.T) {
 	// U+093E is General_Category=Mc but Grapheme_Cluster_Break=SpacingMark.
 	// GB9a attaches it to the preceding pictograph, but GB11's Extend* scan
