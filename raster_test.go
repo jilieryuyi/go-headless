@@ -25842,3 +25842,47 @@ func TestRasterTopLeftPositiveOneHundredSixtySevenThirdsDiagonalSharedEdgeOwnsEx
 		})
 	}
 }
+
+
+type mutatingShapedTextRasterizer struct{}
+
+func (mutatingShapedTextRasterizer) RasterizeText(string, TextStyle) (*image.Alpha, error) {
+	return nil, nil
+}
+
+func (mutatingShapedTextRasterizer) RasterizeShapedText(_ string, _ TextStyle, shaped ShapedText) (*image.Alpha, error) {
+	if len(shaped.Clusters) != 0 {
+		cluster := &shaped.Clusters[0]
+		cluster.GlyphID = 99
+		cluster.VariationCoordinates["wght"] = 900
+		cluster.LigatureComponents[0] = "mutated"
+	}
+	return nil, nil
+}
+
+func TestRasterizeDisplayListWithTextIsolatesShapedClustersFromRasterizerMutation(t *testing.T) {
+	coordinates := map[string]float64{"wght": 650}
+	components := []string{"f", "i"}
+	list := &DisplayList{
+		Viewport: Rect{Width: 4, Height: 4},
+		Items: []PaintCommand{{
+			Kind: PaintText, Rect: Rect{Width: 4, Height: 4}, Baseline: 3,
+			Text: "fi", Color: "black",
+			ShapedClusters: []ShapedCluster{{
+				Text: "fi", Advance: 4, GlyphID: 17, HasGlyph: true,
+				VariationCoordinates: coordinates,
+				LigatureComponents: components,
+			}},
+		}},
+	}
+	if _, err := RasterizeDisplayListWithText(list, mutatingShapedTextRasterizer{}); err != nil {
+		t.Fatal(err)
+	}
+	got := list.Items[0].ShapedClusters[0]
+	if got.GlyphID != 17 || got.VariationCoordinates["wght"] != 650 || got.LigatureComponents[0] != "f" {
+		t.Fatalf("rasterizer mutation escaped into display list: %+v", got)
+	}
+	if coordinates["wght"] != 650 || components[0] != "f" {
+		t.Fatalf("rasterizer mutation escaped into source metadata: coordinates=%v components=%v", coordinates, components)
+	}
+}
