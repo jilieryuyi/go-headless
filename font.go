@@ -116,7 +116,7 @@ func fontNameLanguagePreference(platform, languageID, format uint16, languageTag
 		if languageTagIndex >= len(languageTags) {
 			return 0, errors.New("goheadless: name record references missing language tag")
 		}
-		rawLanguageTag := strings.TrimSpace(languageTags[languageTagIndex])
+		rawLanguageTag := languageTags[languageTagIndex]
 		if strings.Contains(rawLanguageTag, "_") {
 			return 0, nil
 		}
@@ -208,7 +208,7 @@ func (f *FontContainer) Names() (FontNames, error) {
 			if err != nil {
 				return names, fmt.Errorf("goheadless: decode name language tag: %w", err)
 			}
-			languageTags[i] = strings.TrimSpace(tag)
+			languageTags[i] = tag
 		}
 	}
 	// Keep family/subfamily candidates grouped by locale and platform.
