@@ -32810,7 +32810,7 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	`
 	faces := parseCSSFontFaces(css)
 	if len(faces) != 4 {
-		t.Fatalf("font face count = %d, want 3: %#v", len(faces), faces)
+		t.Fatalf("font face count = %d, want 4: %#v", len(faces), faces)
 	}
 	first := faces[0]
 	if first.Family != "Example Sans" || first.Style != "italic" || first.Weight != "300 700" ||
