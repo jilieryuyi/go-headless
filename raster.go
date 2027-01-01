@@ -2019,8 +2019,6 @@ func parseRasterOKLab(s string) (color.RGBA, error) {
 	}, nil
 }
 
-// rasterText composites a coverage mask in paint order. The mask's bounds are
-// relative to the baseline; fractional origins are rounded to the nearest pixel.
 // cloneShapedClusters isolates display-list-owned shaping data from caller-supplied
 // rasterizers. A ShapedTextRasterizer may retain or mutate its input; it must not
 // be able to corrupt a display list that can be rasterized more than once.
@@ -2036,6 +2034,8 @@ func cloneShapedClusters(clusters []ShapedCluster) []ShapedCluster {
 	return cloned
 }
 
+// rasterText composites a coverage mask in paint order. The mask's bounds are
+// relative to the baseline; fractional origins are rounded to the nearest pixel.
 func rasterText(dst *image.RGBA, c PaintCommand, rasterizer TextRasterizer) error {
  for _,v:=range []float64{c.Rect.X,c.Baseline} {
   if math.IsNaN(v)||math.IsInf(v,0)||math.Abs(v)>1<<30 { return errors.New("invalid text origin") }
