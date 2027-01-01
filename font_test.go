@@ -82677,24 +82677,27 @@ func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
 func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 	tests := []struct {
 		name         string
+		platform     uint16
 		language     uint16
 		format       uint16
 		languageTags []string
 		want         int
 		wantErr      bool
 	}{
-		{name: "Windows US English", language: 0x0409, want: 8},
-		{name: "Windows British English", language: 0x0809, want: 4},
-		{name: "Windows Australian English", language: 0x0c09, want: 4},
-		{name: "format one US English", language: 0x8001, format: 1, languageTags: []string{"fr-FR", "en-US"}, want: 8},
-		{name: "format one British English", language: 0x8000, format: 1, languageTags: []string{"en-GB"}, want: 4},
-		{name: "format one Australian English", language: 0x8000, format: 1, languageTags: []string{"EN-au"}, want: 4},
-		{name: "format one non-English", language: 0x8000, format: 1, languageTags: []string{"fr-FR"}, want: 0},
-		{name: "missing language tag", language: 0x8001, format: 1, languageTags: []string{"en-US"}, wantErr: true},
+		{name: "Windows US English", platform: 3, language: 0x0409, want: 8},
+		{name: "Windows British English", platform: 3, language: 0x0809, want: 4},
+		{name: "Windows Australian English", platform: 3, language: 0x0c09, want: 4},
+		{name: "format one US English", platform: 3, language: 0x8001, format: 1, languageTags: []string{"fr-FR", "en-US"}, want: 8},
+		{name: "format one British English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-GB"}, want: 4},
+		{name: "format one Australian English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"EN-au"}, want: 4},
+		{name: "format one non-English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"fr-FR"}, want: 0},
+		{name: "missing language tag", platform: 3, language: 0x8001, format: 1, languageTags: []string{"en-US"}, wantErr: true},
+		{name: "Macintosh English", platform: 1, language: 0, want: 4},
+		{name: "Macintosh non-English", platform: 1, language: 1, want: 0},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := fontNameLanguagePreference(test.language, test.format, test.languageTags)
+			got, err := fontNameLanguagePreference(test.platform, test.language, test.format, test.languageTags)
 			if (err != nil) != test.wantErr {
 				t.Fatalf("fontNameLanguagePreference() error = %v, wantErr %v", err, test.wantErr)
 			}
