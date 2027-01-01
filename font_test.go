@@ -79974,6 +79974,43 @@ func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
 	}
 }
 
+func TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic(t *testing.T) {
+	cases := []struct {
+		name string
+		text string
+		want []string
+	}{
+		{
+			name: "emoji ZWJ sequence",
+			text: "👩‍💻",
+			want: []string{"👩‍💻"},
+		},
+		{
+			name: "emoji modifier and variation selector before ZWJ",
+			text: "👩🏻‍❤️‍💋‍👨",
+			want: []string{"👩🏻‍❤️‍💋‍👨"},
+		},
+		{
+			name: "ordinary letters do not join across ZWJ",
+			text: "a‍b",
+			want: []string{"a‍", "b"},
+		},
+		{
+			name: "emoji ZWJ does not absorb a non pictograph",
+			text: "👩‍A",
+			want: []string{"👩‍", "A"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitSFNTGraphemeClusters(tc.text)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", tc.text, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
