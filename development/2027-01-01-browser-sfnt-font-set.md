@@ -165,3 +165,13 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Implementation commits:**
 - `625d4fc5e700b7e9d613aa5bfdc2d6214b949a7f` — validate CSS unicode-range token lengths and wildcard grammar.
 - `b83048307678ccd23771a9b2b341f226c3ea2c5d` — cover unicode-range grammar boundaries.
+
+
+## Unicode-range fallback regression — 2027-01-01
+
+- [x] Inspect the latest root `debug.log`: it pulled `36e60c46`, gofmt passed, but `TestSFNTFontSetHonorsCSSUnicodeRange` failed because the restricted web face was selected for lowercase `g`; the other five focused tests passed.
+- [x] Make per-grapheme eligibility operate on stable face indices rather than recovering face metadata by `*FontContainer` pointer identity. This also handles the valid case where one parsed font resource is registered by multiple CSS aliases with different unicode ranges.
+- [x] Add direct metadata-retention and face-eligibility assertions to the existing regression.
+- [ ] Run gofmt and the focused unicode-range/font registration tests locally; validate using a debug log pulled from this commit.
+
+**Status:** IN_PROGRESS — regression fix committed; local validation pending. Ignore CI results.
