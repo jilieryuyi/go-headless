@@ -28098,6 +28098,67 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 	}
 }
 
+// TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder verifies that
+// one successful URL can be reused by another face only after its earlier
+// source fails, without fetching the shared URL twice.
+func TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder(t *testing.T) {
+	var sharedHits, earlierSecondFaceHits, firstFaceFallbackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+@font-face {
+	font-family: "Shared First Face";
+	src: url("/shared.ttf") format("truetype"), url("/first-fallback.ttf") format("truetype");
+}
+@font-face {
+	font-family: "Shared Second Face";
+	src: url("/second-first.ttf") format("truetype"), url("/shared.ttf") format("truetype");
+}
+body { font-family: "Shared First Face"; }
+span { font-family: "Shared Second Face"; }
+</style></head><body><span>shared source</span></body></html>`)
+		case "/shared.ttf":
+			sharedHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		case "/second-first.ttf":
+			earlierSecondFaceHits.Add(1)
+			http.Error(w, "font unavailable", http.StatusServiceUnavailable)
+		case "/first-fallback.ttf":
+			firstFaceFallbackHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := sharedHits.Load(); got != 1 {
+		t.Fatalf("shared font source request count = %d, want 1", got)
+	}
+	if got := earlierSecondFaceHits.Load(); got != 1 {
+		t.Fatalf("second face earlier source request count = %d, want 1", got)
+	}
+	if got := firstFaceFallbackHits.Load(); got != 0 {
+		t.Fatalf("first face fallback request count = %d, want 0 after its first source succeeds", got)
+	}
+}
+
 // TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure verifies that
 // an invalid first font container does not prevent a later src candidate from
 // being fetched and decoded during navigation.
