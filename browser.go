@@ -118,6 +118,21 @@ func WithSFNTFont(font *FontContainer) Option {
 	}
 }
 
+// WithSFNTFontSet configures the built-in OpenType shaping and rasterization
+// backends with an ordered set of TrueType/OpenType fonts. CSS family, style,
+// weight and grapheme-level coverage selection are shared by layout and paint.
+// The set must be created with NewSFNTFontSet.
+func WithSFNTFontSet(fonts *SFNTFontSet) Option {
+	return func(cfg *browserConfig) error {
+		if fonts == nil || len(fonts.fonts) == 0 {
+			return errors.New("goheadless: SFNT font set must not be nil or empty")
+		}
+		cfg.renderConfig.TextShaper = fonts
+		cfg.renderConfig.TextRasterizer = fonts
+		return nil
+	}
+}
+
 // WithHTTPClient replaces the default HTTP client.
 // The caller retains responsibility for the supplied client's transport and lifecycle.
 func WithHTTPClient(client *http.Client) Option {
