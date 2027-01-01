@@ -283,3 +283,21 @@ func TestTextStyleFromComputedIncludesTextTransform(t *testing.T) {
 		t.Fatalf("computed text-transform = %q, want uppercase", style.TextTransform)
 	}
 }
+
+func TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "lowercase"}
+	for _, tt := range []struct {
+		input string
+		want  string
+	}{
+		{input: "ΟΣ", want: "ος"},
+		{input: "ΟΣΑ", want: "οσα"},
+		{input: "AΣ'", want: "aς'"},
+		{input: "Σ", want: "σ"},
+	} {
+		got := FormatTextRuns([]TextRun{{Text: tt.input, Style: style}})
+		if len(got) != 1 || got[0].Text != tt.want {
+			t.Errorf("lowercase %q = %#v, want %q", tt.input, got, tt.want)
+		}
+	}
+}

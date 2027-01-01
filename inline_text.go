@@ -3,6 +3,7 @@ package goheadless
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -191,7 +192,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			flushSpace()
-			transformed := transformInlineTextRune(r, run.Style.TextTransform, &capitalizeNext)
+			transformed := transformInlineTextRuneAt(run.Text, offset, r, run.Style.TextTransform, &capitalizeNext)
 			if trackSource {
 				source.TextStartByte = 0
 				source.TextEndByte = len(transformed)
@@ -216,13 +217,18 @@ func isCSSInlineWhitespace(r rune) bool {
 	return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f'
 }
 
-// transformInlineTextRune applies the supported Unicode-aware CSS
+// transformInlineTextRuneAt applies the supported Unicode-aware CSS
 // text-transform modes while preserving source provenance for each input rune.
-func transformInlineTextRune(r rune, value string, capitalizeNext *bool) string {
+// Lowercasing needs neighboring characters for Greek final sigma, so inspect
+// the complete source run rather than casing each scalar in isolation.
+func transformInlineTextRuneAt(source string, offset int, r rune, value string, capitalizeNext *bool) string {
 	switch strings.ToLower(trimCSSWhitespace(value)) {
 	case "uppercase":
 		return cases.Upper(language.Und).String(string(r))
 	case "lowercase":
+		if r == '\u03a3' && isFinalGreekSigma(source, offset) {
+			return "\u03c2"
+		}
 		return cases.Lower(language.Und).String(string(r))
 	case "capitalize":
 		if unicode.IsLetter(r) {
@@ -240,4 +246,36 @@ func transformInlineTextRune(r rune, value string, capitalizeNext *bool) string 
 		}
 	}
 	return string(r)
+}
+
+func isFinalGreekSigma(source string, offset int) bool {
+	precededByCased := false
+	for i := offset; i > 0; {
+		r, size := utf8.DecodeLastRuneInString(source[:i])
+		i -= size
+		if isCaseIgnorable(r) {
+			continue
+		}
+		precededByCased = isCased(r)
+		break
+	}
+	if !precededByCased {
+		return false
+	}
+	for _, r := range source[offset+len(string('\u03a3')):] {
+		if isCaseIgnorable(r) {
+			continue
+		}
+		return !isCased(r)
+	}
+	return true
+}
+
+func isCased(r rune) bool {
+	return unicode.IsUpper(r) || unicode.IsLower(r) || unicode.IsTitle(r)
+}
+
+func isCaseIgnorable(r rune) bool {
+	return unicode.IsMark(r) || unicode.Is(unicode.Cf, r) ||
+		r == '\'' || r == '\u2019' || r == '\u00ad'
 }
