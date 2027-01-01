@@ -79221,6 +79221,7 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	for _, invalid := range []string{
 		"U+0000000-10FFFF", "U+10000-1000000", "U+10000-FFFF",
 		"U+110000-10FFFF", "U+-10FFFF", "U+10000-",
+		"U++41", "U+00+41", "U+41-+5A", "U+4+-5A",
 	} {
 		if got := parseSFNTUnicodeRanges(invalid); got != nil {
 			t.Errorf("parseSFNTUnicodeRanges(%q) = %#v, want invalid descriptor", invalid, got)
