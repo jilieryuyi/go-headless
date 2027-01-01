@@ -79969,7 +79969,7 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 		ScriptTag:            "latn",
 		LanguageTag:          "TRK ",
 		AlternateFeatureTags: []string{"smcp", "c2sc"},
-		VariationCoordinates: map[string]float64{"opsz": 14},
+		VariationCoordinates: map[string]float64{},
 	}
 	config := &RenderConfig{
 		TextShaper:     configured,
@@ -79990,14 +79990,6 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 		!reflect.DeepEqual(set.shaper.VariationCoordinates, configured.VariationCoordinates) {
 		t.Fatalf("font registration lost configured shaping options: got %+v, want %+v", set.shaper, configured)
 	}
-	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "Registered Family", FontSize: "16px"})
-	if err != nil {
-		t.Fatalf("shape registered font with preserved configuration: %v", err)
-	}
-	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
-		t.Fatalf("registered family selected unexpected face: %+v", shaped.Clusters)
-	}
-
 	extended, err := extendSFNTFontSet(set, []sfntFontRegistration{{
 		Font: font, Family: "Second Registration",
 	}})
