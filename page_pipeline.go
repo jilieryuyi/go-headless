@@ -1575,10 +1575,31 @@ type ResourceDiscovery struct {
 // ScriptResourceCheckpoint describes the resources that must be ready before
 // one parser-blocking classic script can execute. It is a plan only: navigation
 // owns fetching, cancellation, and budget enforcement.
+// cssFontFaceConditionsApply keeps font discovery and registration aligned with
+// the stylesheet conditions active for the current page viewport. Missing viewport
+// dimensions fail closed for media-qualified faces.
+func cssFontFaceConditionsApply(face CSSFontFace, viewport ...int) bool {
+	width, height := 0, 0
+	if len(viewport) >= 2 {
+		width, height = viewport[0], viewport[1]
+	}
+	if face.Media != "" {
+		if width <= 0 || height <= 0 || !stylesheetMediaAppliesForViewport(face.Media, width, height) {
+			return false
+		}
+	}
+	for _, condition := range face.Supports {
+		if !cssSupportsConditionApplies(condition) {
+			return false
+		}
+	}
+	return true
+}
+
 // discoverFontFaceResources resolves downloadable SFNT candidates in stylesheet
 // order. Local sources are left to a future platform-font provider; unsupported
 // compressed web-font formats are skipped because FontContainer accepts SFNT only.
-func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer) []sfntFontRegistration {
+func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer, viewport ...int) []sfntFontRegistration {
 	if fontURL == nil || font == nil {
 		return nil
 	}
@@ -1590,6 +1611,9 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 			continue
 		}
 		for _, face := range stylesheet.FontFaces {
+			if !cssFontFaceConditionsApply(face, viewport...) {
+				continue
+			}
 			for _, source := range face.Sources {
 				if source.URL == "" {
 					continue
@@ -1614,7 +1638,7 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 	return registrations
 }
 
-func discoverFontFaceResources(stylesheets []*StylesheetModel) []ResourceRequest {
+func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})
 	for _, stylesheet := range stylesheets {
@@ -1622,6 +1646,9 @@ func discoverFontFaceResources(stylesheets []*StylesheetModel) []ResourceRequest
 			continue
 		}
 		for _, face := range stylesheet.FontFaces {
+			if !cssFontFaceConditionsApply(face, viewport...) {
+				continue
+			}
 			for _, source := range face.Sources {
 				if source.URL == "" {
 					continue
