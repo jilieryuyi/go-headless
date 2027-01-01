@@ -82189,19 +82189,19 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		return font
 	}
 	for _, tc := range []struct {
-		name string
-		font *FontContainer
+		name                    string
+		font                    *FontContainer
 		normal, italic, oblique bool
-		angleMin, angleMax float64
+		angleMin, angleMax      float64
 	}{
 		{
-			name: "ital axis excludes upright coordinate",
-			font: makeRangeFont("ital", 1, 1, 1),
+			name:   "ital axis excludes upright coordinate",
+			font:   makeRangeFont("ital", 1, 1, 1),
 			italic: true,
 		},
 		{
-			name: "slnt axis excludes upright coordinate",
-			font: makeRangeFont("slnt", -20, -15, -10),
+			name:    "slnt axis excludes upright coordinate",
+			font:    makeRangeFont("slnt", -20, -15, -10),
 			oblique: true, angleMin: 10, angleMax: 20,
 		},
 	} {

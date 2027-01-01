@@ -6,78 +6,49 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   aa181b4e3..dd715c883  main       -> origin/main
-Updating aa181b4e3..dd715c883
+   de75b81f3..6cb2225cf  main       -> origin/main
+Updating de75b81f3..6cb2225cf
 Fast-forward
- development/2027-01-02-font-stage-4623.md | 16 ++++---------
- development/2027-01-02-font-stage-4624.md | 33 +++++++++++++++++++++++++++
- development/2027-01-02-font-stage-4625.md | 37 +++++++++++++++++++++++++++++++
- font.go                                   | 30 ++++++++++++++++++++++++-
- font_test.go                              | 25 +++++++++++++++++++++
- 5 files changed, 128 insertions(+), 13 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4624.md
- create mode 100644 development/2027-01-02-font-stage-4625.md
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font.go font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag|TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired)$' -count=1 -v -timeout=180s =====
-=== RUN   TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag
---- PASS: TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag (0.00s)
-=== RUN   TestFontContainerNamesSelectionIsIndependentOfRecordOrder
---- PASS: TestFontContainerNamesSelectionIsIndependentOfRecordOrder (0.00s)
-=== RUN   TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired
---- PASS: TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired (0.00s)
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_leading_whitespace_is_invalid
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_trailing_whitespace_is_invalid
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID
-=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID
---- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_leading_whitespace_is_invalid (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_trailing_whitespace_is_invalid (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID (0.00s)
-    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.195s
+ development/2027-01-02-font-stage-4624.md |  6 ++--
+ development/2027-01-02-font-stage-4625.md |  6 ++--
+ development/2027-01-02-font-stage-4626.md | 44 +++++++++++++++++++++++++
+ font_raster.go                            | 10 ++++++
+ font_test.go                              | 53 +++++++++++++++++++++++++++++++
+ 5 files changed, 115 insertions(+), 4 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4626.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestCSSFontStyleDescriptorParsingAndAngleMatching|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes|TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
+--- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
+=== RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
+--- PASS: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
+=== RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles
+=== RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/ital_axis_excludes_upright_coordinate
+=== RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/slnt_axis_excludes_upright_coordinate
+--- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles (0.00s)
+    --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/ital_axis_excludes_upright_coordinate (0.00s)
+    --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles/slnt_axis_excludes_upright_coordinate (0.00s)
+=== RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors
+=== RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face
+=== RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor
+=== RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor
+=== RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor
+--- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors (0.01s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.525s
 
 ===== exit 0 =====
