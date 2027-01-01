@@ -252,6 +252,11 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 	case "uppercase":
 		return cases.Upper(language.Und).String(string(r))
 	case "full-width":
+		// The Unicode width transform intentionally leaves ordinary space
+		// unchanged; CSS full-width also widens U+0020 to IDEOGRAPHIC SPACE.
+		if r == ' ' {
+			return "\\u3000"
+		}
 		return width.Widen.String(string(r))
 	case "lowercase":
 		if r == '\u03a3' && isFinalGreekSigma(source, offset) {
