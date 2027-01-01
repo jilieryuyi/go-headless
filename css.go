@@ -7718,6 +7718,7 @@ type CSSFontFaceSource struct {
 	URL    string
 	Local  string
 	Format string
+	Tech   []string
 }
 
 // CSSFontFace contains the supported descriptors from one @font-face rule.
@@ -8043,6 +8044,50 @@ func descriptorOrDefault(declarations map[string]string, name, fallback string) 
 	return fallback
 }
 
+// cssFontFaceTechHints parses an optional tech() capability hint list.
+func cssFontFaceTechHints(item, lower string) []string {
+	index := strings.Index(lower, "tech(")
+	if index < 0 {
+		return nil
+	}
+	rest := trimCSSWhitespace(item[index+len("tech("):])
+	end := strings.IndexByte(rest, ')')
+	if end < 0 {
+		return []string{"unsupported"}
+	}
+	hints := splitCSS(rest[:end], ',')
+	if len(hints) == 0 {
+		return []string{"unsupported"}
+	}
+	result := make([]string, 0, len(hints))
+	for _, hint := range hints {
+		hint = trimCSSWhitespace(hint)
+		if hint == "" {
+			return []string{"unsupported"}
+		}
+		var value string
+		if len(hint) >= 2 && (hint[0] == '"' || hint[0] == '\'') && hint[len(hint)-1] == hint[0] {
+			decoded, ok := decodeCSSString(hint[1 : len(hint)-1])
+			if !ok {
+				return []string{"unsupported"}
+			}
+			value = decoded
+		} else {
+			decoded, ok := decodeCSSIdentifier(hint)
+			if !ok {
+				return []string{"unsupported"}
+			}
+			value = decoded
+		}
+		value = strings.ToLower(strings.TrimSpace(value))
+		if value == "" {
+			return []string{"unsupported"}
+		}
+		result = append(result, value)
+	}
+	return result
+}
+
 // cssFontFaceFormatHint resolves the format() hint list for one src candidate.
 // CSS permits a comma-separated list of formats; the candidate is usable when
 // at least one listed format is supported by this SFNT decoder.
@@ -8117,8 +8162,9 @@ func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
 			continue
 		}
 		format := cssFontFaceFormatHint(item, lower)
+		tech := cssFontFaceTechHints(item, lower)
 		for _, rawURL := range urls {
-			sources = append(sources, CSSFontFaceSource{URL: rawURL, Format: format})
+			sources = append(sources, CSSFontFaceSource{URL: rawURL, Format: format, Tech: append([]string(nil), tech...)})
 		}
 	}
 	return sources
