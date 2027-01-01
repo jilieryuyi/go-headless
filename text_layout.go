@@ -245,14 +245,12 @@ func textLineAlignmentOffset(style TextStyle, contentWidth, availableWidth float
 			return 0
 		}
 		return availableWidth - contentWidth
-	case "start", "":
+	case "start", "", "justify":
 		if rtl {
 			return availableWidth - contentWidth
 		}
 		return 0
 	default:
-		// Unsupported alignment modes (including distributed justification)
-		// retain the deterministic logical-start fallback.
 		if rtl {
 			return availableWidth - contentWidth
 		}
@@ -848,6 +846,37 @@ func (b *textLineBuilder) flushHardBreak(metrics measuredTextCluster) {
 	b.endedWithHardBreak = true
 }
 
+// justifyTextLine distributes remaining inline space across interior
+// whitespace clusters. Trailing whitespace is excluded, as is the final line
+// of a paragraph (the caller invokes this only for soft-wrapped lines).
+func justifyTextLine(clusters []measuredTextCluster, availableWidth float64) {
+	width := 0.0
+	lastContent := -1
+	for i := range clusters {
+		width += clusters[i].cluster.Advance
+		if !isWordSpacingCluster(clusters[i].cluster.Text) &&
+			!isLetterSpacingIgnorableCluster(clusters[i].cluster.Text) {
+			lastContent = i
+		}
+	}
+	if lastContent < 0 || width >= availableWidth {
+		return
+	}
+	spaces := make([]int, 0)
+	for i := 0; i < lastContent; i++ {
+		if isWordSpacingCluster(clusters[i].cluster.Text) {
+			spaces = append(spaces, i)
+		}
+	}
+	if len(spaces) == 0 {
+		return
+	}
+	extra := (availableWidth - width) / float64(len(spaces))
+	for _, index := range spaces {
+		clusters[index].cluster.Advance += extra
+	}
+}
+
 func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	b.append(cluster)
 	if b.width <= b.maxWidth {
@@ -865,6 +894,13 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		b.width = 0
 		for _, item := range prefix {
 			b.width += item.cluster.Advance
+		}
+		if len(prefix) > 0 && strings.EqualFold(strings.TrimSpace(prefix[0].style.TextAlign), "justify") {
+			justifyTextLine(b.current, b.maxWidth)
+			b.width = 0
+			for _, item := range b.current {
+				b.width += item.cluster.Advance
+			}
 		}
 		b.emit(len(b.current))
 		b.current = tail

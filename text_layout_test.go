@@ -223,6 +223,38 @@ func TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries(t *testing.T) {
 	})
 }
 
+func TestBuildTextLinesJustifiesSoftWrappedLines(t *testing.T) {
+	style := TextStyle{FontSize: "10px", TextAlign: "justify"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b c": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 3},
+			{Text: " ", Advance: 1, BreakAfter: true},
+			{Text: "b", Advance: 3},
+			{Text: " ", Advance: 1, BreakAfter: true},
+			{Text: "c", Advance: 3},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b c", Style: style, AllowSoftWrap: true,
+	}}, 10, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("justified lines = %#v, want 2", lines)
+	}
+	if lines[0].Width != 10 {
+		t.Fatalf("first justified line width = %v, want 10", lines[0].Width)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 4 || spans[1].Width != 3 || spans[2].X != 6 {
+		t.Fatalf("justified spans = %#v, want expanded interior space and adjusted following x", spans)
+	}
+	if lines[1].Width != 3 || lines[1].Fragments[0].Text != "c" {
+		t.Fatalf("last paragraph line = %#v, want unexpanded final line", lines[1])
+	}
+}
+
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
