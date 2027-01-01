@@ -80030,6 +80030,36 @@ func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
 	}
 }
 
+func TestCSSFontWeightRangeCoordinatesPreserveFractions(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		min   float64
+		max   float64
+		ok    bool
+	}{
+		{"400.25", 400.25, 400.25, true},
+		{"350.5 650.75", 350.5, 650.75, true},
+		{"normal", 400, 400, true},
+		{"bold", 700, 700, true},
+		{"700.5 700.25", 0, 0, false},
+		{"0.5", 0, 0, false},
+		{"1000.1", 0, 0, false},
+		{"NaN", 0, 0, false},
+		{"400.5 500.5 600.5", 0, 0, false},
+	} {
+		minimum, maximum, ok := cssFontWeightRangeCoordinates(tc.value)
+		if minimum != tc.min || maximum != tc.max || ok != tc.ok {
+			t.Errorf("cssFontWeightRangeCoordinates(%q) = (%g, %g, %v), want (%g, %g, %v)", tc.value, minimum, maximum, ok, tc.min, tc.max, tc.ok)
+		}
+	}
+	if got := cssFontWeightRangeDistanceCoordinate(450.5, 400.25, 500.75); got != 0 {
+		t.Fatalf("fractional request inside @font-face range distance = %g, want 0", got)
+	}
+	if got := cssFontWeightRangeDistanceCoordinate(400.25, 450.5, 700.5); got != cssFontWeightDistanceCoordinate(400.25, 450.5) {
+		t.Fatalf("fractional request below @font-face range distance = %g", got)
+	}
+}
+
 func TestCSSFontWeightRangeParsingAndMatching(t *testing.T) {
 	for _, tc := range []struct {
 		value string
