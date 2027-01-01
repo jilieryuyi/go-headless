@@ -28,3 +28,22 @@
 ## Repository plan note
 
 The existing root `DEVELOPMENT_PLAN.md` is approximately 4.1 MB. Both the normal contents update and Git-blob upload attempts failed at the transport layer before producing a commit. This stage note preserves the incremental plan without truncating or replacing the existing development history. The root plan remains to be synchronized when the large-file update path is available.
+
+
+## Follow-up diagnosis — 2027-01-01
+
+The larger GVAR tuple still failed the raster comparison, but inspection identified a fixture mismatch rather than a missing production variation handoff:
+
+- The shared fvar fixture defines `wght` min=0, default=100, max=200.
+- The test used an empty CSS font-weight style. The rasterizer correctly resolves the CSS initial weight (400), then clamps it to this fixture's maximum (200).
+- The supposedly static raster therefore used the same normalized `wght=+1` instance as the explicitly varied raster (`wght=200`), making identical masks expected.
+- Direct `GlyphOutline` uses the actual fvar default (100), which is why its comparison did not expose this raster-test setup error.
+
+**Correction:** set the raster test's baseline `TextStyle.FontWeight` to `100`, matching the fixture's fvar default. The explicit rasterizer `VariationCoordinates["wght"]=200` still takes precedence for the varied render. No production behavior is changed.
+
+- [x] Correct the baseline style to match fvar default weight.
+- [ ] Run gofmt and the focused raster variation regression.
+- [ ] Run related GVAR outline/phantom metric and variation-coordinate tests.
+- [ ] Inspect all root `debug*.log` files and correlate their pulled revision with the implementation commit.
+
+**Status:** Root cause identified; test correction committed, local validation pending.
