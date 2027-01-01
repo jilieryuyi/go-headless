@@ -48,3 +48,16 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFN
 **Implementation note:** This increment aligns the Consonant and Linker values with Unicode 17.0.0. The backward scan still uses the existing generic grapheme-Extend predicate; complete InCB=Extend conformance remains a separate follow-up. Tamil conjuncts are intentionally not treated as GB9c linker cases under this Unicode property version.
 
 **Source:** Unicode 17.0.0 DerivedCoreProperties.txt, Indic_Conjunct_Break=Linker and Indic_Conjunct_Break=Consonant.
+
+
+## Unicode 17 InCB=Extend completion — 2027-01-01
+
+- [x] Replace the generic grapheme-Extend scan in GB9c with exact InCB=Extend membership.
+- [x] Generate sorted binary-search ranges from the official Unicode 17.0.0 DerivedCoreProperties.txt (source blob SHA: f327784bf3956436efeb85e213fc637d7b3c0207).
+- [x] Add checks for combining marks, spacing marks assigned InCB=Extend, Tamil virama, ZWJ, variation selectors, emoji modifiers, Linker/Consonant exclusions, and InCB=None spacing marks.
+- [ ] Run formatting, focused Indic/fallback tests, and the full local Go suite.
+- [ ] Inspect the next root debug*.log and record its exact blob SHA and tested revision.
+
+The GB9c backward scan now accepts only code points explicitly assigned InCB=Extend or InCB=Linker by Unicode 17.0.0. This avoids treating every generic grapheme extension as an Indic conjunct extension. The generated table contains 409 ranges covering 2217 code points.
+
+**Source:** Unicode 17.0.0 DerivedCoreProperties.txt, section Indic_Conjunct_Break=Extend, official source mirror unicode-org/unicodetools.
