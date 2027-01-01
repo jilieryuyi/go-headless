@@ -1364,14 +1364,12 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 				if variationErr != nil {
 					return nil, variationErr
 				}
-				if variationGlyph == 0 {
-					// A base glyph alone does not cover an explicit Unicode
-					// variation sequence. Keep searching later fallback faces
-					// for a cmap Format 14 default or non-default UVS mapping.
-					covered = false
-					break
+				// cmap format 14 only lists variation sequences that need an
+				// explicit alternate. An absent mapping means the base glyph is
+				// the default presentation, not that the face lacks coverage.
+				if variationGlyph != 0 {
+					glyph = variationGlyph
 				}
-				glyph = variationGlyph
 				i++
 			}
 			if glyph == 0 {
