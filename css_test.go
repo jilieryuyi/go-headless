@@ -32831,6 +32831,50 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	}
 }
 
+func TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier(t *testing.T) {
+	tests := []struct {
+		name, parent, child, want string
+	}{
+		{
+			name: "comma lists form cartesian intersection",
+			parent: "screen, print",
+			child: "(min-width: 800px), (orientation: landscape)",
+			want: "screen and (min-width: 800px), screen and (orientation: landscape), print and (min-width: 800px), print and (orientation: landscape)",
+		},
+		{
+			name: "only media type is normalized before intersection",
+			parent: "screen",
+			child: "only screen and (min-width: 800px)",
+			want: "screen and (min-width: 800px)",
+		},
+		{
+			name: "conflicting media types fail closed",
+			parent: "screen",
+			child: "print",
+			want: "not all",
+		},
+		{
+			name: "only cannot qualify a feature-only query",
+			parent: "screen",
+			child: "only (min-width: 800px)",
+			want: "screen and only (min-width: 800px)",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := combineCSSMediaConditions(tt.parent, tt.child); got != tt.want {
+				t.Fatalf("combineCSSMediaConditions(%q, %q) = %q, want %q", tt.parent, tt.child, got, tt.want)
+			}
+		})
+	}
+	if !stylesheetMediaAppliesForViewport(combineCSSMediaConditions("screen", "only screen and (min-width: 800px)"), 1024, 768) {
+		t.Fatal("normalized only-screen intersection should match the viewport")
+	}
+	if stylesheetMediaAppliesForViewport(combineCSSMediaConditions("screen", "only (min-width: 800px)"), 1024, 768) {
+		t.Fatal("invalid only feature-only query unexpectedly matched")
+	}
+}
+
 func TestCSSConditionsApplySharesMediaAndSupportsFiltering(t *testing.T) {
 	if !cssConditionsApply("screen and (min-width: 800px)", []string{"selector(body)"}, 1024, 768) {
 		t.Fatal("supported media and supports conditions should apply")
