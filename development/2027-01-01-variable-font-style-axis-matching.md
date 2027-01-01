@@ -25,5 +25,7 @@ The latest focused run pulled 68660a4 and passed variable weight/stretch plus th
 
 ```bash
 gofmt -w font_raster.go font_test.go
-go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetRecognizesOS2ObliqueSelectionBit)$' -count=1 -v -timeout=180s
+go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetPrefersRequestedItalicFace|TestSFNTFontSetRecognizesOS2ObliqueSelectionBit|TestSFNTFontRegistrationPreservesConfiguredShaper)
+```
+ -count=1 -v -timeout=180s
 ```
