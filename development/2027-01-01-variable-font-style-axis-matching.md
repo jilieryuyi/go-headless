@@ -57,3 +57,15 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Inspect every root `debug*.log` file and correlate the next test result with the exact source commit.
 
 **Status:** IMPLEMENTED; local validation pending. The previous root `debug.log` validates the fractional-weight increment at its parent source revision, but does not validate this fractional-stretch change. Ignore CI results.
+
+
+## Fractional CSS @font-face font-weight descriptors
+
+- [x] Parse fractional single-value and two-value `font-weight` descriptors without truncating their bounds.
+- [x] Preserve exact descriptor bounds for face-range matching while retaining integer compatibility metadata for existing face selection helpers.
+- [x] Use fractional CSS request weights when ranking descriptor ranges and preserve variable-font axis bounds as floating-point values.
+- [x] Add `TestCSSFontWeightRangeCoordinatesPreserveFractions` to the existing `font_test.go`.
+- [ ] Run gofmt and focused descriptor parsing, font-family matching, variable-axis, and fallback tests against the latest main commit.
+- [ ] Inspect every root `debug*.log` file and correlate results with the exact tested commit.
+
+**Status:** IMPLEMENTED; local validation pending. CI results are ignored.
