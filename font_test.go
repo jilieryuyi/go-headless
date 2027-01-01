@@ -79194,6 +79194,7 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 		want *FontContainer
 	}{
 		{text: "G", want: webFont},
+		{text: "G\u200c", want: webFont},
 		{text: "G\u200d", want: webFont},
 		{text: "g", want: baseFont},
 	} {
