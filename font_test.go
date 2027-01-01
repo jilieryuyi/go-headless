@@ -82168,6 +82168,59 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 			t.Fatalf("face order for style %q = %v; want %v", tc.request, order, tc.want)
 		}
 	}
+	makeRangeFont := func(tag string, minimum, defaultValue, maximum float64) *FontContainer {
+		font, parseErr := ParseFontContainer(goregular.TTF)
+		if parseErr != nil {
+			t.Fatal(parseErr)
+		}
+		fvar := make([]byte, 36)
+		binary.BigEndian.PutUint16(fvar[0:2], 1)
+		binary.BigEndian.PutUint16(fvar[4:6], 16)
+		binary.BigEndian.PutUint16(fvar[6:8], 2)
+		binary.BigEndian.PutUint16(fvar[8:10], 1)
+		binary.BigEndian.PutUint16(fvar[10:12], 20)
+		copy(fvar[16:20], tag)
+		binary.BigEndian.PutUint32(fvar[20:24], uint32(int32(minimum*65536)))
+		binary.BigEndian.PutUint32(fvar[24:28], uint32(int32(defaultValue*65536)))
+		binary.BigEndian.PutUint32(fvar[28:32], uint32(int32(maximum*65536)))
+		binary.BigEndian.PutUint16(fvar[34:36], 256)
+		font.data = append(font.data, fvar...)
+		font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+		return font
+	}
+	for _, tc := range []struct {
+		name string
+		font *FontContainer
+		normal, italic, oblique bool
+		angleMin, angleMax float64
+	}{
+		{
+			name: "ital axis excludes upright coordinate",
+			font: makeRangeFont("ital", 1, 1, 1),
+			italic: true,
+		},
+		{
+			name: "slnt axis excludes upright coordinate",
+			font: makeRangeFont("slnt", -20, -15, -10),
+			oblique: true, angleMin: 10, angleMax: 20,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			set, setErr := NewSFNTFontSet(tc.font)
+			if setErr != nil {
+				t.Fatalf("NewSFNTFontSet: %v", setErr)
+			}
+			face := set.faces[0]
+			if face.styleNormal != tc.normal || face.styleItalic != tc.italic || face.styleOblique != tc.oblique {
+				t.Fatalf("style capabilities = normal:%v italic:%v oblique:%v; want normal:%v italic:%v oblique:%v",
+					face.styleNormal, face.styleItalic, face.styleOblique, tc.normal, tc.italic, tc.oblique)
+			}
+			if face.styleAngleMin != tc.angleMin || face.styleAngleMax != tc.angleMax {
+				t.Fatalf("style angle range = %g..%g; want %g..%g", face.styleAngleMin, face.styleAngleMax, tc.angleMin, tc.angleMax)
+			}
+		})
+	}
+
 }
 
 func TestCSSRelativeFontWeightFeedsVariableWghtAxis(t *testing.T) {
