@@ -6,58 +6,43 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   458471863..dd5fa09f1  main       -> origin/main
-Updating 458471863..dd5fa09f1
+   594503886..2bbca11bd  main       -> origin/main
+Updating 594503886..2bbca11bd
 Fast-forward
- development/2027-01-02-font-stage-4588.md |  9 +++++++++
- font_raster.go                            | 25 +++++++++++++++++++++----
- font_test.go                              | 15 +++++++++++++++
- 3 files changed, 45 insertions(+), 4 deletions(-)
+ css.go                                    |  7 ++--
+ css_test.go                               | 58 +++++++++++++++++++++++++++++++
+ development/2027-01-02-font-stage-4588.md | 34 ++++++++++++++++++
+ development/2027-01-02-font-stage-4589.md | 21 +++++++++++
+ development/2027-01-02-font-stage-4590.md | 21 +++++++++++
+ font_gpos.go                              | 15 +++++++-
+ font_raster.go                            |  6 +++-
+ font_shaper.go                            | 48 +++++++++++++++++++++++--
+ font_test.go                              | 40 +++++++++++++++++++++
+ text_runs.go                              |  2 ++
+ 10 files changed, 246 insertions(+), 6 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4589.md
+ create mode 100644 development/2027-01-02-font-stage-4590.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go css_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontStretchDrivesVariableWidthAxis|TestComputedFontVariationSettingsInheritanceAndValidation|TestDocumentTextRunsPreserveTextAndComputedInheritedStyle|TestSFNTShaperGoRegularRealFont|TestSFNTRasterizer|TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines)$' -count=1 -v -timeout=180s =====
-=== RUN   TestComputedFontVariationSettingsInheritanceAndValidation
---- PASS: TestComputedFontVariationSettingsInheritanceAndValidation (0.00s)
-=== RUN   TestSFNTRasterizer
---- PASS: TestSFNTRasterizer (0.19s)
-=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
---- PASS: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
-=== RUN   TestSFNTShaperGoRegularRealFont
-=== RUN   TestSFNTShaperGoRegularRealFont/regular
-=== RUN   TestSFNTShaperGoRegularRealFont/bold
-=== RUN   TestSFNTShaperGoRegularRealFont/bold-italic
-=== RUN   TestSFNTShaperGoRegularRealFont/italic
-=== RUN   TestSFNTShaperGoRegularRealFont/medium
-=== RUN   TestSFNTShaperGoRegularRealFont/medium-italic
-=== RUN   TestSFNTShaperGoRegularRealFont/mono
-=== RUN   TestSFNTShaperGoRegularRealFont/mono-bold
-=== RUN   TestSFNTShaperGoRegularRealFont/mono-bold-italic
-=== RUN   TestSFNTShaperGoRegularRealFont/mono-italic
-=== RUN   TestSFNTShaperGoRegularRealFont/small-caps
-=== RUN   TestSFNTShaperGoRegularRealFont/small-caps-italic
---- PASS: TestSFNTShaperGoRegularRealFont (0.13s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/regular (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/bold (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/bold-italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/medium (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/medium-italic (0.03s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono-bold (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono-bold-italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono-italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/small-caps (0.02s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/small-caps-italic (0.01s)
-=== RUN   TestSFNTFontStretchDrivesVariableWidthAxis
---- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
-=== RUN   TestDocumentTextRunsPreserveTextAndComputedInheritedStyle
---- PASS: TestDocumentTextRunsPreserveTextAndComputedInheritedStyle (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	1.203s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestAutomaticOpticalSizingCoordinates|TestSFNTShaper.|TestComputedFontKerningInheritanceAndValidation|TestOpenTypeGPOS.|TestFontVariation.|TestVariableFont.)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_shaper.go:57:26: undefined: err
+.\font_shaper.go:58:5: undefined: err
+.\font_shaper.go:59:24: undefined: err
+.\css_test.go:33137:2: undefined: binary
+.\css_test.go:33138:2: undefined: binary
+.\css_test.go:33139:2: undefined: binary
+.\css_test.go:33140:2: undefined: binary
+.\css_test.go:33141:2: undefined: binary
+.\css_test.go:33143:2: undefined: binary
+.\css_test.go:33144:2: undefined: binary
+.\css_test.go:33144:2: too many errors
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
