@@ -2293,3 +2293,49 @@ func TestBuildTextLinesPreservesFontVariationMetadata(t *testing.T) {
 		t.Fatalf("layout span mutation escaped into shaper coordinates: %#v", coordinates)
 	}
 }
+
+func TestBuildTextLinesResolvesEmLetterSpacingAgainstComputedFontSize(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"abc": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4},
+			{Text: "b", Advance: 5},
+			{Text: "c", Advance: 6},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "abc",
+		Style: TextStyle{FontSize: "10px", LetterSpacing: "0.2em"},
+		AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || lines[0].Width != 17 {
+		t.Fatalf("em letter-spaced line width = %#v, want 17", lines)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 3 || spans[0].Width != 6 || spans[1].X != 6 || spans[1].Width != 7 || spans[2].X != 13 {
+		t.Fatalf("em letter-spaced source spans = %#v, want resolved 2px spacing between clusters", spans)
+	}
+}
+
+func TestBuildTextLinesResolvesEmWordSpacingAgainstComputedFontSize(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4},
+			{Text: " ", Advance: 2},
+			{Text: "b", Advance: 5},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b",
+		Style: TextStyle{FontSize: "10px", WordSpacing: "0.3em"},
+		AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || lines[0].Width != 14 {
+		t.Fatalf("em word-spaced line width = %#v, want 14", lines)
+	}
+}

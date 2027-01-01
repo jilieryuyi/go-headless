@@ -321,6 +321,35 @@ func parseTextIndent(value string, referenceWidth float64, style TextStyle) (flo
 	return layoutSignedLengthValue(value)
 }
 
+// parseTextSpacing resolves a computed spacing length. CSS font-relative em
+// values are resolved against the originating text style's computed font size;
+// the shared line builder stores all advances in CSS pixels.
+func parseTextSpacing(value string, style TextStyle) (float64, bool) {
+	value = strings.ToLower(trimCSSWhitespace(value))
+	if value == "" || value == "normal" {
+		return 0, true
+	}
+	if spacing, ok := layoutSignedLengthValue(value); ok {
+		return spacing, true
+	}
+	if strings.HasSuffix(value, "em") {
+		multiplier, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "em"))
+		if !ok {
+			return 0, false
+		}
+		fontSize, ok := layoutLengthValue(style.FontSize)
+		if !ok || fontSize <= 0 {
+			return 0, false
+		}
+		spacing := multiplier * fontSize
+		if math.IsNaN(spacing) || math.IsInf(spacing, 0) {
+			return 0, false
+		}
+		return spacing, true
+	}
+	return 0, false
+}
+
 func (b *textLineBuilder) lastBreak() int {
 	for i := len(b.current) - 1; i >= 0; i-- {
 		if b.current[i].cluster.BreakAfter {
@@ -1110,21 +1139,13 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
 			}
-			letterSpacing := 0.0
-			if value := strings.ToLower(strings.TrimSpace(item.Style.LetterSpacing)); value != "" && value != "normal" {
-				var valid bool
-				letterSpacing, valid = layoutSignedLengthValue(value)
-				if !valid || math.IsNaN(letterSpacing) || math.IsInf(letterSpacing, 0) {
-					return nil, fmt.Errorf("goheadless: invalid letter-spacing %q at inline item %d", item.Style.LetterSpacing, itemIndex)
-				}
+			letterSpacing, valid := parseTextSpacing(item.Style.LetterSpacing, item.Style)
+			if !valid {
+				return nil, fmt.Errorf("goheadless: invalid letter-spacing %q at inline item %d", item.Style.LetterSpacing, itemIndex)
 			}
-			wordSpacing := 0.0
-			if value := strings.ToLower(strings.TrimSpace(item.Style.WordSpacing)); value != "" && value != "normal" {
-				var valid bool
-				wordSpacing, valid = layoutSignedLengthValue(value)
-				if !valid || math.IsNaN(wordSpacing) || math.IsInf(wordSpacing, 0) {
-					return nil, fmt.Errorf("goheadless: invalid word-spacing %q at inline item %d", item.Style.WordSpacing, itemIndex)
-				}
+			wordSpacing, valid := parseTextSpacing(item.Style.WordSpacing, item.Style)
+			if !valid {
+				return nil, fmt.Errorf("goheadless: invalid word-spacing %q at inline item %d", item.Style.WordSpacing, itemIndex)
 			}
 			sourceOffset := 0
 			for _, cluster := range shaped.Clusters {
