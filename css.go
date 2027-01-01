@@ -8044,18 +8044,69 @@ func descriptorOrDefault(declarations map[string]string, name, fallback string) 
 	return fallback
 }
 
+// cssFontFaceFunctionArgument finds a top-level CSS function and returns its
+// raw argument. Nested functions, quoted strings, and escaped characters are
+// skipped, so text such as "tech(variations)" inside a url() is never treated
+// as a source descriptor.
+func cssFontFaceFunctionArgument(item, function string) (string, bool) {
+	depth := 0
+	var quote byte
+	for i := 0; i < len(item); i++ {
+		ch := item[i]
+		if quote != 0 {
+			if ch == '\\\\' {
+				i++
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\\\\' {
+			i++
+			continue
+		}
+		if ch == '"' || ch == '\\'' {
+			quote = ch
+			continue
+		}
+		if ch == '(' {
+			depth++
+			continue
+		}
+		if ch == ')' {
+			if depth > 0 {
+				depth--
+			}
+			continue
+		}
+		if depth != 0 || i+len(function)+1 > len(item) ||
+			!strings.EqualFold(item[i:i+len(function)], function) ||
+			item[i+len(function)] != '(' {
+			continue
+		}
+		// A function name must start at an identifier boundary.
+		if i > 0 && (isCSSNameByte(item[i-1]) || item[i-1] == '-') {
+			continue
+		}
+		start := i + len(function) + 1
+		end := findCSSFunctionEnd(item, i+len(function))
+		if end < 0 {
+			return "", false
+		}
+		return item[start:end], true
+	}
+	return "", false
+}
+
 // cssFontFaceTechHints parses an optional tech() capability hint list.
 func cssFontFaceTechHints(item, lower string) []string {
-	index := strings.Index(lower, "tech(")
-	if index < 0 {
+	argument, found := cssFontFaceFunctionArgument(item, "tech")
+	if !found {
 		return nil
 	}
-	rest := trimCSSWhitespace(item[index+len("tech("):])
-	end := strings.IndexByte(rest, ')')
-	if end < 0 {
-		return []string{"unsupported"}
-	}
-	hints := splitCSS(rest[:end], ',')
+	hints := splitCSS(argument, ',')
 	if len(hints) == 0 {
 		return []string{"unsupported"}
 	}
@@ -8092,16 +8143,11 @@ func cssFontFaceTechHints(item, lower string) []string {
 // CSS permits a comma-separated list of formats; the candidate is usable when
 // at least one listed format is supported by this SFNT decoder.
 func cssFontFaceFormatHint(item, lower string) string {
-	index := strings.Index(lower, "format(")
-	if index < 0 {
+	argument, found := cssFontFaceFunctionArgument(item, "format")
+	if !found {
 		return ""
 	}
-	rest := trimCSSWhitespace(item[index+len("format("):])
-	end := strings.IndexByte(rest, ')')
-	if end < 0 {
-		return "unsupported"
-	}
-	hints := splitCSS(rest[:end], ',')
+	hints := splitCSS(argument, ',')
 	if len(hints) == 0 {
 		return "unsupported"
 	}
