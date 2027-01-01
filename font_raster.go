@@ -679,8 +679,10 @@ func parseCSSFontVariationSettings(value string) (map[string]float64, error) {
 	if strings.EqualFold(value, "normal") {
 		return nil, nil
 	}
+	// TextStyle is also constructed directly by public callers; its zero
+	// value represents the CSS initial value (normal), not an invalid token.
 	if value == "" {
-		return nil, errors.New("goheadless: empty font-variation-settings")
+		return nil, nil
 	}
 	settings := make(map[string]float64)
 	for _, component := range splitCSS(value, ',') {
