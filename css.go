@@ -6634,6 +6634,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			!validCSSPropertyValue(property, resolved) {
 			continue
 		}
+		if property == "font-weight" {
+			resolved = resolveCSSRelativeFontWeight(resolved, values[property])
+		}
 		values[property] = resolved
 	}
 	cache[node] = values
@@ -6818,6 +6821,35 @@ func cssCustomPropertyReferences(value string) []string {
 		i = start
 	}
 	return references
+}
+
+// resolveCSSRelativeFontWeight converts CSS relative weight keywords to the
+// numeric computed value using the inherited computed weight. Keeping the
+// result numeric is important for variable-font wght axis coordinates.
+func resolveCSSRelativeFontWeight(value, inherited string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value != "bolder" && value != "lighter" {
+		return value
+	}
+	parent := cssFontWeightCoordinate(inherited)
+	if value == "bolder" {
+		switch {
+		case parent <= 350:
+			return "400"
+		case parent <= 550:
+			return "700"
+		default:
+			return "900"
+		}
+	}
+	switch {
+	case parent <= 550:
+		return "100"
+	case parent <= 750:
+		return "400"
+	default:
+		return "700"
+	}
 }
 
 func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, value string, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
