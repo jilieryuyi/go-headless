@@ -229,8 +229,8 @@ func TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine(t *testing.T) {
 		"last": {Clusters: []ShapedCluster{{Text: "last", Advance: 4}}, Ascent: 8, Descent: 2},
 	}}
 	tests := []struct {
-		name string
-		alignLast string
+		name       string
+		alignLast  string
 		wantOffset float64
 	}{
 		{name: "left", alignLast: "left", wantOffset: 0},
@@ -243,7 +243,9 @@ func TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			style := TextStyle{FontSize: "10px", TextAlign: "right", TextAlignLast: tt.alignLast}
 			lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "last", Style: style, AllowSoftWrap: true}}, 10, shaper)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(lines) != 1 || lines[0].OffsetX != tt.wantOffset {
 				t.Fatalf("final line = %#v, want offset %v", lines, tt.wantOffset)
 			}
@@ -257,7 +259,9 @@ func TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested(t *testing.T) {
 		"a b": {Clusters: []ShapedCluster{{Text: "a", Advance: 3}, {Text: " ", Advance: 1}, {Text: "b", Advance: 3}}, Ascent: 8, Descent: 2},
 	}}
 	lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true}}, 10, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != 0 {
 		t.Fatalf("text-align-last: justify line = %#v, want width 10 at start", lines)
 	}
