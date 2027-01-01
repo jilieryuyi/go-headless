@@ -291,7 +291,7 @@ func (b *textLineBuilder) currentLineAvailableWidth() float64 {
 	return width
 }
 
-func parseTextIndent(value string, referenceWidth float64) (float64, bool) {
+func parseTextIndent(value string, referenceWidth float64, style TextStyle) (float64, bool) {
 	value = strings.ToLower(strings.TrimSpace(value))
 	if value == "" || value == "0" {
 		return 0, true
@@ -302,6 +302,21 @@ func parseTextIndent(value string, referenceWidth float64) (float64, bool) {
 			return 0, false
 		}
 		return referenceWidth * percent / 100, true
+	}
+	if strings.HasSuffix(value, "em") {
+		multiplier, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "em"))
+		if !ok {
+			return 0, false
+		}
+		fontSize, ok := layoutLengthValue(style.FontSize)
+		if !ok || fontSize <= 0 {
+			return 0, false
+		}
+		indent := multiplier * fontSize
+		if math.IsNaN(indent) || math.IsInf(indent, 0) {
+			return 0, false
+		}
+		return indent, true
 	}
 	return layoutSignedLengthValue(value)
 }
@@ -1049,7 +1064,7 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	var paragraphClusters []measuredTextCluster
 	flushParagraph := func() error {
 		if len(paragraphClusters) > 0 {
-			indent, ok := parseTextIndent(paragraphClusters[0].style.TextIndent, maxWidth)
+			indent, ok := parseTextIndent(paragraphClusters[0].style.TextIndent, maxWidth, paragraphClusters[0].style)
 			if !ok || math.IsNaN(indent) || math.IsInf(indent, 0) {
 				return fmt.Errorf("goheadless: invalid text-indent %q", paragraphClusters[0].style.TextIndent)
 			}
