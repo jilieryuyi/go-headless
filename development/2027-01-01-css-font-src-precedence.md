@@ -490,3 +490,16 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 - [ ] Run the focused font-stretch tests against the correction commit before marking this production fix validated.
 
 **Status:** New font-stretch fix is synchronized and formatted, but its dedicated regression tests remain unverified. Do not treat the unrelated passing test run as validation.
+
+
+## CSS @font-face format() hint lists — 2027-01-01
+
+- [x] Reconcile the latest root `debug.log` (blob SHA `64ffad5930bec3c1d82b820e94ba5d3e9abb7ca6`): it pulled through `949465798e3ca078325851951f045c5b731f5412`, ran gofmt, and passed both dedicated CSS font-stretch tests. The prior font-stretch correction is now locally validated.
+- [x] Trace `@font-face src` parsing and SFNT source eligibility. The parser treated `format("woff2", "truetype")` as an empty format hint because it attempted to decode the entire comma-separated list as one identifier; an empty hint is accepted as an unspecified format, so valid multi-format candidates could be misclassified.
+- [x] Parse the comma-separated `format()` hint list and mark a candidate supported when at least one listed format is `truetype`, `opentype`, or `sfnt`. If all valid hints are unsupported, preserve an unsupported hint so the SFNT loader skips that candidate.
+- [x] Extend the existing `font_test.go` with coverage for supported formats after and before unsupported hints, all-unsupported lists, and case-insensitive format names. No new test file or dependency.
+- [ ] Run gofmt and the focused CSS font-src parser / SFNT source-eligibility tests against the latest `main` commit. Inspect every root `debug*.log` and correlate the test run to the exact tested SHA. Ignore CI results.
+
+**Status:** Production parser fix and regression tests committed; local validation pending. The current change only handles `format()` lists; `tech()` capability filtering remains outside this focused correction.
+
+**Commits:** `04289c13ef91b8243c39aa4e231cc4c92dbeaf0c` (parser); `7df3204a5d9cee5e093a5d43b56cc335c82770a3` (tests).
