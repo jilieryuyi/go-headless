@@ -405,3 +405,13 @@ Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21â€
 - [ ] Include `TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend` in the same local run; the latest `debug.log` selector omitted it.
 
 **Status:** Regression committed; local validation pending. No production behavior changed and no new test file was added.
+
+
+## InCB Linker integrity test compile correction â€” 2027-01-01
+
+- [x] Read root `debug.log` (blob SHA `4402f40b5c30f1468b907068e5cedb9b698403bf`): it pulled through `ee55d8d19c76a2142f23be1ebf0198d698d13192`; gofmt succeeded, but test compilation failed because the new test referenced a nonexistent `indicConjunctLinkerRanges`.
+- [x] Confirm Linker is intentionally represented by an explicit switch predicate, not a range table.
+- [x] Change the integrity regression to validate the actual Consonant and Extend range tables and explicitly enumerate all 20 Unicode 17 Linker members plus representative non-members through `isIndicConjunctLinker`.
+- [ ] Run gofmt and focused InCB / grapheme tests locally against the correction commit, including the RI-after-Extend regression.
+
+**Status:** Test compile defect corrected; local validation pending. No production behavior changed and no new test file was added.

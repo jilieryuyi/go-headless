@@ -80869,7 +80869,6 @@ func TestIndicConjunctPropertyRangesAreSortedAndSearchable(t *testing.T) {
 	}{
 		{name: "Consonant", ranges: indicConsonantRanges[:], match: isIndicConsonant},
 		{name: "Extend", ranges: indicConjunctExtendRanges[:], match: isIndicConjunctExtend},
-		{name: "Linker", ranges: indicConjunctLinkerRanges[:], match: isIndicConjunctLinker},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -80894,6 +80893,22 @@ func TestIndicConjunctPropertyRangesAreSortedAndSearchable(t *testing.T) {
 				}
 			}
 		})
+	}
+	linkers := []rune{
+		0x094d, 0x09cd, 0x0acd, 0x0b4d, 0x0c4d, 0x0d4d,
+		0x1039, 0x17d2, 0x1a60, 0x1b44, 0x1bab, 0xa9c0,
+		0xaaf6, 0x10a3f, 0x11133, 0x113d0, 0x1193e, 0x11a47,
+		0x11a99, 0x11f42,
+	}
+	for _, r := range linkers {
+		if !isIndicConjunctLinker(r) {
+			t.Errorf("U+%04X is missing from Indic_Conjunct_Break=Linker", r)
+		}
+	}
+	for _, r := range []rune{0x094c, 0x094e, 0x09cc, 0x09ce, 0x0bcd, 0x0bce, 'A'} {
+		if isIndicConjunctLinker(r) {
+			t.Errorf("U+%04X unexpectedly matched Indic_Conjunct_Break=Linker", r)
+		}
 	}
 }
 
