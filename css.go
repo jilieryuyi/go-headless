@@ -7874,14 +7874,33 @@ func parseCSSFontFaceFamilyName(value string) (string, bool) {
 
 	// The unquoted <family-name> form is one or more CSS custom identifiers.
 	// Reject CSS-wide/default keywords rather than treating them as a family.
-	fields := strings.Fields(value)
-	if len(fields) == 0 {
-		return "", false
-	}
-	parts := make([]string, 0, len(fields))
-	for _, field := range fields {
-		decoded, ok := decodeCSSIdentifier(field)
-		if !ok || !validDecodedCSSPropertyName(decoded) {
+	var parts []string
+	for i := 0; i < len(value); {
+		for i < len(value) && isCSSWhitespace(value[i]) {
+			i++
+		}
+		if i == len(value) {
+			break
+		}
+		start := i
+		for i < len(value) && !isCSSWhitespace(value[i]) {
+			if value[i] == '\\\\' {
+				next := consumeCSSEscape(value, i)
+				if next <= i+1 || next > len(value) || value[i+1] == '\\n' || value[i+1] == '\\r' || value[i+1] == '\\f' {
+					return "", false
+				}
+				i = next
+				continue
+			}
+			_, size := utf8.DecodeRuneInString(value[i:])
+			i += size
+		}
+		identifier := value[start:i]
+		if !validCSSFontFamilyIdentifier(identifier) {
+			return "", false
+		}
+		decoded, ok := decodeCSSIdentifier(identifier)
+		if !ok || decoded == "" {
 			return "", false
 		}
 		switch strings.ToLower(decoded) {
@@ -7890,7 +7909,57 @@ func parseCSSFontFaceFamilyName(value string) (string, bool) {
 		}
 		parts = append(parts, decoded)
 	}
+	if len(parts) == 0 {
+		return "", false
+	}
 	return strings.Join(parts, " "), true
+}
+
+// validCSSFontFamilyIdentifier validates the source spelling of one CSS
+// identifier. Validation must happen before escape decoding because a valid
+// escaped space becomes whitespace in the decoded family name.
+func validCSSFontFamilyIdentifier(source string) bool {
+	if source == "" {
+		return false
+	}
+	i := 0
+	if source[i] == '-' {
+		i++
+		if i == len(source) {
+			return false
+		}
+		if source[i] == '-' {
+			i++
+		} else if source[i] != '\\\\' {
+			r, size := utf8.DecodeRuneInString(source[i:])
+			if !isCSSNameStart(r) {
+				return false
+			}
+			i += size
+		}
+	} else if source[i] != '\\\\' {
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if !isCSSNameStart(r) {
+			return false
+		}
+		i += size
+	}
+	for i < len(source) {
+		if source[i] == '\\\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) || source[i+1] == '\\n' || source[i+1] == '\\r' || source[i+1] == '\\f' {
+				return false
+			}
+			i = next
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if !isCSSNameChar(r) {
+			return false
+		}
+		i += size
+	}
+	return true
 }
 
 func cssFontFaceDescriptorValueValid(property, value string) bool {
