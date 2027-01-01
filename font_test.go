@@ -80831,6 +80831,19 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if opticalExplicit["opsz"] != 18 {
 		t.Fatalf("explicit opsz coordinate was overridden: %#v", opticalExplicit)
 	}
+	settings, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontVariationSettings: `"wght" 650, 'wdth' 80, "opsz" 18`}, nil)
+	if err != nil { t.Fatal(err) }
+	if settings["wght"] != 650 || settings["wdth"] != 80 || settings["opsz"] != 18 {
+		t.Fatalf("CSS font-variation-settings not applied: %#v", settings)
+	}
+	settings, err = sfntVariationCoordinatesForStyle(font, TextStyle{FontVariationSettings: `"wght" 650`}, map[string]float64{"wght": 500})
+	if err != nil { t.Fatal(err) }
+	if settings["wght"] != 500 { t.Fatalf("explicit API coordinate lost precedence over CSS setting: %#v", settings) }
+	for _, invalid := range []string{`wght 650`, `"wght"`, `"wide" 100`, `"wght" NaN`, `"wght" 1e999`} {
+		if _, parseErr := parseCSSFontVariationSettings(invalid); parseErr == nil {
+			t.Errorf("invalid variation settings %q unexpectedly parsed", invalid)
+		}
+	}
 }
 
 func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
