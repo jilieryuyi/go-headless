@@ -79595,6 +79595,7 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	binary.BigEndian.PutUint32(fvar[20:24], 50<<16)
 	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
 	binary.BigEndian.PutUint32(fvar[28:32], 200<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256) // OpenType custom axis-name IDs start at 256.
 	font.data = append(font.data, fvar...)
 	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 
@@ -79622,5 +79623,12 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	}
 	if explicit["wdth"] != 120 {
 		t.Fatalf("explicit wdth coordinate was overridden: %#v", explicit)
+	}
+	combined, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%"}, map[string]float64{"wght": 650})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if combined["wght"] != 650 || combined["wdth"] != 75 {
+		t.Fatalf("CSS stretch did not merge with explicit non-width coordinates: %#v", combined)
 	}
 }
