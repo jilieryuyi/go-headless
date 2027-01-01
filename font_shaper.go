@@ -162,11 +162,17 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 // variable fonts that expose the OpenType opsz axis. Explicit caller coordinates
 // take precedence, and the input map is never mutated.
 func automaticOpticalSizingCoordinates(font *FontContainer, coordinates map[string]float64, fontSize float64, setting string) (map[string]float64, error) {
+	// Always return an independent map, including the early-return cases for
+	// font-optical-sizing:none and an explicitly supplied opsz coordinate.
+	result := make(map[string]float64, len(coordinates)+1)
+	for tag, value := range coordinates {
+		result[tag] = value
+	}
 	if strings.EqualFold(strings.TrimSpace(setting), "none") {
-		return coordinates, nil
+		return result, nil
 	}
 	if _, explicitlySet := coordinates["opsz"]; explicitlySet {
-		return coordinates, nil
+		return result, nil
 	}
 	axes, err := font.VariationAxes()
 	if err != nil {
@@ -181,10 +187,6 @@ func automaticOpticalSizingCoordinates(font *FontContainer, coordinates map[stri
 	}
 	if !hasOpticalSize {
 		return coordinates, nil
-	}
-	result := make(map[string]float64, len(coordinates)+1)
-	for tag, value := range coordinates {
-		result[tag] = value
 	}
 	result["opsz"] = fontSize
 	return result, nil
