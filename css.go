@@ -7823,7 +7823,7 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 		stretch = "normal"
 	}
 	face := CSSFontFace{
-		Family: decoded, Sources: parseCSSFontFaceSources(src),
+		Family: family, Sources: parseCSSFontFaceSources(src),
 		Style: style, Weight: weight, Stretch: stretch,
 		Display:      descriptorOrDefault(declarations, "font-display", "auto"),
 		UnicodeRange: unicodeRange,
