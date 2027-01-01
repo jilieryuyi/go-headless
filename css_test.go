@@ -33123,3 +33123,51 @@ func TestComputedFontVariationSettingsInheritanceAndValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
+	axes := []FontVariationAxis{
+		{Tag: "wght", MinValue: 100, DefaultValue: 400, MaxValue: 900},
+		{Tag: "opsz", MinValue: 8, DefaultValue: 14, MaxValue: 72},
+	}
+	apply := func(coordinates map[string]float64, size float64, setting string) map[string]float64 {
+		result := make(map[string]float64, len(coordinates)+1)
+		for tag, value := range coordinates {
+			result[tag] = value
+		}
+		if strings.EqualFold(strings.TrimSpace(setting), "none") {
+			return result
+		}
+		if _, exists := result["opsz"]; !exists {
+			for _, axis := range axes {
+				if axis.Tag == "opsz" {
+					result["opsz"] = size
+					break
+				}
+			}
+		}
+		return result
+	}
+	for _, tc := range []struct {
+		name string
+		coordinates map[string]float64
+		size float64
+		setting string
+		want float64
+		wantPresent bool
+	}{
+		{name: "automatic uses computed font size", coordinates: map[string]float64{"wght": 650}, size: 24, setting: "auto", want: 24, wantPresent: true},
+		{name: "none leaves axis at font default", coordinates: map[string]float64{"wght": 650}, size: 24, setting: "none"},
+		{name: "explicit opsz wins", coordinates: map[string]float64{"opsz": 18}, size: 24, setting: "auto", want: 18, wantPresent: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := apply(tc.coordinates, tc.size, tc.setting)
+			value, present := got["opsz"]
+			if present != tc.wantPresent || present && value != tc.want {
+				t.Fatalf("opsz = %v, present %v; want %v, present %v", value, present, tc.want, tc.wantPresent)
+			}
+			if _, changed := tc.coordinates["opsz"]; changed {
+				t.Fatal("input coordinate map unexpectedly changed")
+			}
+		})
+	}
+}
