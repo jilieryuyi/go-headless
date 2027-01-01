@@ -1847,13 +1847,16 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 		}
 		sort.SliceStable(matches, func(i, j int) bool {
 			a, b := s.faces[matches[i]], s.faces[matches[j]]
-			sa, sb := cssFontStyleRangeDistance(requestedStyle, a.style, a.styleAngleMin, a.styleAngleMax), cssFontStyleRangeDistance(requestedStyle, b.style, b.styleAngleMin, b.styleAngleMax)
-			if sa != sb {
-				return sa < sb
-			}
+			// CSS font matching narrows a family by stretch first, then
+			// style, and finally weight. A closer style must not override an
+			// exact stretch match.
 			wa, wb := cssFontStretchRangeDistance(stretch, a.stretchMin, a.stretchMax), cssFontStretchRangeDistance(stretch, b.stretchMin, b.stretchMax)
 			if wa != wb {
 				return wa < wb
+			}
+			sa, sb := cssFontStyleRangeDistance(requestedStyle, a.style, a.styleAngleMin, a.styleAngleMax), cssFontStyleRangeDistance(requestedStyle, b.style, b.styleAngleMin, b.styleAngleMax)
+			if sa != sb {
+				return sa < sb
 			}
 			da, db := cssFontWeightRangeDistance(weight, a.weightMin, a.weightMax), cssFontWeightRangeDistance(weight, b.weightMin, b.weightMax)
 			if da != db {
