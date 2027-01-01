@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   55be20d90..6f7631393  main       -> origin/main
-Updating 55be20d90..6f7631393
+   cbcc67858..b73ddbde5  main       -> origin/main
+Updating cbcc67858..b73ddbde5
 Fast-forward
- development/2027-01-02-font-stage-4593.md |  6 ++++--
- development/2027-01-02-font-stage-4594.md | 27 +++++++++++++++++++++++++++
- font_raster.go                            | 10 ++++++----
- font_test.go                              | 10 ++++++++++
- 4 files changed, 47 insertions(+), 6 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4594.md
+ development/2027-01-02-font-stage-4595.md | 28 +++++++++++++
+ text_layout.go                            | 34 +++++++++++++++-
+ text_layout_test.go                       | 67 +++++++++++++++++++++++++++++++
+ text_runs.go                              |  2 +
+ 4 files changed, 130 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-02-font-stage-4595.md
 
 ===== exit 0 =====
 
@@ -24,8 +24,8 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace
---- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.01s)
+--- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.603s
+ok  	github.com/jilieryuyi/go-headless	0.268s
 
 ===== exit 0 =====
