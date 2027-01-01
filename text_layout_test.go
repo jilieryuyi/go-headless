@@ -2304,7 +2304,7 @@ func TestBuildTextLinesResolvesEmLetterSpacingAgainstComputedFontSize(t *testing
 	}}
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "abc",
-		Style: TextStyle{FontSize: "10px", LetterSpacing: "0.2em"},
+		Style:         TextStyle{FontSize: "10px", LetterSpacing: "0.2em"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err != nil {
@@ -2329,7 +2329,7 @@ func TestBuildTextLinesResolvesEmWordSpacingAgainstComputedFontSize(t *testing.T
 	}}
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b",
-		Style: TextStyle{FontSize: "10px", WordSpacing: "0.3em"},
+		Style:         TextStyle{FontSize: "10px", WordSpacing: "0.3em"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err != nil {
@@ -2340,7 +2340,6 @@ func TestBuildTextLinesResolvesEmWordSpacingAgainstComputedFontSize(t *testing.T
 	}
 }
 
-
 func TestBuildTextLinesResolvesEmSpacingForZeroAndNegativeValues(t *testing.T) {
 	t.Run("negative letter spacing", func(t *testing.T) {
 		shaper := fixtureTextShaper{results: map[string]ShapedText{
@@ -2348,7 +2347,7 @@ func TestBuildTextLinesResolvesEmSpacingForZeroAndNegativeValues(t *testing.T) {
 		}}
 		lines, err := BuildTextLines([]InlineTextItem{{
 			Kind: InlineTextContent, Text: "ab",
-			Style: TextStyle{FontSize: "10px", LetterSpacing: "-0.1em"},
+			Style:         TextStyle{FontSize: "10px", LetterSpacing: "-0.1em"},
 			AllowSoftWrap: true,
 		}}, 100, shaper)
 		if err != nil {
@@ -2365,7 +2364,7 @@ func TestBuildTextLinesResolvesEmSpacingForZeroAndNegativeValues(t *testing.T) {
 		}}
 		lines, err := BuildTextLines([]InlineTextItem{{
 			Kind: InlineTextContent, Text: "ab",
-			Style: TextStyle{FontSize: "0px", LetterSpacing: "1em"},
+			Style:         TextStyle{FontSize: "0px", LetterSpacing: "1em"},
 			AllowSoftWrap: true,
 		}}, 100, shaper)
 		if err != nil {
