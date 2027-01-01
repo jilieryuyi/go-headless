@@ -28402,6 +28402,12 @@ func TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts(t *testi
 @font-face { font-family: "Configured Local Alias"; src: local("Go"), url("/fallback.ttf") format("truetype"); }
 body { font-family: "Configured Local Alias"; }
 </style><body>Go</body>`)
+		case "/local-only":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><style>
+@font-face { font-family: "Local Only Alias"; src: local("Go"); }
+body { font-family: "Local Only Alias"; }
+</style><body>Go</body>`)
 		case "/fallback.ttf":
 			remoteHits.Add(1)
 			w.Header().Set("Content-Type", "font/ttf")
@@ -28437,5 +28443,25 @@ body { font-family: "Configured Local Alias"; }
 	}
 	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
 		t.Fatalf("local() alias selected clusters %+v, want configured font %p", shaped.Clusters, font)
+	}
+
+	// A document containing only local() sources must still register them even
+	// though discovery produces no remote font requests.
+	if err := page.Navigate(context.Background(), server.URL+"/local-only"); err != nil {
+		t.Fatalf("Navigate with local-only @font-face: %v", err)
+	}
+	localOnlySet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("local-only renderer = %#v, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	localOnly, err := localOnlySet.ShapeText("Go", TextStyle{FontFamily: "Local Only Alias", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with local-only alias: %v", err)
+	}
+	if len(localOnly.Clusters) == 0 || localOnly.Clusters[0].Font != font {
+		t.Fatalf("local-only alias selected clusters %+v, want configured font %p", localOnly.Clusters, font)
+	}
+	if got := remoteHits.Load(); got != 0 {
+		t.Fatalf("remote fallback requests after local-only navigation = %d, want 0", got)
 	}
 }
