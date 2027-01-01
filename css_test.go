@@ -33073,3 +33073,25 @@ func TestCSSRelativeFontWeightComputesAgainstInheritedWeight(t *testing.T) {
 		}
 	}
 }
+
+
+func TestComputedFontVariationSettingsInheritanceAndValidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+.parent { font-variation-settings: "wght" 650, "opsz" 18; }
+.child { font-variation-settings: inherit; }
+.invalid { font-variation-settings: "wght" NaN; }
+</style></head><body><div class="parent"><span class="child"></span><span class="invalid"></span></div><span id="initial"></span></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for selector, want := range map[string]string{
+		".parent": `"wght" 650, "opsz" 18`,
+		".child": `"wght" 650, "opsz" 18`,
+		".invalid": `"wght" 650, "opsz" 18`,
+		"#initial": "normal",
+	} {
+		style, styleErr := doc.ComputedStyle(selector)
+		if styleErr != nil { t.Fatalf("ComputedStyle(%q): %v", selector, styleErr) }
+		if got, ok := style.Get("font-variation-settings"); !ok || got != want {
+			t.Errorf("ComputedStyle(%q).font-variation-settings = %q (present=%v), want %q", selector, got, ok, want)
+		}
+	}
+}
