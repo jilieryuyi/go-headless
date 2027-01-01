@@ -80011,6 +80011,57 @@ func TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic(t *testin
 	}
 }
 
+func TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ(t *testing.T) {
+	cases := []struct {
+		name string
+		text string
+		want []string
+	}{
+		{
+			name: "ordinary base with combining mark is not an emoji ZWJ prefix",
+			text: "a\u0301‍💻",
+			want: []string{"a\u0301‍", "💻"},
+		},
+		{
+			name: "emoji family sequence remains one cluster",
+			text: "👨‍👩‍👧‍👦",
+			want: []string{"👨‍👩‍👧‍👦"},
+		},
+		{
+			name: "emoji with multiple extending marks before ZWJ",
+			text: "❤️\ufe0f‍🔥",
+			want: []string{"❤️\ufe0f‍🔥"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitSFNTGraphemeClusters(tc.text)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", tc.text, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestExtendedPictographicRangesAreSortedAndSearchable(t *testing.T) {
+	for i, current := range extendedPictographicRanges {
+		if current.first > current.last {
+			t.Fatalf("range %d is inverted: %#v", i, current)
+		}
+		if i > 0 && extendedPictographicRanges[i-1].last >= current.first {
+			t.Fatalf("ranges %d and %d overlap or are unsorted: %#v, %#v",
+				i-1, i, extendedPictographicRanges[i-1], current)
+		}
+		if !isExtendedPictographic(rune(current.first)) ||
+			!isExtendedPictographic(rune(current.last)) {
+			t.Fatalf("range %d endpoints are not searchable: %#v", i, current)
+		}
+	}
+	if isExtendedPictographic(0x61) || isExtendedPictographic(0x10ffff+1) {
+		t.Fatal("non-Extended_Pictographic code point unexpectedly matched")
+	}
+}
+
 func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
