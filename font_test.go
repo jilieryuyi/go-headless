@@ -80799,6 +80799,24 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if optical["opsz"] != 12 {
 		t.Fatalf("16px font-size produced opsz=%v, want 12pt", optical["opsz"])
 	}
+	for _, tc := range []struct {
+		size string
+		want float64
+	}{
+		{size: "4px", want: 8},
+		{size: "200px", want: 72},
+	} {
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(font, TextStyle{FontSize: tc.size}, nil)
+		if coordinateErr != nil {
+			t.Fatalf("font-size %q: %v", tc.size, coordinateErr)
+		}
+		if coordinates["opsz"] != tc.want {
+			t.Errorf("font-size %q produced opsz=%v, want clamped value %v", tc.size, coordinates["opsz"], tc.want)
+		}
+	}
+	if got := textStyleFromComputed(map[string]string{"font-optical-sizing": "none"}).FontOpticalSizing; got != "none" {
+		t.Fatalf("computed font-optical-sizing was not propagated to TextStyle: %q", got)
+	}
 	opticalNone, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontSize: "16px", FontOpticalSizing: "none"}, nil)
 	if err != nil {
 		t.Fatal(err)
