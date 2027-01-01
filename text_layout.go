@@ -903,7 +903,6 @@ func isCJKJustificationCluster(text string) bool {
 	}
 	return hasBase
 }
-}
 
 func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	b.append(cluster)
