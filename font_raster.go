@@ -2314,7 +2314,14 @@ func cssFontStretchCoordinate(value string) float64 {
 	}
 	value = strings.TrimSpace(value)
 	if !strings.HasSuffix(value, "%") {
-		return 100
+		// Preserve the legacy fractional-coordinate input accepted by
+		// callers, while keeping bare integer CSS tokens from being mistaken
+		// for percentages (for example, "125" must not mean 125%).
+		parsed, err := strconv.ParseFloat(value, 64)
+		if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 || parsed == math.Trunc(parsed) {
+			return 100
+		}
+		return parsed
 	}
 	value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
 	parsed, err := strconv.ParseFloat(value, 64)
