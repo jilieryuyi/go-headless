@@ -19198,11 +19198,11 @@ func TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL(t *testing.T) 
 		Href: cssURL,
 		FontFaces: []CSSFontFace{
 			{
-				Family: "Unsupported WOFF Face",
+				Family:  "Unsupported WOFF Face",
 				Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf", Format: "woff2"}},
 			},
 			{
-				Family: "Supported SFNT Face",
+				Family:  "Supported SFNT Face",
 				Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf", Format: "truetype"}},
 			},
 		},
