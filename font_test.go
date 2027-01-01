@@ -80002,10 +80002,10 @@ func TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500(t *testing
 	}
 
 	for _, tc := range []struct {
-		name       string
-		firstWeight int
+		name         string
+		firstWeight  int
 		secondWeight int
-		want       *FontContainer
+		want         *FontContainer
 	}{
 		{name: "400 before 500", firstWeight: 400, secondWeight: 500, want: bold},
 		{name: "500 before 400", firstWeight: 500, secondWeight: 400, want: regular},
@@ -80040,21 +80040,21 @@ func TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder(t *testin
 	}
 
 	for _, tc := range []struct {
-		name         string
-		firstMin     float64
-		firstMax     float64
-		secondMin    float64
-		secondMax    float64
-		want         *FontContainer
+		name      string
+		firstMin  float64
+		firstMax  float64
+		secondMin float64
+		secondMax float64
+		want      *FontContainer
 	}{
 		{
-			name: "higher range registered first",
+			name:     "higher range registered first",
 			firstMin: 500.25, firstMax: 600,
 			secondMin: 400.25, secondMax: 449.75,
 			want: bold,
 		},
 		{
-			name: "lower range registered first",
+			name:     "lower range registered first",
 			firstMin: 400.25, firstMax: 449.75,
 			secondMin: 500.25, secondMax: 600,
 			want: regular,
@@ -81352,7 +81352,6 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSRelativeFontWeightFeedsVariableWghtAxis(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
