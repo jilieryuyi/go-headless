@@ -39,6 +39,7 @@ type Page struct {
 	pipeline                         pagePipeline
 	userAgent                        string
 	renderConfig                     RenderConfig
+	baseRenderConfig                 RenderConfig
 	unhandledPromiseRejectionHandler func(reason any)
 	document                         *Document
 	jsOwner                          *pageRuntimeOwner
