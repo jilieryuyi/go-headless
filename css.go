@@ -7671,16 +7671,18 @@ type CSSFontFace struct {
 	Stretch      string
 	Display      string
 	UnicodeRange string
+	Media        string
+	Supports     []string
 }
 
 // parseCSSFontFaces extracts @font-face rules from a stylesheet without doing
 // network I/O. Nested @media and @supports blocks are traversed; other at-rules
 // and ordinary style rules are skipped. A nesting limit protects malformed CSS.
 func parseCSSFontFaces(source string) []CSSFontFace {
-	return parseCSSFontFacesNested(source, 0)
+	return parseCSSFontFacesNested(source, 0, "", nil)
 }
 
-func parseCSSFontFacesNested(source string, depth int) []CSSFontFace {
+func parseCSSFontFacesNested(source string, depth int, activeMedia string, activeSupports []string) []CSSFontFace {
 	if depth > 16 {
 		return nil
 	}
@@ -7706,13 +7708,24 @@ func parseCSSFontFacesNested(source string, depth int) []CSSFontFace {
 			continue
 		}
 		name, _ := cssAtRuleNameToken(header)
+		condition := trimCSSWhitespace(header[len(name)+1:])
 		switch name {
 		case "font-face":
 			if face, ok := parseCSSFontFace(body); ok {
+				face.Media = activeMedia
+				face.Supports = append([]string(nil), activeSupports...)
 				faces = append(faces, face)
 			}
-		case "media", "supports":
-			faces = append(faces, parseCSSFontFacesNested(body, depth+1)...)
+		case "media":
+			if condition != "" {
+				combined := combineCSSMediaConditions(activeMedia, condition)
+				faces = append(faces, parseCSSFontFacesNested(body, depth+1, combined, activeSupports)...)
+			}
+		case "supports":
+			if condition != "" {
+				combined := append(append([]string(nil), activeSupports...), condition)
+				faces = append(faces, parseCSSFontFacesNested(body, depth+1, activeMedia, combined)...)
+			}
 		}
 	}
 	return faces
