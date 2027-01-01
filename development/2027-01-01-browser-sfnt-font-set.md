@@ -24,13 +24,13 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 
 - [x] Read the root `debug.log` and verify the recorded focused test command and compiler output.
 - [x] Fix the compile failure by adding the missing `genericFamily` metadata field to `sfntFaceInfo`; `NewSFNTFontSet` already populates this value and `fontsForStyle` already consumes it.
-- [ ] Re-run the focused font-set tests locally and provide a fresh root debug log tied to the resulting source commit.
+- [x] Re-run the focused font-set tests locally; the root debug log confirms the generic-family fix and Browser option regression passed at source revision `f9ebd5bd`.
 
 **Failure evidence:** the supplied log reported `face.genericFamily undefined` at `font_raster.go:301` and `font_raster.go:458`. The root currently contains only `debug.log` (1495 bytes; blob `fd606f1d70542cd939e89897efe7194143d459ca`); it records this compile failure and is not a passing result.
 
 **Fix commit:** `0cddcb50b78d1ec6b2f78ba4cd322404ea83ea8e` — `Fix SFNT generic family metadata field`.
 
-**Status:** IN_PROGRESS — source fix committed; focused validation pending. Ignore CI results.
+**Status:** Browser font-set configuration validated by local focused tests at `f9ebd5bd`; subsequent `ef7d68b4` contains only the corresponding gofmt normalization and debug-log update. CSS `@font-face` discovery is now IN_PROGRESS pending its own local tests. Ignore CI results.
 
 
 ## CSS @font-face discovery foundation — 2027-01-01
