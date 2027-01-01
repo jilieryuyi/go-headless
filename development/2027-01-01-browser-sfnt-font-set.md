@@ -297,3 +297,16 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Correction commit:** `80a2b6d4cdb01eca0fccd23347d78c46023b31a3`.
 
 **Status:** Fixture correction committed; local validation pending. Ignore CI results.
+
+
+## CSS font-weight variable-axis integration — 2027-01-01
+
+- [x] Map computed CSS `font-weight` to the OpenType `wght` design-space coordinate, complementing the existing `font-stretch` to `wdth` mapping.
+- [x] Clamp derived values to the axis min/max and preserve explicitly supplied `wght` and `wdth` independently.
+- [x] Extend the existing font test to cover named/numeric weights, defaults, clamping, and mixed explicit coordinates.
+- [ ] Run gofmt and focused variable-axis/CSS font matching tests locally.
+- [ ] Inspect all repository-root `debug.log` and `debug*.log` files and correlate the result with the tested commit. Ignore CI results.
+
+**Implementation:** `47a79780938bbdfe4801a22c7a105bb53515943b`.
+**Regression:** `1a3b97a733c1742da2ad0fa574f4570c864debd1`.
+**Status:** Implemented; local validation pending. The only root log fetched in this session is `debug.log` (blob `f8baad78b607a0f9dfbd2266e15ee06dd5d62379`), whose run predates these commits and contains a failure in the earlier invalid fvar test fixture. It is not validation evidence for this change.
