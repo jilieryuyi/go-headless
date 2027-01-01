@@ -552,6 +552,9 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
 		}
+		hasItalicAxis, hasSlantAxis := false, false
+		italicSupportsUpright, italicSupportsItalic := false, false
+		slantSupportsUpright, slantSupportsOblique := false, false
 		for _, axis := range axes {
 			switch axis.Tag {
 			case "wght":
@@ -571,32 +574,33 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.stretch = cssFontStretchCompatibilityValue(axis.DefaultValue)
 				}
 			case "ital":
-				// An existing static style flag must not advertise a variation
-				// that this axis cannot represent. Rebuild the normal/italic
-				// capabilities from the axis range instead of only adding flags.
-				face.styleNormal = false
-				face.styleItalic = false
-				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
-					face.styleNormal = true
-				}
-				if axis.MinValue <= 1 && axis.MaxValue >= 1 {
-					face.styleItalic = true
-				}
+				hasItalicAxis = true
+				italicSupportsUpright = axis.MinValue <= 0 && axis.MaxValue >= 0
+				italicSupportsItalic = axis.MinValue <= 1 && axis.MaxValue >= 1
 			case "slnt":
-				// As with ital, the slnt axis is authoritative for upright and
-				// oblique variants. A one-sided range must not inherit an
-				// impossible normal/oblique capability from static metadata.
-				face.styleNormal = false
-				face.styleOblique = false
-				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
-					face.styleNormal = true
-				}
-				if axis.MinValue < 0 || axis.MaxValue > 0 {
-					face.styleOblique = true
+				hasSlantAxis = true
+				slantSupportsUpright = axis.MinValue <= 0 && axis.MaxValue >= 0
+				slantSupportsOblique = axis.MinValue < 0 || axis.MaxValue > 0
+				if slantSupportsOblique {
 					face.styleAngleMin = -axis.MaxValue
 					face.styleAngleMax = -axis.MinValue
 				}
 			}
+		}
+		// A requested style must be reachable while every other style axis is
+		// held at its neutral coordinate. Evaluate capabilities after reading
+		// all axes so fvar record order cannot change the result.
+		if hasItalicAxis || hasSlantAxis {
+			face.styleNormal = (!hasItalicAxis || italicSupportsUpright) &&
+				(!hasSlantAxis || slantSupportsUpright)
+		}
+		if hasItalicAxis {
+			face.styleItalic = italicSupportsItalic &&
+				(!hasSlantAxis || slantSupportsUpright)
+		}
+		if hasSlantAxis {
+			face.styleOblique = slantSupportsOblique &&
+				(!hasItalicAxis || italicSupportsUpright)
 		}
 		if face.styleNormal {
 			face.style = "normal"
