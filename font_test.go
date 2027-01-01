@@ -81004,6 +81004,10 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 		if !isSFNTGraphemePrepend(r) {
 			t.Errorf("U+%04X must have GCB=Prepend in Unicode 17", r)
 		}
+		cluster := string(r) + "A"
+		if got := splitSFNTGraphemeClusters(cluster); !reflect.DeepEqual(got, []string{cluster}) {
+			t.Errorf("Unicode 17 Prepend U+%04X split before following letter: %#v", r, got)
+		}
 	}
 	for _, r := range []rune{0x05ff, 0x0606, 0x06dc, 0x070e, 0x0892, 0x11a3a, 'A'} {
 		if isSFNTGraphemePrepend(r) {

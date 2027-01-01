@@ -383,6 +383,15 @@ Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21â€
 - [x] Verify the latest root test log against current `main`: only `debug.log` exists (blob SHA `900b4dd67080b85bb7573e2ee9d76426ba88e4dd`); it pulled implementation commit `b63a1a55fab59dde054f27898c32f0205c37b95d`. The focused CR/LF, ZWJ, and Prepend tests passed after gofmt.
 - [x] Preserve the explicit outstanding validation note: the log command did not run `TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend`.
 - [x] Expand the existing Unicode 17 Prepend test to assert every one of the 27 code points in the property, plus representative adjacent/non-member values including U+11A3A.
-- [ ] Run gofmt and focused Unicode 17 Prepend, CR/LF, ZWJ, and RI-after-Extend tests against this test-only enhancement. Ignore CI results.
+- [x] Inspect root `debug.log` (blob SHA `12ff641021f193721596300a2f69dae3328ecc3e`): it pulled through `e4dc111ee57493625c7f04953a985312a30fe5e8`; gofmt and the focused CR/LF, ZWJ, and Unicode 17 Prepend test command passed, including all 27 membership assertions and the negative examples. The RI-after-Extend test was not in that logged regex and remains unverified.
 
 **Status:** Exhaustive property-membership regression committed; local validation pending. No new test file or dependency.
+
+
+## Verify grapheme attachment for every Unicode 17 Prepend code point â€” 2027-01-01
+
+- [x] Confirm the exhaustive 27-code-point membership test passed in root `debug.log` (blob SHA `12ff641021f193721596300a2f69dae3328ecc3e`), after pulling test commit `e4dc111ee57493625c7f04953a985312a30fe5e8`.
+- [x] Extend the same existing test loop so every listed Prepend code point is also verified to remain in the same grapheme cluster as a following ordinary letter; this checks the integrated segmentation rule, not only the property predicate.
+- [ ] Run gofmt and the focused Prepend, CR/LF, ZWJ, and RI-after-Extend regressions. The RI regression is deliberately included this time. Ignore CI results.
+
+**Status:** Integrated Prepend segmentation regression committed; local validation pending. No new test file or dependency.
