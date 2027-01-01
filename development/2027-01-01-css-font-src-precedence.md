@@ -448,3 +448,15 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 **Status:** Production fix and focused regression committed; local validation pending.
 
 **Commits:** `80b8c258a7e33c1f799a37cbfb6fcc8fd6e2c877` (production); `ad36f9bccbc3b343febd06ad6483e295c0dd5df6` (regression).
+
+
+## Unicode variation-sequence fallback coverage — 2027-01-01
+
+- [x] Trace the cmap Format 14 lookup through `SelectSFNTFont`: an unsupported variation sequence returned glyph ID zero, but the fallback selector silently retained the base character's ordinary cmap glyph and accepted the face.
+- [x] Require an explicit cmap Format 14 default or non-default mapping whenever a base character is followed by a Unicode variation selector; continue searching later fallback faces when no mapping exists.
+- [x] Extend the existing `TestFontCmap14MapsDefaultAndNonDefaultVariationSequences` in `font_test.go`: a base-only face must lose to a later face with the requested non-default UVS mapping, and an unsupported sequence must not be accepted by either face.
+- [ ] Run gofmt and the focused cmap Format 14 / font fallback tests locally against the latest `main` commit. Inspect all root `debug.log` and `debug*.log` files and correlate the result to the exact commit. Ignore CI results.
+
+**Status:** Production fix and regression committed; local validation pending. No new test file or dependency.
+
+**Commits:** `50575009a6e1eb12fae068d71f22a31b5b998fd2` (production); `cdeca0e0291d0eb5e21a3c185618839d62a97566` (regression); `896906a5fd7e3e18499b7230bf4914b72e4c785c` (test literal correction).
