@@ -135,7 +135,17 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [x] Preserve `unicode-range` when mapping downloaded font URLs to CSS face registrations, including distinct aliases sharing a URL.
 - [x] Parse CSS single-codepoint, inclusive-range, and trailing-wildcard unicode-range forms with scalar-bound validation.
 - [x] Filter per-grapheme font candidates against each registered face's unicode-range before cmap coverage selection; unrestricted fallback faces remain eligible.
-- [x] Add focused fallback-selection and parser regressions to the existing `font_test.go`.
+- [x] Add focused fallback-selection/parser regressions to the existing `font_test.go` and verify descriptor propagation in `page_pipeline_test.go`.
 - [ ] Run gofmt and the focused unicode-range/font registration tests locally; verify the next root debug log is based on this commit.
 
 **Status:** IN_PROGRESS — implementation committed; local validation pending. Malformed/empty unicode-range descriptors currently degrade to unrestricted matching rather than rejecting an otherwise valid downloaded font. Ignore CI results.
+
+**Implementation commits:**
+- `96d53663ca92197d242ac9a5fc20fefe09bdc7d7` — filter SFNT fallback candidates by CSS unicode-range.
+- `be8c80c07e8eacd6f750a6bf882c1326e7ff5a05` — preserve unicode-range in navigation registrations.
+- `9dba4bdfc5609385639e2ee79b3d637c3ccd982f` — test per-grapheme Unicode fallback.
+- `deaf29c5ed40c0ede86a95e7127a2107d931454b` — record unicode-range implementation.
+- `2540779f9f497abe3f1c33f32980c9fc9e539ae6` — harden fallback regression assertions.
+- `f9fb657a87289bb17879c1c2f1a3764a322dc418` — test descriptor propagation from stylesheet to registration.
+
+**Current main HEAD before this plan update:** `f9fb657a87289bb17879c1c2f1a3764a322dc418`.
