@@ -80901,7 +80901,6 @@ func TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace(t *testing.T
 	}
 }
 
-
 func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
