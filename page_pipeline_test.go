@@ -28544,7 +28544,6 @@ body { font-family: "URL Then Local Alias"; }
 	}
 }
 
-
 func TestFontFaceLocalRegistrationPreservesUnicodeRange(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
@@ -28563,7 +28562,7 @@ func TestFontFaceLocalRegistrationPreservesUnicodeRange(t *testing.T) {
 		FontFaces: []CSSFontFace{{
 			Family: "Local Range Alias", Style: "normal", Weight: "400",
 			UnicodeRange: "U+0041-005A",
-			Sources: []CSSFontFaceSource{{Local: "Go"}},
+			Sources:      []CSSFontFaceSource{{Local: "Go"}},
 		}},
 	}}
 
