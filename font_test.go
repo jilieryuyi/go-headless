@@ -82972,7 +82972,11 @@ func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 		{name: "format one US English", platform: 3, language: 0x8001, format: 1, languageTags: []string{"fr-FR", "en-US"}, want: 8},
 		{name: "format one US English with script", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-Latn-US"}, want: 8},
 		{name: "format one US English with extension", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-US-u-ca-gregory"}, want: 8},
+
 		{name: "format one private-use US token is not region", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-x-US"}, want: 4},
+		{name: "format one region after script and extension", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-Latn-US-u-ca-gregory"}, want: 8},
+		{name: "format one malformed repeated separator", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en--US"}, want: 0},
+		{name: "format one malformed underscore separator", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en_US"}, want: 0},
 		{name: "format one British English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"en-GB"}, want: 4},
 		{name: "format one Australian English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"EN-au"}, want: 4},
 		{name: "format one non-English", platform: 3, language: 0x8000, format: 1, languageTags: []string{"fr-FR"}, want: 0},
