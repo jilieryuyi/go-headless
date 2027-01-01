@@ -28323,7 +28323,7 @@ func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
 	face, ok := parseCSSFontFace(`font-family: "Valid Web Family";
 		font-family: unquoted-family;
 		src: url("/fonts/valid.ttf") format("truetype");
-		src: url(
+		src: local(unquoted);
 		font-style: italic;
 		font-style: diagonal;
 		font-weight: 700;
