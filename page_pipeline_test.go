@@ -28359,6 +28359,8 @@ func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
 		{name: "single identifier", value: "OpenSans", want: "OpenSans"},
 		{name: "multiple identifiers", value: "Open Sans", want: "Open Sans"},
 		{name: "hyphenated identifiers", value: "Source-Sans Pro", want: "Source-Sans Pro"},
+		{name: "escaped literal space", value: "Open\\\\ Sans", want: "Open Sans"},
+		{name: "hex escaped space", value: "Open\\\\20 Sans", want: "Open Sans"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			face, ok := parseCSSFontFace("font-family: " + tc.value + "; src: url(/fonts/test.ttf);")
