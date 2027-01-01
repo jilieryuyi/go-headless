@@ -402,3 +402,15 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - `5b63a980eb50084220f8b65d2728ebc6b3bd11f0` — add extended grapheme fallback regressions.
 
 **Status:** Implementation and tests committed; local validation pending. This remains a targeted subset of Unicode extended-grapheme rules, not a claim of full UAX #29 conformance. Ignore CI results.
+
+
+## GVAR implicit all-points fixture correction — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` and correlate its pulled source revision with `main`.
+- [x] Trace the repeated GVAR packed-delta failures to the shared all-points test fixture.
+- [x] Correct the fixture to omit a point-number count when neither shared nor private point numbers are present; in this form the tuple implicitly addresses every outline and phantom point, and the payload starts directly with X deltas.
+- [ ] Run gofmt, the focused phantom-point/composite GVAR tests, grapheme fallback tests, and the full suite; inspect a fresh root debug log.
+- [ ] Ignore CI results.
+
+**Test fixture correction commit:** 8a2bbbfab9e8fdd9e4fd003f0353f18294996e40.
+**Status:** Fixture correction committed; local validation pending. This is a test-data fix, not a production GVAR behavior change.
