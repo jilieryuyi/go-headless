@@ -80240,9 +80240,11 @@ func TestSFNTGraphemeFallbackDoesNotApplyGB9cToTamilVirama(t *testing.T) {
 	}
 }
 
-
 func TestIndicConjunctExtendUsesUnicode17Property(t *testing.T) {
-	tests := []struct { r rune; want bool }{
+	tests := []struct {
+		r    rune
+		want bool
+	}{
 		{0x0300, true}, {0x093c, true}, {0x09be, true},
 		{0x0bcd, true}, {0x200d, true}, {0xfe0f, true},
 		{0x1f3fb, true}, {0x0905, false}, {0x094d, false},
