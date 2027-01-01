@@ -110,38 +110,38 @@ type FontNames struct {
 // Names reads typographic family/subfamily names (name IDs 16/17), falling
 // back to legacy IDs 1/2, and the PostScript name (ID 6). It validates all
 // table offsets before decoding.
-func fontNameLanguagePreference(platform, language, format uint16, languageTags []string) (int, error) {
-	if format == 1 && language >= 0x8000 {
-		languageTagIndex := int(language - 0x8000)
+func fontNameLanguagePreference(platform, languageID, format uint16, languageTags []string) (int, error) {
+	if format == 1 && languageID >= 0x8000 {
+		languageTagIndex := int(languageID - 0x8000)
 		if languageTagIndex >= len(languageTags) {
-			return 0, errors.New("goheadless: name record references missing language tag")
+			return 0, errors.New("goheadless: name record references missing languageID tag")
 		}
 		tag, parseErr := language.Parse(strings.TrimSpace(languageTags[languageTagIndex]))
 		if parseErr != nil {
 			// Invalid BCP 47 tags are not useful locale preferences. Keep
-			// the record eligible at the neutral language rank.
+			// the record eligible at the neutral languageID rank.
 			return 0, nil
 		}
 		base, _ := tag.Base()
 		if base.String() != "en" {
 			return 0, nil
 		}
-		// The language package handles script, extension, and private-use
+		// The languageID package handles script, extension, and private-use
 		// subtags, so only an actual parsed region can receive US priority.
 		if tag.Region().String() == "US" {
 			return 8, nil
 		}
 		return 4, nil
 	}
-	// Macintosh name records use language ID 0 for English.
-	if platform == 1 && language == 0 {
+	// Macintosh name records use languageID ID 0 for English.
+	if platform == 1 && languageID == 0 {
 		return 4, nil
 	}
-	// Windows LANGID stores the primary language in the low ten bits.
+	// Windows LANGID stores the primary languageID in the low ten bits.
 	// The same numeric values on Unicode and Macintosh records are not
-	// Windows language identifiers and must not affect their preference.
-	if platform == 3 && language&0x03ff == 0x0009 {
-		if language == 0x0409 {
+	// Windows languageID identifiers and must not affect their preference.
+	if platform == 3 && languageID&0x03ff == 0x0009 {
+		if languageID == 0x0409 {
 			return 8, nil
 		}
 		return 4, nil
