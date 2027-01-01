@@ -28101,3 +28101,52 @@ body { font-family: "Fallback After Decode Failure"; }
 		t.Fatalf("fallback font source request count = %d, want 1 after first source decode fails", got)
 	}
 }
+
+// TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure verifies that a
+// non-success HTTP response for an earlier src candidate leaves later sources
+// eligible during navigation.
+func TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure(t *testing.T) {
+	var failedHits, fallbackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+@font-face {
+	font-family: "Fallback After HTTP Failure";
+	src: url("/unavailable.ttf") format("truetype"), url("/fallback.ttf") format("truetype");
+}
+body { font-family: "Fallback After HTTP Failure"; }
+</style></head><body>font source fallback</body></html>`)
+		case "/unavailable.ttf":
+			failedHits.Add(1)
+			http.Error(w, "font temporarily unavailable", http.StatusServiceUnavailable)
+		case "/fallback.ttf":
+			fallbackHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := failedHits.Load(); got != 1 {
+		t.Fatalf("unavailable font source request count = %d, want 1", got)
+	}
+	if got := fallbackHits.Load(); got != 1 {
+		t.Fatalf("fallback font source request count = %d, want 1 after HTTP failure", got)
+	}
+}

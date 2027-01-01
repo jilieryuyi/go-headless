@@ -74,3 +74,17 @@ Implementation detail: font requests remain in stylesheet/source order and are s
 gofmt -w page_pipeline.go page.go page_pipeline_test.go
 go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s
 ```
+
+## Latest user validation feedback — 2027-01-01
+
+- [x] Read root `debug.log` (blob `fef9171bf507438fed7c7fa3bc544d537643ac4d`). It pulls through `b2e55b9f1a40c3e12d34a741846370acc1f11aeb`; gofmt succeeded and the selected font-face unit tests passed.
+- [x] Confirmed the log's selector omitted both navigation-level tests: `TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource` and `TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure`. Their status remains unverified by this log.
+- [x] Add `TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure` to the existing `page_pipeline_test.go`, covering a 503 response followed by a valid font candidate.
+- [ ] Run all three navigation integration tests together with the focused font-face tests against the current main commit.
+
+## Next local validation
+
+```bash
+gofmt -w page_pipeline.go page.go page_pipeline_test.go
+go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s
+```
