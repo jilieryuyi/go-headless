@@ -32825,7 +32825,7 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	if faces[1].Family != "Example CJK" || faces[1].Stretch != "75% 125%" ||
 		faces[1].Media != "screen" || faces[2].Family != "Color" ||
 		len(faces[2].Supports) != 1 || faces[2].Supports[0] != "(font-tech(color-COLRv1))" ||
-		faces[3].Family != "Nested" || faces[3].Media != "(screen) and ((min-width: 800px))" ||
+		faces[3].Family != "Nested" || faces[3].Media != "screen and (min-width: 800px)" ||
 		len(faces[3].Supports) != 1 || faces[3].Supports[0] != "selector(body)" {
 		t.Fatalf("nested font faces lost conditional context: %#v", faces[1:])
 	}
