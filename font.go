@@ -105,6 +105,35 @@ type FontNames struct {
 // Names reads typographic family/subfamily names (name IDs 16/17), falling
 // back to legacy IDs 1/2, and the PostScript name (ID 6). It validates all
 // table offsets before decoding.
+func fontNameLanguagePreference(language, format uint16, languageTags []string) (int, error) {
+	if format == 1 && language >= 0x8000 {
+		languageTagIndex := int(language - 0x8000)
+		if languageTagIndex >= len(languageTags) {
+			return 0, errors.New("goheadless: name record references missing language tag")
+		}
+		tag := strings.TrimSpace(languageTags[languageTagIndex])
+		if strings.EqualFold(tag, "en-US") {
+			return 8, nil
+		}
+		if separator := strings.IndexByte(tag, '-'); separator >= 0 {
+			tag = tag[:separator]
+		}
+		if strings.EqualFold(tag, "en") {
+			return 4, nil
+		}
+		return 0, nil
+	}
+	// Windows LANGID stores the primary language in the low ten bits.
+	// English regional variants share primary language ID 0x09.
+	if language&0x03ff == 0x0009 {
+		if language == 0x0409 {
+			return 8, nil
+		}
+		return 4, nil
+	}
+	return 0, nil
+}
+
 func (f *FontContainer) Names() (FontNames, error) {
 	var names FontNames
 	table, ok := f.Table("name")
@@ -214,20 +243,14 @@ func (f *FontContainer) Names() (FontNames, error) {
 			rank = 1
 		}
 		language := binary.BigEndian.Uint16(record[4:6])
-		// Language preference must outrank platform preference. In particular,
-		// an en-US name on a lower-ranked platform must beat a non-English
-		// Windows record, rather than tying it at the platform rank.
-		if language == 0x0409 {
-			rank += 4
-		} else if format == 1 && language >= 0x8000 {
-			languageTagIndex := int(language - 0x8000)
-			if languageTagIndex >= len(languageTags) {
-				return names, errors.New("goheadless: name record references missing language tag")
-			}
-			if strings.EqualFold(languageTags[languageTagIndex], "en-US") {
-				rank += 4
-			}
+		// Language preference must outrank platform preference. Prefer US
+		// English when available, but retain other English locales as a
+		// fallback instead of treating them as unrelated languages.
+		languageRank, err := fontNameLanguagePreference(language, format, languageTags)
+		if err != nil {
+			return names, err
 		}
+		rank += languageRank
 		if rank > best[nameID] {
 			best[nameID] = rank
 			values[nameID] = decoded
