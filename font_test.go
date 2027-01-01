@@ -80854,6 +80854,34 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if settings["wght"] != 500 {
 		t.Fatalf("explicit API coordinate lost precedence over CSS setting: %#v", settings)
 	}
+
+	// The public single-face shaper must consume the same computed CSS
+	// variation settings as SFNTFontSet, and expose the exact face instance
+	// on each shaped cluster for downstream rasterization.
+	explicitCoordinates := map[string]float64{"wght": 500}
+	directShaped, err := (SFNTShaper{Font: font, VariationCoordinates: explicitCoordinates}).ShapeText("A", TextStyle{
+		FontSize: "16px", FontVariationSettings: `"wght" 650, "wdth" 80`,
+	})
+	if err != nil {
+		t.Fatalf("direct SFNT shaping rejected CSS font-variation-settings: %v", err)
+	}
+	if len(directShaped.Clusters) != 1 {
+		t.Fatalf("direct SFNT shaping returned %d clusters, want 1", len(directShaped.Clusters))
+	}
+	directCluster := directShaped.Clusters[0]
+	if directCluster.Font != font || directCluster.VariationCoordinates["wght"] != 500 ||
+		directCluster.VariationCoordinates["wdth"] != 80 || directCluster.VariationCoordinates["opsz"] != 12 {
+		t.Fatalf("direct SFNT cluster did not preserve effective face coordinates: %+v", directCluster)
+	}
+	if len(explicitCoordinates) != 1 || explicitCoordinates["wght"] != 500 {
+		t.Fatalf("direct SFNT shaping mutated caller coordinates: %#v", explicitCoordinates)
+	}
+	if _, err := (SFNTShaper{Font: font}).ShapeText("A", TextStyle{
+		FontSize: "16px", FontVariationSettings: `"wght" NaN`,
+	}); err == nil {
+		t.Fatal("direct SFNT shaping accepted invalid CSS font-variation-settings")
+	}
+
 	settings, err = sfntVariationCoordinatesForStyle(font, TextStyle{FontVariationSettings: `"ABCD" 90, "wght" 675`}, nil)
 	if err != nil {
 		t.Fatalf("unsupported CSS variation axis should be ignored: %v", err)
