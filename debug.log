@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   112519df4..f10c044bb  main       -> origin/main
-Updating 112519df4..f10c044bb
+   51a06a370..7dd7573e3  main       -> origin/main
+Updating 51a06a370..7dd7573e3
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 8 ++++++++
- page_pipeline_test.go                             | 2 +-
- 2 files changed, 9 insertions(+), 1 deletion(-)
+ development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
+ page_pipeline_test.go                             | 15 +++++++++++++++
+ 2 files changed, 25 insertions(+)
 
 ===== exit 0 =====
 
@@ -19,7 +19,11 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline.go page_pipeline_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigate.FontFace.|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
 --- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
@@ -31,20 +35,18 @@ Fast-forward
 === RUN   TestFontFaceRegistrationsPreserveUnicodeRange
 --- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
---- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.01s)
+--- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
 === RUN   TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource
---- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.10s)
+--- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.03s)
 === RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
 --- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
 === RUN   TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder
 --- PASS: TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder (0.00s)
 === RUN   TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration
 --- PASS: TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration (0.00s)
-=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure (0.01s)
-=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure (0.00s)
+=== RUN   TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder
+--- PASS: TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.608s
+ok  	github.com/jilieryuyi/go-headless	0.417s
 
 ===== exit 0 =====
