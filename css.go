@@ -298,21 +298,36 @@ func parseCSSSupportsCondition(condition string) (parsed, supported bool) {
 		}
 		return true, result
 	}
-	if len(condition) > 4 && asciiLower(condition[:4]) == "not " {
-		operand := trimCSSWhitespace(condition[4:])
-		if operand == "" {
-			return false, false
+	if keywordEnd := cssSupportsKeywordEnd(condition); keywordEnd > 0 {
+		keyword, ok := decodeCSSIdentifier(condition[:keywordEnd])
+		if ok && asciiLower(keyword) == "not" {
+			operand := trimCSSWhitespace(condition[keywordEnd:])
+			if operand == "" {
+				return false, false
+			}
+			operandParsed, operandSupported := parseCSSSupportsCondition(operand)
+			if !operandParsed {
+				return false, false
+			}
+			return true, !operandSupported
 		}
-		operandParsed, operandSupported := parseCSSSupportsCondition(operand)
-		if !operandParsed {
-			return false, false
-		}
-		return true, !operandSupported
 	}
 	if selectorParsed, selectorSupported := parseCSSSupportsSelectorCondition(condition); selectorParsed {
 		return true, selectorSupported
 	}
 	return parseCSSSupportsDeclarationCondition(condition)
+}
+
+// cssSupportsKeywordEnd returns the first CSS-whitespace boundary after a
+// leading identifier. Supports boolean keywords are case-insensitive and may
+// be separated from their operand by any CSS whitespace, not only a space.
+func cssSupportsKeywordEnd(condition string) int {
+	for i := 0; i < len(condition); i++ {
+		if isCSSWhitespace(condition[i]) {
+			return i
+		}
+	}
+	return 0
 }
 
 // parseCSSSupportsSelectorCondition validates selector() against the selector
