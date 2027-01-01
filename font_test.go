@@ -79592,6 +79592,7 @@ func TestCSSFontWeightRangeParsingAndMatching(t *testing.T) {
 		{"0", 0, 0, false},
 		{"1001", 0, 0, false},
 		{"bolder", 0, 0, false},
+		{"normal bold", 0, 0, false},
 		{"300 500 700", 0, 0, false},
 	} {
 		minimum, maximum, ok := cssFontWeightRange(tc.value)
