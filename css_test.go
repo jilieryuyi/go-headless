@@ -32942,6 +32942,29 @@ func TestCSSFontFaceExtractionAcceptsSingleQuotedStrings(t *testing.T) {
 	}
 }
 
+func TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues(t *testing.T) {
+	face, ok := parseCSSFontFace(`font-family: "Invalid Descriptor Face";
+		src: url("face.ttf");
+		font-style: oblique 120deg;
+		font-weight: 900 400;
+		font-stretch: 0%;`)
+	if !ok {
+		t.Fatal("invalid optional matching descriptors should not discard an otherwise valid @font-face")
+	}
+	if face.Style != "normal" || face.Weight != "normal" || face.Stretch != "normal" {
+		t.Fatalf("invalid descriptors did not fall back to CSS initial values: %#v", face)
+	}
+
+	face, ok = parseCSSFontFace(`font-family: "Valid Descriptor Face";
+		src: url("face.ttf");
+		font-style: oblique -10deg 20deg;
+		font-weight: 300 700;
+		font-stretch: 75% 125%;`)
+	if !ok || face.Style != "oblique -10deg 20deg" || face.Weight != "300 700" || face.Stretch != "75% 125%" {
+		t.Fatalf("valid range descriptors were not preserved: %#v, ok=%t", face, ok)
+	}
+}
+
 func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
 	model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(),
 		`@font-face { font-family: "Processor Face"; src: url("face.woff2") format("woff2"); }`, nil)

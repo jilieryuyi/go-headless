@@ -322,21 +322,41 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		if family := normalizeCSSFontFamilyName(registration.Family); family != "" {
 			face.family = family
 		}
-		if style, angleMin, angleMax, ok := parseCSSFontStyleDescriptor(registration.Style); ok {
-			face.style = style
-			face.styleAngleMin = angleMin
-			face.styleAngleMax = angleMax
+		styleDescriptor := strings.TrimSpace(registration.Style)
+		if styleDescriptor == "" {
+			styleDescriptor = "normal"
 		}
-		if weightMin, weightMax, ok := cssFontWeightRange(registration.Weight); ok {
-			face.weightMin = weightMin
-			face.weightMax = weightMax
-			face.weight = weightMin + (weightMax-weightMin)/2
+		style, angleMin, angleMax, valid := parseCSSFontStyleDescriptor(styleDescriptor)
+		if !valid {
+			return nil, fmt.Errorf("goheadless: invalid CSS font-style descriptor %q", registration.Style)
 		}
-		if stretchMin, stretchMax, ok := cssFontStretchRange(registration.Stretch); ok {
-			face.stretchMin = stretchMin
-			face.stretchMax = stretchMax
-			face.stretch = stretchMin + (stretchMax-stretchMin)/2
+		face.style = style
+		face.styleAngleMin = angleMin
+		face.styleAngleMax = angleMax
+
+		weightDescriptor := strings.TrimSpace(registration.Weight)
+		if weightDescriptor == "" {
+			weightDescriptor = "normal"
 		}
+		weightMin, weightMax, valid := cssFontWeightRange(weightDescriptor)
+		if !valid {
+			return nil, fmt.Errorf("goheadless: invalid CSS font-weight descriptor %q", registration.Weight)
+		}
+		face.weightMin = weightMin
+		face.weightMax = weightMax
+		face.weight = weightMin + (weightMax-weightMin)/2
+
+		stretchDescriptor := strings.TrimSpace(registration.Stretch)
+		if stretchDescriptor == "" {
+			stretchDescriptor = "normal"
+		}
+		stretchMin, stretchMax, valid := cssFontStretchRange(stretchDescriptor)
+		if !valid {
+			return nil, fmt.Errorf("goheadless: invalid CSS font-stretch descriptor %q", registration.Stretch)
+		}
+		face.stretchMin = stretchMin
+		face.stretchMax = stretchMax
+		face.stretch = stretchMin + (stretchMax-stretchMin)/2
 		if descriptor := strings.TrimSpace(registration.UnicodeRange); descriptor != "" {
 			ranges, valid := parseSFNTUnicodeRangesWithValidity(descriptor)
 			if !valid {

@@ -7779,12 +7779,25 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 			return CSSFontFace{}, false
 		}
 	}
+	// Invalid matching descriptors are ignored independently, leaving the
+	// CSS @font-face initial values in effect rather than inheriting the
+	// downloaded font's intrinsic style, weight, or width metadata.
+	style := descriptorOrDefault(declarations, "font-style", "normal")
+	if _, _, _, valid := parseCSSFontStyleDescriptor(style); !valid {
+		style = "normal"
+	}
+	weight := descriptorOrDefault(declarations, "font-weight", "normal")
+	if _, _, valid := cssFontWeightRange(weight); !valid {
+		weight = "normal"
+	}
+	stretch := descriptorOrDefault(declarations, "font-stretch", "normal")
+	if _, _, valid := cssFontStretchRange(stretch); !valid {
+		stretch = "normal"
+	}
 	face := CSSFontFace{
 		Family: decoded, Sources: parseCSSFontFaceSources(src),
-		Style:        descriptorOrDefault(declarations, "font-style", "normal"),
-		Weight:       descriptorOrDefault(declarations, "font-weight", "normal"),
-		Stretch:      descriptorOrDefault(declarations, "font-stretch", "normal"),
-		Display:      descriptorOrDefault(declarations, "font-display", "auto"),
+		Style: style, Weight: weight, Stretch: stretch,
+		Display: descriptorOrDefault(declarations, "font-display", "auto"),
 		UnicodeRange: unicodeRange,
 	}
 	if len(face.Sources) == 0 {

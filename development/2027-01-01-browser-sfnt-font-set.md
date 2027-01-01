@@ -450,3 +450,16 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 
 - [x] Normalize the regression test's explanatory comment formatting after reviewing the committed source.
 **Formatting follow-up:** eb2610a30744f1bbefb495ea629348fba8c68bca.
+
+
+## CSS @font-face matching-descriptor defaults and validation — 2027-01-01
+
+- [x] Verify the latest root `debug.log` (blob `3b146a47ddd06cc7e7f821e43af57c7db49c5338`): the local unicode-range regression, formatting, and `go vet` passed after pulling `1ff244ed`.
+- [x] Make invalid `font-style`, `font-weight`, and `font-stretch` descriptors fall back independently to the CSS @font-face initial values instead of silently inheriting the SFNT file's intrinsic metadata.
+- [x] Make internal SFNT face registration apply explicit CSS initial values for omitted descriptors and return an error for malformed registration metadata.
+- [x] Extend existing `css_test.go` and `font_test.go`; no new test file or dependency.
+- [ ] Run gofmt and the focused CSS descriptor / SFNT registration tests locally.
+- [ ] Run related font matching, variable-axis, and navigation font-registration regressions; inspect the next root `debug*.log` and correlate it with the exact source commit.
+- [ ] Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. This closes a mismatch where an omitted or invalid @font-face descriptor could accidentally inherit bold/italic/condensed metadata from the downloaded font binary, contrary to CSS face descriptor defaults.

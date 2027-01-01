@@ -79308,6 +79308,39 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	}
 }
 
+func TestSFNTFontRegistrationUsesCSSInitialDescriptors(t *testing.T) {
+	intrinsicallyBoldItalic, err := ParseFontContainer(gobolditalic.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Bold Italic): %v", err)
+	}
+	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: intrinsicallyBoldItalic, Family: "Default Descriptor Face",
+	}})
+	if err != nil {
+		t.Fatalf("register face with omitted descriptors: %v", err)
+	}
+	face := set.faces[0]
+	if face.style != "normal" || face.weightMin != 400 || face.weightMax != 400 ||
+		face.stretchMin != 200 || face.stretchMax != 200 {
+		t.Fatalf("omitted @font-face descriptors inherited intrinsic font metadata: %#v", face)
+	}
+
+	for _, tc := range []struct {
+		name         string
+		registration sfntFontRegistration
+	}{
+		{name: "font-style", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Style: "italic 12deg"}},
+		{name: "font-weight", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Weight: "900 400"}},
+		{name: "font-stretch", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Stretch: "0%"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := extendSFNTFontSet(nil, []sfntFontRegistration{tc.registration}); err == nil {
+				t.Fatalf("registration accepted malformed %s descriptor", tc.name)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if _, err := NewSFNTFontSet(); err == nil {
 		t.Fatal("NewSFNTFontSet accepted an empty font list")
