@@ -79958,7 +79958,6 @@ func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
