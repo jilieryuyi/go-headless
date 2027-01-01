@@ -6,17 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   9f3fe4f94..aeaca580c  main       -> origin/main
-Updating 9f3fe4f94..aeaca580c
+   072fc472c..20d5c8363  main       -> origin/main
+Updating 072fc472c..20d5c8363
 Fast-forward
- css.go                                            | 65 ++++++++++++++++++-----
- development/2027-01-01-css-font-src-precedence.md | 13 +++++
- font_test.go                                      | 48 +++++++++++++++++
- 3 files changed, 114 insertions(+), 12 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+ css.go                                            | 48 ++++++++++++++++++++++-
+ development/2027-01-01-css-font-src-precedence.md | 13 ++++++
+ font_test.go                                      | 48 +++++++++++++++++++++++
+ page_pipeline.go                                  | 13 +++++-
+ 4 files changed, 120 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -24,9 +21,13 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go page_pipeline.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
---- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.01s)
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.13s)
 === RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat
 === RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_after_unsupported_hint
 === RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/unsupported_formats_only
@@ -37,7 +38,19 @@ Fast-forward
     --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/unsupported_formats_only (0.00s)
     --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_before_unsupported_hint (0.00s)
     --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/format_hints_are_case_insensitive (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.875s
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/variable_fonts_are_supported
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unsupported_color_technology_is_skipped
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/one_supported_technology_in_hint_list
+    font_test.go:79271: cssFontFaceSourceSupportsSFNT = false, want true
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unknown_technology_is_not_silently_ignored
+--- FAIL: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/variable_fonts_are_supported (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unsupported_color_technology_is_skipped (0.00s)
+    --- FAIL: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/one_supported_technology_in_hint_list (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unknown_technology_is_not_silently_ignored (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	1.156s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
