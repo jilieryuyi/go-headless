@@ -79957,3 +79957,57 @@ func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	configured := SFNTShaper{
+		Font:                 font,
+		ScriptTag:            "latn",
+		LanguageTag:          "TRK ",
+		AlternateFeatureTags: []string{"smcp", "c2sc"},
+		VariationCoordinates: map[string]float64{"opsz": 14},
+	}
+	config := &RenderConfig{
+		TextShaper:     configured,
+		TextRasterizer: SFNTRasterizer{Font: font},
+	}
+	if err := applySFNTFontRegistrations(config, []sfntFontRegistration{{
+		Font: font, Family: "Registered Family", Weight: "300 700",
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	set, ok := config.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("registered text shaper = %T, want *SFNTFontSet", config.TextShaper)
+	}
+	if set.shaper.ScriptTag != configured.ScriptTag ||
+		set.shaper.LanguageTag != configured.LanguageTag ||
+		!reflect.DeepEqual(set.shaper.AlternateFeatureTags, configured.AlternateFeatureTags) ||
+		!reflect.DeepEqual(set.shaper.VariationCoordinates, configured.VariationCoordinates) {
+		t.Fatalf("font registration lost configured shaping options: got %+v, want %+v", set.shaper, configured)
+	}
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "Registered Family", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape registered font with preserved configuration: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
+		t.Fatalf("registered family selected unexpected face: %+v", shaped.Clusters)
+	}
+
+	extended, err := extendSFNTFontSet(set, []sfntFontRegistration{{
+		Font: font, Family: "Second Registration",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if extended.shaper.ScriptTag != configured.ScriptTag ||
+		extended.shaper.LanguageTag != configured.LanguageTag ||
+		!reflect.DeepEqual(extended.shaper.AlternateFeatureTags, configured.AlternateFeatureTags) ||
+		!reflect.DeepEqual(extended.shaper.VariationCoordinates, configured.VariationCoordinates) {
+		t.Fatalf("extending font set lost configured shaping options: got %+v, want %+v", extended.shaper, configured)
+	}
+}
