@@ -928,13 +928,11 @@ func intersectCSSMediaClauses(parent, child string) string {
 }
 
 // splitCSSMediaTypeClause separates a recognized media type from the
-// remaining conjunction. Feature-only and modifier-led queries stay intact.
+// remaining conjunction. The harmless `only` qualifier is normalized away.
 func splitCSSMediaTypeClause(clause string) (mediaType, conditions string) {
 	original := trimCSSWhitespace(clause)
-	onlyModifier := false
 	if modifier, remainder, ok := cssMediaLeadingIdentifier(original); ok && modifier == "only" {
 		original = trimCSSWhitespace(remainder)
-		onlyModifier = true
 	}
 	parts := splitCSSMediaAnd(original)
 	if len(parts) == 0 {
@@ -946,9 +944,6 @@ func splitCSSMediaTypeClause(clause string) (mediaType, conditions string) {
 		// "only" qualifies a media type, never a feature-only query. Keep
 		// the original clause intact so the downstream media parser rejects
 		// unsupported modifier placement instead of broadening its meaning.
-		return "", trimCSSWhitespace(clause)
-	}
-	if onlyModifier && len(parts) == 0 {
 		return "", trimCSSWhitespace(clause)
 	}
 	return asciiLower(decoded), strings.Join(parts[1:], " and ")
