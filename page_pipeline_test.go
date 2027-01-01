@@ -28318,7 +28318,6 @@ body { font-family: "Fallback After HTTP Failure"; }
 	}
 }
 
- 
 func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
 	face, ok := parseCSSFontFace(`font-family: "Valid Web Family";
 		font-family: unquoted-family;

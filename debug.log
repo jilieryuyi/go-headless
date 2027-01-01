@@ -6,35 +6,36 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6786c9faf..47dc90513  main       -> origin/main
-Updating 6786c9faf..47dc90513
+   2be62b63b..a7182796c  main       -> origin/main
+Updating 2be62b63b..a7182796c
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 10 +++++
- font_test.go                                      | 46 +++++++++++++++++++++++
- 2 files changed, 56 insertions(+)
+ css.go                                            | 42 ++++++++++++++++++++++-
+ development/2027-01-01-css-font-src-precedence.md | 22 ++++++++++++
+ font_test.go                                      | 42 +++++++++++++++++++++++
+ page_pipeline_test.go                             | 33 ++++++++++++++++++
+ 4 files changed, 138 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go page_pipeline_test.go =====
+css.go:7869:63: rune literal not terminated
+css.go:7870:4: expected operand, found 'return'
 
-===== exit 0 =====
+===== exit 2 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSet.|TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback|TestCSSRelativeFontWeightFeedsVariableWghtAxis|TestCSSFontWeight.|TestCSSFontStretch.*)$' -count=1 -v -timeout=180s =====
-=== RUN   TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages
---- PASS: TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages (0.00s)
-=== RUN   TestCSSFontStretchRangeCoordinatesPreserveFractions
---- PASS: TestCSSFontStretchRangeCoordinatesPreserveFractions (0.00s)
-=== RUN   TestCSSFontStretchParsingAndDirectionalMatching
---- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
-=== RUN   TestCSSFontStretchCoordinatePreservesFractionalValues
---- PASS: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
-=== RUN   TestCSSRelativeFontWeightFeedsVariableWghtAxis
---- PASS: TestCSSRelativeFontWeightFeedsVariableWghtAxis (0.00s)
-=== RUN   TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback
---- PASS: TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback (0.00s)
-=== RUN   TestCSSFontStretchValueMatchesNonNegativePercentageDomain
---- PASS: TestCSSFontStretchValueMatchesNonNegativePercentageDomain (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.529s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSFontFaceExtractionAcceptsSingleQuotedStrings|TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues|TestCSSStylesheetProcessorExposesFontFaces)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\css.go:7869:63: syntax error: unexpected literal ') || family[len(family)-1] != family[0] {, expected )
+.\css.go:7869:106: newline in rune literal
+.\css.go:7870:4: syntax error: unexpected keyword return, expected expression
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+# github.com/jilieryuyi/go-headless
+# [github.com/jilieryuyi/go-headless]
+vet.exe: .\css.go:7869:63: rune literal not terminated (and 1 more errors)
+
+===== exit 1 =====
