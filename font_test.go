@@ -79995,6 +79995,16 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	shaped, err := set.ShapeText("Go", TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape with registered font set: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
+		t.Fatalf("registered font set produced unexpected clusters: %+v", shaped.Clusters)
+	}
+	if shaped.Clusters[0].VariationCoordinates == nil {
+		t.Fatal("shaped fallback cluster lost the configured variation-coordinate map")
+	}
 	if extended.shaper.ScriptTag != configured.ScriptTag ||
 		extended.shaper.LanguageTag != configured.LanguageTag ||
 		!reflect.DeepEqual(extended.shaper.AlternateFeatureTags, configured.AlternateFeatureTags) ||
