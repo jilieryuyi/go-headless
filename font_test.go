@@ -80104,15 +80104,26 @@ func TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	zero, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
 	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{
 		{Font: narrow, Family: "Fractional Stretch Face", Stretch: "100.1%"},
 		{Font: wide, Family: "Fractional Stretch Face", Stretch: "100.2%"},
+		{Font: zero, Family: "Fractional Stretch Face", Stretch: "0%"},
 	})
 	if err != nil {
 		t.Fatalf("register fractional stretch faces: %v", err)
 	}
-	if got := set.fontsForStyle(TextStyle{FontFamily: "Fractional Stretch Face", FontStretch: "100.15%"}); len(got) != 2 || got[0] != 1 {
-		t.Fatalf("fractional stretch face order = %v, want [1 0]", got)
+	if got := set.fontsForStyle(TextStyle{FontFamily: "Fractional Stretch Face", FontStretch: "100.15%"}); len(got) != 3 || got[0] != 1 {
+		t.Fatalf("fractional stretch face order = %v, want [1 0 2]", got)
+	}
+	if face := set.faces[2]; face.stretchMinExact != 0 || face.stretchMaxExact != 0 || !face.stretchRangeExact {
+		t.Fatalf("registered zero stretch range = %#v, want exact 0..0 range", face)
+	}
+	if got := set.fontsForStyle(TextStyle{FontFamily: "Fractional Stretch Face", FontStretch: "0%"}); len(got) != 3 || got[0] != 2 {
+		t.Fatalf("zero stretch face order = %v, want [2 0 1]", got)
 	}
 }
 
@@ -81147,6 +81158,37 @@ func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	})
 	if len(order) != 2 || order[0] != 1 {
 		t.Fatalf("face order for variable-axis request = %v; want variable face first", order)
+	}
+}
+
+func TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wdth")
+	binary.BigEndian.PutUint32(fvar[20:24], 0)
+	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], uint32(2500.25*65536))
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+
+	set, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	face := set.faces[0]
+	if face.stretchMinExact != 0 || face.stretchMaxExact != 2500.25 || !face.stretchRangeExact {
+		t.Fatalf("variable wdth range = %g..%g (exact=%v), want 0..2500.25", face.stretchMinExact, face.stretchMaxExact, face.stretchRangeExact)
+	}
+	if got := set.fontsForStyle(TextStyle{FontFamily: face.family, FontStretch: "0%"}); len(got) != 1 || got[0] != 0 {
+		t.Fatalf("zero-percent variable stretch selection = %v, want [0]", got)
 	}
 }
 
