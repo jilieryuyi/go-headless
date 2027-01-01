@@ -32467,3 +32467,57 @@ func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 		t.Fatalf("RemoveChild left stylesheet resources cached: inline=%v externalParsed=%v externalSource=%v externalBase=%v", inlineCached, externalParsed, externalSource, externalBase)
 	}
 }
+
+
+func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
+	css := `
+		@font-face {
+			font-family: "Example Sans";
+			src: local("Example Sans"), url("../fonts/example.woff2") format("woff2"), url("fallback.ttf") format("truetype");
+			font-style: italic;
+			font-weight: 300 700;
+			font-stretch: condensed;
+			font-display: swap;
+			unicode-range: U+0000-00FF;
+		}
+		@media screen {
+			@font-face {
+				font-family: "Example CJK";
+				src: url("cjk.woff2") format("woff2");
+			}
+		}
+		@supports (font-tech(color-COLRv1)) {
+			@font-face { font-family: "Color"; src: url("color.otf") format("opentype"); }
+		}
+		p { font-family: "Example Sans"; }
+	`
+	faces := parseCSSFontFaces(css)
+	if len(faces) != 3 {
+		t.Fatalf("font face count = %d, want 3: %#v", len(faces), faces)
+	}
+	first := faces[0]
+	if first.Family != "Example Sans" || first.Style != "italic" || first.Weight != "300 700" ||
+		first.Stretch != "condensed" || first.Display != "swap" || first.UnicodeRange != "U+0000-00FF" {
+		t.Fatalf("first font face descriptors = %#v", first)
+	}
+	if len(first.Sources) != 3 || first.Sources[0].Local != "Example Sans" ||
+		first.Sources[1].URL != "../fonts/example.woff2" || first.Sources[1].Format != "woff2" ||
+		first.Sources[2].URL != "fallback.ttf" || first.Sources[2].Format != "truetype" {
+		t.Fatalf("first font face sources = %#v", first.Sources)
+	}
+	if faces[1].Family != "Example CJK" || faces[2].Family != "Color" {
+		t.Fatalf("nested font faces = %#v", faces[1:])
+	}
+}
+
+func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
+	model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(),
+		`@font-face { font-family: "Processor Face"; src: url("face.woff2") format("woff2"); }`, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(model.FontFaces) != 1 || model.FontFaces[0].Family != "Processor Face" ||
+		len(model.FontFaces[0].Sources) != 1 || model.FontFaces[0].Sources[0].URL != "face.woff2" {
+		t.Fatalf("stylesheet model font faces = %#v", model.FontFaces)
+	}
+}
