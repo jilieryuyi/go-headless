@@ -6,11 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   627e58f5d..24d050a90  main       -> origin/main
-Updating 627e58f5d..24d050a90
+   79d067248..166c8d2f6  main       -> origin/main
+Updating 79d067248..166c8d2f6
 Fast-forward
- font_test.go | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ font_raster.go | 8 ++++----
+ font_test.go   | 2 +-
+ 2 files changed, 5 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,6 +23,6 @@ Fast-forward
 === RUN   TestCSSFontFamilyListKeepsQuotedCommas
 --- PASS: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.076s
+ok  	github.com/jilieryuyi/go-headless	0.079s
 
 ===== exit 0 =====
