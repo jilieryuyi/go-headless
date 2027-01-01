@@ -79579,6 +79579,43 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	}
 }
 
+func TestCSSFontFamilyNamesNormalizeWhitespaceForMatching(t *testing.T) {
+	got := parseCSSFontFamilyList("  'Shared   Sans' ,  Fallback\tSans ")
+	want := []string{"Shared Sans", "Fallback Sans"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parseCSSFontFamilyList() = %#v, want %#v", got, want)
+	}
+
+	primary, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fallback, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(primary, fallback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.faces[0].family = "Other Family"
+	set.faces[1].family = " Shared  Sans "
+	order := set.fontsForStyle(TextStyle{FontFamily: "'shared sans', serif"})
+	if len(order) != 2 || order[0] != 1 {
+		t.Fatalf("CSS family matching order = %#v, want matching face 1 first", order)
+	}
+
+	registered, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: primary, Family: "  Registered   Sans  ",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := registered.faces[0].family; got != "Registered Sans" {
+		t.Fatalf("registered family = %q, want normalized family name", got)
+	}
+}
+
 func TestSFNTFontSetPrefersRequestedItalicFace(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
