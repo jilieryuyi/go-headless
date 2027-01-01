@@ -274,6 +274,8 @@ type sfntFaceInfo struct {
 	stretchMin    int
 	stretchMax    int
 	style         string
+	styleAngleMin float64
+	styleAngleMax float64
 	unicodeRanges []sfntUnicodeRange
 }
 
@@ -317,8 +319,10 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		if family := strings.TrimSpace(registration.Family); family != "" {
 			face.family = family
 		}
-		if style := strings.ToLower(strings.TrimSpace(registration.Style)); style == "normal" || style == "italic" || style == "oblique" {
+		if style, angleMin, angleMax, ok := parseCSSFontStyleDescriptor(registration.Style); ok {
 			face.style = style
+			face.styleAngleMin = angleMin
+			face.styleAngleMax = angleMax
 		}
 		if weightMin, weightMax, ok := cssFontWeightRange(registration.Weight); ok {
 			face.weightMin = weightMin
@@ -427,6 +431,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		subfamily := strings.ToLower(face.subfamily)
 		if strings.Contains(subfamily, "oblique") {
 			face.style = "oblique"
+			face.styleAngleMin, face.styleAngleMax = 14, 14
 		}
 		if strings.Contains(subfamily, "italic") {
 			face.style = "italic"
@@ -457,17 +462,43 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	if err != nil {
 		return nil, err
 	}
-	var widthAxis, weightAxis *FontVariationAxis
+	var widthAxis, weightAxis, italicAxis, slantAxis *FontVariationAxis
 	for i := range axes {
 		switch axes[i].Tag {
 		case "wdth":
 			widthAxis = &axes[i]
 		case "wght":
 			weightAxis = &axes[i]
+		case "ital":
+			italicAxis = &axes[i]
+		case "slnt":
+			slantAxis = &axes[i]
 		}
 	}
-	var width, weight float64
-	var applyWidth, applyWeight bool
+	var width, weight, italic, slant float64
+	var applyWidth, applyWeight, applyItalic, applySlant bool
+	requestedStyle, angleMin, angleMax, styleOK := parseCSSFontStyleDescriptor(style.FontStyle)
+	if !styleOK {
+		requestedStyle, angleMin, angleMax = "normal", 0, 0
+	}
+	if italicAxis != nil {
+		if _, explicit := coordinates["ital"]; !explicit {
+			if requestedStyle == "italic" {
+				italic = 1
+			}
+			italic = math.Max(italicAxis.MinValue, math.Min(italicAxis.MaxValue, italic))
+			applyItalic = true
+		}
+	}
+	if slantAxis != nil {
+		if _, explicit := coordinates["slnt"]; !explicit {
+			if requestedStyle == "oblique" {
+				slant = -(angleMin + angleMax) / 2
+			}
+			slant = math.Max(slantAxis.MinValue, math.Min(slantAxis.MaxValue, slant))
+			applySlant = true
+		}
+	}
 	if widthAxis != nil {
 		if _, explicit := coordinates["wdth"]; !explicit {
 			width = float64(cssFontStretch(style.FontStretch)) / 2
@@ -492,10 +523,10 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 			applyWeight = true
 		}
 	}
-	if !applyWidth && !applyWeight {
+	if !applyWidth && !applyWeight && !applyItalic && !applySlant {
 		return coordinates, nil
 	}
-	result := make(map[string]float64, len(coordinates)+2)
+	result := make(map[string]float64, len(coordinates)+4)
 	for tag, value := range coordinates {
 		result[tag] = value
 	}
@@ -504,6 +535,12 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if applyWeight {
 		result["wght"] = weight
+	}
+	if applyItalic {
+		result["ital"] = italic
+	}
+	if applySlant {
+		result["slnt"] = slant
 	}
 	return result, nil
 }
@@ -766,7 +803,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 		}
 		sort.SliceStable(matches, func(i, j int) bool {
 			a, b := s.faces[matches[i]], s.faces[matches[j]]
-			sa, sb := cssFontStyleDistance(requestedStyle, a.style), cssFontStyleDistance(requestedStyle, b.style)
+			sa, sb := cssFontStyleRangeDistance(requestedStyle, a.style, a.styleAngleMin, a.styleAngleMax), cssFontStyleRangeDistance(requestedStyle, b.style, b.styleAngleMin, b.styleAngleMax)
 			if sa != sb {
 				return sa < sb
 			}
@@ -1019,34 +1056,114 @@ func cssFontWeight(value string) int {
 	return weight
 }
 
+func parseCSSFontAngle(value string) (float64, bool) {
+	value = strings.ToLower(strings.TrimSpace(value))
+	units := []struct {
+		suffix string
+		factor float64
+	}{{"deg", 1}, {"grad", 0.9}, {"rad", 180 / math.Pi}, {"turn", 360}}
+	for _, unit := range units {
+		if strings.HasSuffix(value, unit.suffix) {
+			number := strings.TrimSpace(strings.TrimSuffix(value, unit.suffix))
+			angle, err := strconv.ParseFloat(number, 64)
+			if err != nil || math.IsNaN(angle) || math.IsInf(angle, 0) {
+				return 0, false
+			}
+			angle *= unit.factor
+			return angle, angle >= -90 && angle <= 90
+		}
+	}
+	return 0, false
+}
+
+// parseCSSFontStyleDescriptor parses the font-style descriptor/property subset
+// used by SFNT face matching. An omitted oblique angle has CSS's 14deg default.
+func parseCSSFontStyleDescriptor(value string) (style string, angleMin, angleMax float64, ok bool) {
+	fields := strings.Fields(strings.ToLower(strings.TrimSpace(value)))
+	if len(fields) == 0 {
+		return "", 0, 0, false
+	}
+	switch fields[0] {
+	case "normal", "italic":
+		if len(fields) != 1 {
+			return "", 0, 0, false
+		}
+		return fields[0], 0, 0, true
+	case "oblique":
+		if len(fields) == 1 {
+			return "oblique", 14, 14, true
+		}
+		if len(fields) != 2 && len(fields) != 3 {
+			return "", 0, 0, false
+		}
+		first, valid := parseCSSFontAngle(fields[1])
+		if !valid {
+			return "", 0, 0, false
+		}
+		last := first
+		if len(fields) == 3 {
+			last, valid = parseCSSFontAngle(fields[2])
+			if !valid || last < first {
+				return "", 0, 0, false
+			}
+		}
+		return "oblique", first, last, true
+	default:
+		return "", 0, 0, false
+	}
+}
+
 func cssFontStyleDistance(requested, available string) int {
-	switch requested {
+	return cssFontStyleRangeDistance(requested, available, 14, 14)
+}
+
+func cssFontStyleRangeDistance(requested, available string, availableMin, availableMax float64) int {
+	requestedStyle, requestedMin, requestedMax, ok := parseCSSFontStyleDescriptor(requested)
+	if !ok {
+		requestedStyle, requestedMin, requestedMax = "normal", 0, 0
+	}
+	if available == "oblique" {
+		if availableMin == 0 && availableMax == 0 {
+			availableMin, availableMax = 14, 14
+		}
+	}
+	switch requestedStyle {
 	case "italic":
 		switch available {
 		case "italic":
 			return 0
 		case "oblique":
-			return 1
+			return 1000
 		default:
-			return 2
+			return 2000
 		}
 	case "oblique":
 		switch available {
 		case "oblique":
-			return 0
+			if availableMin > availableMax {
+				availableMin, availableMax = availableMax, availableMin
+			}
+			if requestedMin >= availableMin && requestedMax <= availableMax {
+				return 0
+			}
+			gap := math.Max(availableMin-requestedMax, requestedMin-availableMax)
+			if gap < 0 {
+				gap = 0
+			}
+			return 1 + int(math.Round(gap*1000))
 		case "italic":
-			return 1
+			return 91000
 		default:
-			return 2
+			return 92000
 		}
 	default:
 		switch available {
 		case "normal":
 			return 0
 		case "oblique":
-			return 1
+			return 1000
 		default:
-			return 2
+			return 2000
 		}
 	}
 }
