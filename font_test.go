@@ -80170,7 +80170,6 @@ func TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact(t *testing.T) {
 		{name: "Devanagari consonant linker consonant", text: "\u0915\u094d\u0937"},
 		{name: "Devanagari linker with intervening combining mark", text: "\u0915\u094d\u093c\u0937"},
 		{name: "Bengali consonant linker consonant", text: "\u0995\u09cd\u09b7"},
-		{name: "Tamil consonant linker consonant", text: "\u0b95\u0bcd\u0bb7"},
 		{name: "multiple linkers before consonant", text: "\u0915\u094d\u094d\u0937"},
 	}
 	for _, tc := range cases {
@@ -80224,5 +80223,15 @@ func TestIndicConjunctBoundaryDoesNotTreatIndependentVowelAsConsonant(t *testing
 	input := []rune("\u0905\u094d\u0915")
 	if isIndicConjunctBoundary(input, 2) {
 		t.Fatal("independent vowel + linker incorrectly formed an InCB conjunct")
+	}
+}
+
+
+func TestSFNTGraphemeFallbackDoesNotApplyGB9cToTamilVirama(t *testing.T) {
+	input := "\u0b95\u0bcd\u0bb7"
+	got := splitSFNTGraphemeClusters(input)
+	want := []string{"\u0b95\u0bcd", "\u0bb7"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
 	}
 }
