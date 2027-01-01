@@ -196,7 +196,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			flushSpace()
-			transformed := transformInlineTextRuneAt(contextText, contextOffset+offset, r, run.Style.TextTransform, &capitalizeNext)
+			textTransform := run.Style.TextTransform
+			if strings.EqualFold(trimCSSWhitespace(textTransform), "math-auto") && utf8.RuneCountInString(run.Text) != 1 {
+				// math-auto is scoped to a DOM text node containing exactly
+				// one Unicode character, not to each rune of a longer node.
+				textTransform = "none"
+			}
+			transformed := transformInlineTextRuneAt(contextText, contextOffset+offset, r, textTransform, &capitalizeNext)
 			if trackSource {
 				source.TextStartByte = 0
 				source.TextEndByte = len(transformed)
@@ -262,6 +268,8 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 		return width.Widen.String(string(r))
 	case "full-size-kana":
 		return fullSizeKana(r)
+	case "math-auto":
+		return mathAutoItalic(r)
 	case "lowercase":
 		if r == '\u03a3' && isFinalGreekSigma(source, offset) {
 			return "\u03c2"
@@ -283,6 +291,54 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 		}
 	}
 	return string(r)
+}
+
+// mathAutoItalic applies the MathML Core italic mapping for CSS
+// text-transform: math-auto. The caller enforces the single-character text-node
+// requirement; unmapped characters are preserved.
+func mathAutoItalic(r rune) string {
+	switch {
+	case r >= 'A' && r <= 'Z':
+		return string(r + 0x1D3F3)
+	case r >= 'a' && r <= 'g':
+		return string(r + 0x1D3ED)
+	case r == 'h':
+		return "\u210e"
+	case r >= 'i' && r <= 'z':
+		return string(r + 0x1D3ED)
+	case r >= '\u0391' && r <= '\u03a1':
+		return string(r + 0x1D351)
+	case r >= '\u03a3' && r <= '\u03a9':
+		return string(r + 0x1D351)
+	case r >= '\u03b1' && r <= '\u03c9':
+		return string(r + 0x1D34B)
+	}
+	switch r {
+	case '\u0131':
+		return "\U0001d6a4"
+	case '\u0237':
+		return "\U0001d6a5"
+	case '\u03f4':
+		return "\U0001d6f3"
+	case '\u2207':
+		return "\U0001d6fb"
+	case '\u2202':
+		return "\U0001d715"
+	case '\u03f5':
+		return "\U0001d716"
+	case '\u03d1':
+		return "\U0001d717"
+	case '\u03f0':
+		return "\U0001d718"
+	case '\u03d5':
+		return "\U0001d719"
+	case '\u03f1':
+		return "\U0001d71a"
+	case '\u03d6':
+		return "\U0001d71b"
+	default:
+		return string(r)
+	}
 }
 
 func fullSizeKana(r rune) string {

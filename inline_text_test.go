@@ -524,6 +524,59 @@ func TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping(t *testing.
 	}
 }
 
+func TestFormatTextRunsMathAutoTransformsSingleCharacterTextNodes(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "math-auto"}
+	for _, tc := range []struct {
+		name, input, want string
+	}{
+		{"latin lowercase", "x", "𝑥"},
+		{"latin uppercase", "A", "𝐴"},
+		{"special italic h", "h", "ℎ"},
+		{"dotless i", "ı", "𝚤"},
+		{"greek lowercase", "α", "𝛼"},
+		{"greek final sigma", "ς", "𝜍"},
+		{"greek variant theta", "ϑ", "𝜗"},
+		{"nabla", "∇", "𝛻"},
+		{"unmapped symbol", "∞", "∞"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := FormatTextRuns([]TextRun{{Text: tc.input, Style: style}})
+			if len(got) != 1 || got[0].Text != tc.want {
+				t.Fatalf("math-auto(%q) = %#v, want %q", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestFormatTextRunsMathAutoDoesNotTransformMultiCharacterTextNodes(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "math-auto"}
+	for _, input := range []string{"x", "xy", "cos", "α"} {
+		if input == "x" || input == "α" {
+			continue
+		}
+		got := FormatTextRuns([]TextRun{{Text: input, Style: style}})
+		if len(got) != 1 || got[0].Text != input {
+			t.Errorf("math-auto multi-character node %q = %#v, want unchanged text", input, got)
+		}
+	}
+}
+
+func TestFormatTextRunsMathAutoAppliesPerAdjacentDOMTextNode(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "math-auto"}
+	got := FormatTextRuns([]TextRun{
+		{Text: "x", Style: style, SourceNodeID: 1},
+		{Text: "y", Style: style, SourceNodeID: 2},
+	})
+	if len(got) != 1 || got[0].Text != "𝑥𝑦" {
+		t.Fatalf("math-auto adjacent single-character nodes = %#v, want one coalesced item 𝑥𝑦", got)
+	}
+	if len(got[0].SourceRanges) != 2 ||
+		got[0].SourceRanges[0].TextStartByte != 0 || got[0].SourceRanges[0].TextEndByte != len("𝑥") ||
+		got[0].SourceRanges[1].TextStartByte != len("𝑥") || got[0].SourceRanges[1].TextEndByte != len("𝑥𝑦") {
+		t.Fatalf("math-auto source mapping = %#v, want separate expanded ranges", got[0].SourceRanges)
+	}
+}
+
 func TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
 	got := FormatTextRuns([]TextRun{{Text: "A", Style: style, SourceNodeID: 17}})
