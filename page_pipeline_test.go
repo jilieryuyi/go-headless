@@ -19103,6 +19103,8 @@ func TestNavigateRegistersDownloadedCSSFontFace(t *testing.T) {
 			fontRequests++
 			w.Header().Set("Content-Type", "font/ttf")
 			_, _ = w.Write(goregular.TTF)
+		case "/plain.html":
+			_, _ = io.WriteString(w, "<!doctype html><html><body>plain page</body></html>")
 		default:
 			http.NotFound(w, r)
 		}
@@ -19136,6 +19138,12 @@ func TestNavigateRegistersDownloadedCSSFontFace(t *testing.T) {
 	}
 	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font == nil {
 		t.Fatalf("downloaded CSS font was not selectable: %+v", shaped.Clusters)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/plain.html"); err != nil {
+		t.Fatalf("Navigate without web fonts: %v", err)
+	}
+	if page.renderConfig.TextShaper != nil || page.renderConfig.TextRasterizer != nil {
+		t.Fatalf("previous navigation's downloaded font set leaked into next page: %#v / %#v", page.renderConfig.TextShaper, page.renderConfig.TextRasterizer)
 	}
 }
 
