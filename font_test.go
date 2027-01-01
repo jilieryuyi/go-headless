@@ -82619,6 +82619,18 @@ func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *test
 	if _, err := malformedFont.Names(); err == nil {
 		t.Fatal("accepted name language tag containing an unpaired UTF-16 surrogate")
 	}
+
+	// BCP 47 language tags use ASCII. A valid UTF-16 string containing a
+	// non-ASCII letter must not be accepted as a neutral-priority locale.
+	nonASCII := append([]byte(nil), fontData...)
+	copy(nonASCII[languageTagOffset:], encodeUTF16("fr-üR"))
+	nonASCIIFont, err := ParseFontContainer(nonASCII)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(non-ASCII language tag): %v", err)
+	}
+	if _, err := nonASCIIFont.Names(); err == nil {
+		t.Fatal("accepted non-ASCII SFNT language tag")
+	}
 }
 
 func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
