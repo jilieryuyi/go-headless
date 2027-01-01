@@ -80126,7 +80126,6 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 	}
 }
 
-
 func TestSFNTVariationCoordinateFilteringPreservesSupportedSubset(t *testing.T) {
 	font, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {
