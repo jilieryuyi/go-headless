@@ -189,3 +189,12 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Status:** IMPLEMENTED; local validation pending. The existing root log is from older source `36e60c46` and cannot validate the newer stable-face-index or shaping-control changes.
 
 **Commits:** `4168beab927e46b19785efa708316ea1d8eb009e` (production), `f0cbf85bdd7d4d6e1402aefbe03d0bc91d41ea67` and `4b2b59c3c080fc0e8d9651def8fc80cf95dd616a` (regressions).
+
+
+## Compile correction from local validation — 2027-01-01
+
+- [x] Read root `debug.log` (blob `ba44214453f9eae865dcc2350095f59bc54e7f65`); it was generated after pulling `90ee8734`.
+- [x] Fix the compile error in `SFNTFontSet.fontsForStyle`: the final fallback-order loop now ranges over indices without binding an unused font value. Commit: `baccbd2464bad708ae9abd28ebd65fbd58d7df1c`.
+- [ ] Re-run gofmt and the focused unicode-range regression; correlate the new log with the exact correction commit.
+
+**Status:** Compile correction committed; local validation pending. The previous log's test command failed during package compilation, so no behavioral test pass is claimed.
