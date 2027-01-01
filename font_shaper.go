@@ -1383,7 +1383,7 @@ func isSFNTDefaultIgnorableControl(r rune) bool {
 		r >= '\u200c' && r <= '\u200f' ||
 		r >= '\u115f' && r <= '\u1160' ||
 		r >= '\u17b4' && r <= '\u17b5' ||
-		r >= '\u180b' && r <= '\u180f' ||
+		r == '\u180e' ||
 		r >= '\u202a' && r <= '\u202e' ||
 		r >= '\u2060' && r <= '\u206f' ||
 		r == '\u3164' || r == '\ufeff' || r == '\uffa0' ||
@@ -1393,9 +1393,11 @@ func isSFNTDefaultIgnorableControl(r rune) bool {
 		r >= '\U000e0000' && r <= '\U000e0fff'
 }
 
-// isUnicodeVariationSelector reports the two Unicode variation-selector ranges.
+// isUnicodeVariationSelector reports Mongolian free variation selectors and
+// the standard BMP and supplementary variation-selector ranges.
 func isUnicodeVariationSelector(r rune) bool {
-	return r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
+	return r >= 0x180b && r <= 0x180d || r == 0x180f ||
+		r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
 }
 
 // applyGSUBLigatures applies selected rlig/liga type-4 substitutions to the

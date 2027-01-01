@@ -483,7 +483,20 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Extend fallback coverage and shaping classification to include Unicode default-ignorable fillers, Mongolian variation controls, musical controls, and supplementary tag/control ranges.
 - [x] Keep soft hyphen excluded because it may become visible at a line break; keep standard/supplementary variation selectors on their dedicated shaping path.
 - [x] Add selection and classification regressions to the existing `font_test.go`; no new test file.
-- [ ] Run gofmt, focused default-ignorable/fallback tests, and the full local suite; inspect root `debug*.log` and correlate the pulled revision.
+- [x] Inspect root `debug.log`: it pulled exactly through `a86d4bd`; the focused default-ignorable/fallback tests, `go vet`, and full `go test -p 1 ./... -timeout=300s` passed.
+- [x] Correlate the successful test run with the implementation revision; the later `bf1405e` commit only records the debug log.
+- [ ] Ignore CI results.
+
+**Status:** IMPLEMENTED and locally validated.
+
+
+## Mongolian free variation selectors in SFNT fallback — 2027-01-01
+
+- [x] Treat U+180B–U+180D and U+180F as variation selectors, not standalone default-ignorable controls.
+- [x] Preserve U+180E MONGOLIAN VOWEL SEPARATOR as a default-ignorable control.
+- [x] Route Mongolian selectors through cmap format 14 lookup and attach them to the preceding base glyph cluster; unsupported sequences fall back to the base glyph.
+- [x] Add classification, font selection, and shaping regressions to the existing `font_test.go`.
+- [ ] Run gofmt, focused Mongolian/default-ignorable/fallback tests, and the full suite; inspect root `debug*.log` and correlate the pulled revision.
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.

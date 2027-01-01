@@ -79348,7 +79348,7 @@ func TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs(t *testing.T) {
 	}
 	for _, r := range []rune{
 		'\u034f', '\u061c', '\u115f', '\u1160', '\u17b4', '\u17b5',
-		'\u180b', '\u180f', '\u200b', '\u200f', '\u202e', '\u2065',
+		'\u180e', '\u200b', '\u200f', '\u202e', '\u2065',
 		'\u3164', '\ufeff', '\uffa0', '\ufff0', '\ufff8',
 		'\U0001bca0', '\U0001d173', '\U000e0001', '\U000e007f',
 	} {
@@ -79359,10 +79359,49 @@ func TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs(t *testing.T) {
 			t.Errorf("SelectSFNTFont(U+%04X): %v", r, err)
 		}
 	}
-	for _, r := range []rune{'\u00ad', 'A', '\u180a', '\ufe0f', '\U000e0100'} {
+	for _, r := range []rune{'\u00ad', 'A', '\u180a', '\u180b', '\u180c', '\u180d', '\u180f', '\ufe0f', '\U000e0100'} {
 		if isSFNTDefaultIgnorableControl(r) {
 			t.Errorf("U+%04X was incorrectly classified as default-ignorable", r)
 		}
+	}
+}
+
+func TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	base, err := (SFNTShaper{Font: font}).ShapeText("A", TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape base: %v", err)
+	}
+	for _, selector := range []rune{'\u180b', '\u180c', '\u180d', '\u180f'} {
+		if !isUnicodeVariationSelector(selector) {
+			t.Errorf("U+%04X was not classified as a variation selector", selector)
+		}
+		if isSFNTDefaultIgnorableControl(selector) {
+			t.Errorf("U+%04X was incorrectly classified as an independent control", selector)
+		}
+		text := "A" + string(selector)
+		if _, err := SelectSFNTFont(text, []*FontContainer{font}); err != nil {
+			t.Errorf("SelectSFNTFont(%q): %v", text, err)
+			continue
+		}
+		shaped, err := (SFNTShaper{Font: font}).ShapeText(text, TextStyle{FontSize: "16px"})
+		if err != nil {
+			t.Errorf("shape %q: %v", text, err)
+			continue
+		}
+		if len(shaped.Clusters) != 1 {
+			t.Errorf("shape %q produced %d clusters, want one base-plus-selector cluster: %#v", text, len(shaped.Clusters), shaped.Clusters)
+			continue
+		}
+		if shaped.Clusters[0].Text != text || shaped.Clusters[0].GlyphID != base.Clusters[0].GlyphID {
+			t.Errorf("shape %q cluster = %#v, want one base glyph with attached selector (base %#v)", text, shaped.Clusters[0], base.Clusters[0])
+		}
+	}
+	if !isSFNTDefaultIgnorableControl('\u180e') {
+		t.Fatal("U+180E MONGOLIAN VOWEL SEPARATOR must remain a default-ignorable control")
 	}
 }
 
