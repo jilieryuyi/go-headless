@@ -204,9 +204,9 @@ func TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries(t *testing.T) {
 		firstStyle := TextStyle{FontSize: "10px", LetterSpacing: "2px"}
 		secondStyle := TextStyle{FontSize: "10px"}
 		shaper := fixtureTextShaper{results: map[string]ShapedText{
-			"a":  {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
-			"":   {Ascent: 8, Descent: 2},
-			"b":  {Clusters: []ShapedCluster{{Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+			"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+			"":  {Ascent: 8, Descent: 2},
+			"b": {Clusters: []ShapedCluster{{Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
 		}}
 		items := []InlineTextItem{
 			{Kind: InlineTextContent, Text: "a", Style: firstStyle, AllowSoftWrap: true},

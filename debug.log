@@ -6,15 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b6c258030..26c06f7c4  main       -> origin/main
-Updating b6c258030..26c06f7c4
+   0d2b2b64f..0e94acd51  main       -> origin/main
+Updating 0d2b2b64f..0e94acd51
 Fast-forward
- development/2027-01-02-font-stage-4596.md | 25 ++++++++++++
- text_layout.go                            | 21 ++++++++++
- text_layout_test.go                       | 68 +++++++++++++++++++++++++++++++
- text_runs.go                              |  2 +
- 4 files changed, 116 insertions(+)
- create mode 100644 development/2027-01-02-font-stage-4596.md
+ development/2027-01-02-font-stage-4597.md | 23 ++++++++++++
+ text_layout.go                            | 60 +++++++++++++++++++++----------
+ text_layout_test.go                       | 60 +++++++++++++++++++++++++++++++
+ 3 files changed, 124 insertions(+), 19 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4597.md
 
 ===== exit 0 =====
 
@@ -22,7 +21,11 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters|TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing|TestBuildTextLinesRejectsInvalidLetterSpacing|TestBuildTextLinesAppliesWordSpacingBetweenWords|TestBuildTextLinesSupportsNegativeAndNormalWordSpacing|TestBuildTextLinesRejectsInvalidWordSpacing)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w text_layout.go text_layout_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters|TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing|TestBuildTextLinesRejectsInvalidLetterSpacing|TestBuildTextLinesAppliesWordSpacingBetweenWords|TestBuildTextLinesSupportsNegativeAndNormalWordSpacing|TestBuildTextLinesRejectsInvalidWordSpacing|TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries)$' -count=1 -v -timeout=180s =====
 === RUN   TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters
 --- PASS: TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters (0.00s)
 === RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing
@@ -47,7 +50,15 @@ Fast-forward
     --- PASS: TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/initial (0.00s)
 === RUN   TestBuildTextLinesRejectsInvalidWordSpacing
 --- PASS: TestBuildTextLinesRejectsInvalidWordSpacing (0.00s)
+=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries
+=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/letter-spacing_uses_preceding_inline_style
+=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style
+=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities
+--- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries (0.00s)
+    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/letter-spacing_uses_preceding_inline_style (0.00s)
+    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style (0.00s)
+    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.278s
+ok  	github.com/jilieryuyi/go-headless	0.464s
 
 ===== exit 0 =====
