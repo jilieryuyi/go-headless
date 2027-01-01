@@ -88,3 +88,13 @@ go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|Test
 gofmt -w page_pipeline.go page.go page_pipeline_test.go
 go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s
 ```
+
+## Per-face shared-source precedence — 2027-01-01
+
+- [x] Review the latest root `debug.log` (blob `526c34f97baf10ccde0b7f977cb693f26ae44f10`): it pulled through `74d17491e2319c6f4f1a3d93477f86ae6130fbca`; gofmt and all three navigation fallback tests plus focused font-face tests passed.
+- [x] Identify a cross-face ordering edge case: a URL discovered as the first source of one face could be the second source of another face, and the latter must not select it before its own first source is attempted.
+- [x] Add per-face candidate eligibility and reuse successfully decoded shared URLs without issuing duplicate requests.
+- [x] Add regression coverage to the existing `page_pipeline_test.go` for shared URL eligibility across two faces.
+- [ ] Run gofmt and focused font-face/navigation tests locally against the new commit.
+
+Implementation note: font URLs are now selected from the pending unique request list according to each unresolved face's next unattempted candidate. A successful decoded resource is cached by URL and can satisfy another face only after that face's earlier supported candidates have been attempted. Failed requests and decode failures advance only the affected face's source sequence.

@@ -1709,6 +1709,55 @@ func fontFaceResourceNeeded(stylesheets []*StylesheetModel, fontURL *url.URL, re
 	return false
 }
 
+// fontFaceEligibleForResource identifies unresolved faces for which fontURL is
+// the first supported remote src candidate not already attempted. A decoded URL
+// may be reused by another face later, but must not bypass that face's earlier
+// candidates merely because another rule discovered the shared URL first.
+func fontFaceEligibleForResource(
+	stylesheets []*StylesheetModel,
+	fontURL *url.URL,
+	attempted map[string]struct{},
+	registered map[int]struct{},
+	viewport ...int,
+) map[int]struct{} {
+	if fontURL == nil {
+		return nil
+	}
+	targetKey := stylesheetURLKey(fontURL)
+	eligible := make(map[int]struct{})
+	faceOrder := 0
+	for _, stylesheet := range stylesheets {
+		if stylesheet == nil || stylesheet.Href == nil {
+			continue
+		}
+		for _, face := range stylesheet.FontFaces {
+			currentFaceOrder := faceOrder
+			faceOrder++
+			if _, exists := registered[currentFaceOrder]; exists || !cssFontFaceConditionsApply(face, viewport...) {
+				continue
+			}
+			for _, source := range face.Sources {
+				if source.URL == "" || !cssFontFaceSourceSupportsSFNT(source) {
+					continue
+				}
+				resolved := resolveResourceURL(stylesheet.Href, source.URL)
+				if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") {
+					continue
+				}
+				key := stylesheetURLKey(resolved)
+				if key == targetKey {
+					eligible[currentFaceOrder] = struct{}{}
+					break
+				}
+				if _, wasAttempted := attempted[key]; !wasAttempted {
+					break
+				}
+			}
+		}
+	}
+	return eligible
+}
+
 // discoverFontFaceResources resolves active downloadable SFNT candidates in
 // stylesheet order. Local sources are left to a future platform-font provider;
 // unsupported compressed web-font formats are skipped because FontContainer

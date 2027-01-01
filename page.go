@@ -3484,7 +3484,31 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			limit = defaultMaxResourceBytes
 		}
 		registeredFontFaces := make(map[int]struct{})
-		for _, fontRequest := range fontRequests {
+		attemptedFontURLs := make(map[string]struct{})
+		decodedFonts := make(map[string]*FontContainer)
+		for {
+			var fontRequest *ResourceRequest
+			var eligibleFaces map[int]struct{}
+			for i := range fontRequests {
+				request := &fontRequests[i]
+				key := stylesheetURLKey(request.URL)
+				eligible := fontFaceEligibleForResource(
+					candidate.stylesheets, request.URL, attemptedFontURLs, registeredFontFaces,
+					p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+				)
+				if len(eligible) == 0 {
+					continue
+				}
+				if _, attempted := attemptedFontURLs[key]; attempted && decodedFonts[key] == nil {
+					continue
+				}
+				fontRequest = request
+				eligibleFaces = eligible
+				break
+			}
+			if fontRequest == nil {
+				break
+			}
 			if err := p.navigationCandidateSupersededError(candidate); err != nil {
 				return err
 			}
@@ -3492,47 +3516,61 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
 			fontURL := cloneURL(fontRequest.URL)
-			if !fontFaceResourceNeeded(candidate.stylesheets, fontURL, registeredFontFaces, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
-				continue
+			fontKey := stylesheetURLKey(fontURL)
+			font := decodedFonts[fontKey]
+			if font == nil {
+				loaded, fetchErr := fetchResource(navigationCtx, p.pipeline.fetcher, *fontRequest, limit, candidate.budget)
+				attemptedFontURLs[fontKey] = struct{}{}
+				if fetchErr != nil {
+					candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: %w", fontURL.Redacted(), fetchErr))
+					continue
+				}
+				if loaded == nil {
+					candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: resource loader returned an empty response", fontURL.Redacted()))
+					continue
+				}
+				candidate.loadedResources = append(candidate.loadedResources, loaded)
+				request := &http.Request{Method: http.MethodGet, URL: cloneURL(fontURL), Header: fontRequest.Header.Clone()}
+				response := resourceHTTPResponseSnapshot(loaded)
+				request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+				response.Request = request
+				p.notifyRequest(request, response, loaded.Body, navigationSeq)
+				p.navigation.mu.Lock()
+				fontRequestSuperseded := navigationSeq != p.navigation.sequence
+				p.navigation.mu.Unlock()
+				if fontRequestSuperseded {
+					return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+				}
+				if err := navigationCtx.Err(); err != nil {
+					return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+				}
+				if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+					candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: unexpected HTTP status %d", fontURL.Redacted(), loaded.StatusCode))
+					continue
+				}
+				var parseErr error
+				font, parseErr = ParseFontContainer(loaded.Body)
+				if parseErr != nil {
+					candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
+					continue
+				}
+				decodedFonts[fontKey] = font
 			}
-			loaded, fetchErr := fetchResource(navigationCtx, p.pipeline.fetcher, fontRequest, limit, candidate.budget)
-			if fetchErr != nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: %w", fontURL.Redacted(), fetchErr))
-				continue
-			}
-			if loaded == nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: resource loader returned an empty response", fontURL.Redacted()))
-				continue
-			}
-			candidate.loadedResources = append(candidate.loadedResources, loaded)
-			request := &http.Request{Method: http.MethodGet, URL: cloneURL(fontURL), Header: fontRequest.Header.Clone()}
-			response := resourceHTTPResponseSnapshot(loaded)
-			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
-			response.Request = request
-			p.notifyRequest(request, response, loaded.Body, navigationSeq)
-			p.navigation.mu.Lock()
-			fontRequestSuperseded := navigationSeq != p.navigation.sequence
-			p.navigation.mu.Unlock()
-			if fontRequestSuperseded {
-				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
-			}
-			if err := navigationCtx.Err(); err != nil {
-				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
-			}
-			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: unexpected HTTP status %d", fontURL.Redacted(), loaded.StatusCode))
-				continue
-			}
-			font, parseErr := ParseFontContainer(loaded.Body)
-			if parseErr != nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
-				continue
-			}
-			candidate.fonts = appendFirstSuccessfulFontFaceRegistrations(
-				candidate.fonts,
-				registeredFontFaces,
-				fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight),
+			registrations := fontFaceRegistrationsForResource(
+				candidate.stylesheets, fontURL, font, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
 			)
+			eligibleRegistrations := registrations[:0]
+			for _, registration := range registrations {
+				if _, eligible := eligibleFaces[registration.FaceOrder]; eligible {
+					eligibleRegistrations = append(eligibleRegistrations, registration)
+				}
+			}
+			candidate.fonts = appendFirstSuccessfulFontFaceRegistrations(candidate.fonts, registeredFontFaces, eligibleRegistrations)
+			// Equivalent descriptors may be collapsed to one registration; all
+			// eligible aliases are nevertheless resolved by this successful source.
+			for faceOrder := range eligibleFaces {
+				registeredFontFaces[faceOrder] = struct{}{}
+			}
 		}
 	}
 

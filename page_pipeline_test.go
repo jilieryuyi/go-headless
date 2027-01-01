@@ -27975,6 +27975,52 @@ func TestFontFaceResourceNeededSkipsResolvedSourceAlternatives(t *testing.T) {
 	}
 }
 
+// TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder verifies that
+// a URL shared by two faces cannot satisfy the second face before its earlier
+// source has been attempted, while the decoded URL remains reusable afterward.
+func TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder(t *testing.T) {
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedURL, err := url.Parse("https://example.test/fonts/shared.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{Family: "First Face", Sources: []CSSFontFaceSource{
+				{URL: "/fonts/shared.ttf", Format: "truetype"},
+				{URL: "/fonts/first-fallback.ttf", Format: "truetype"},
+			}},
+			{Family: "Second Face", Sources: []CSSFontFaceSource{
+				{URL: "/fonts/second-first.ttf", Format: "truetype"},
+				{URL: "/fonts/shared.ttf", Format: "truetype"},
+			}},
+		}}
+	}}
+	attempted := make(map[string]struct{})
+	registered := make(map[int]struct{})
+	eligible := fontFaceEligibleForResource(stylesheets, sharedURL, attempted, registered)
+	if _, ok := eligible[0]; !ok {
+		t.Fatal("shared URL should be eligible for the first face")
+	}
+	if _, ok := eligible[1]; ok {
+		t.Fatal("shared URL bypassed the second face's earlier source")
+	}
+
+	firstURL, _ := url.Parse("https://example.test/fonts/second-first.ttf")
+	attempted[stylesheetURLKey(firstURL)] = struct{}{}
+	eligible = fontFaceEligibleForResource(stylesheets, sharedURL, attempted, registered)
+	if _, ok := eligible[0]; !ok {
+		t.Fatal("shared URL should remain eligible for the first face")
+	}
+	if _, ok := eligible[1]; !ok {
+		t.Fatal("second face's first source was attempted but shared URL should now be its next candidate")
+	}
+}
+
 // TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration verifies that
 // multiple src URLs for one @font-face behave as ordered alternatives, while
 // separate @font-face rules keep independent registrations.
