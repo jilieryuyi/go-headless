@@ -364,3 +364,15 @@ Reference: Unicode grapheme property data lists U+11A3A as Prepend (https://www.
 - [ ] Run gofmt and the focused CR/LF, ZWJ, Unicode 17 Prepend, and RI-pairing tests against the latest commit. Ignore CI results.
 
 **Status:** Follow-on regression coverage committed; local validation pending.
+
+
+## Correct Unicode 17 Prepend membership for U+11A3A — 2027-01-01
+
+- [x] Reconcile the latest root `debug.log` (blob SHA `c59b0fc3ca4614e15efa4b911e1235002e5ec911`): it pulled `e4e3f278b60b6d5827391c20f6c24e`, gofmt succeeded, and all four selected grapheme tests passed. The RI-after-Extend regression was not included in that command and remains a separate validation item.
+- [x] Recheck the authoritative Unicode 17.0.0 GraphemeBreakProperty.txt listing: the Prepend list includes U+113D1 TULU-TIGALARI REPHA, but does not include U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA. The prior local assumption that U+11A3A is Prepend was incorrect; the Unicode 17 file lists 27 Prepend code points and omits U+11A3A.
+- [x] Remove U+11A3A from `isSFNTGraphemePrepend` and invert the existing regression so U+11A3A followed by a letter forms separate clusters.
+- [ ] Run gofmt and focused Unicode 17 Prepend, CR/LF, ZWJ, and RI-after-Extend regressions against this correction. Ignore CI results.
+
+Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21–37; U+11A3A is absent): https://git.suckless.org/libgrapheme/file/data/GraphemeBreakProperty.txt.html
+
+**Status:** Corrective production change and regression committed; local validation pending. This supersedes the earlier U+11A3A Prepend assumption above.

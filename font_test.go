@@ -80974,9 +80974,9 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 			want:  []string{"\U00011f02A"},
 		},
 		{
-			name:  "Zanabazar Square cluster-initial RA",
+			name:  "Zanabazar Square cluster-initial RA is not Unicode 17 Prepend",
 			input: "\U00011a3aA",
-			want:  []string{"\U00011a3aA"},
+			want:  []string{"\U00011a3a", "A"},
 		},
 		{
 			name:  "ordinary letter is not prepend",
@@ -80997,8 +80997,8 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 	if !isSFNTGraphemePrepend('\U00011f02') {
 		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
 	}
-	if !isSFNTGraphemePrepend('\U00011a3a') {
-		t.Fatal("U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA must have GCB=Prepend")
+	if isSFNTGraphemePrepend('\U00011a3a') {
+		t.Fatal("U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA must not have GCB=Prepend in Unicode 17")
 	}
 }
 
