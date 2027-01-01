@@ -251,3 +251,18 @@ Implementation commits:
 Correction commit: `1da820372b934c1e9ee59c4a0f0f1eeea9fe87e3`.
 
 **Status:** Compile fix committed; local validation pending. The root log's test command did not execute tests because package compilation failed. CI results are ignored.
+
+
+## Quoted @font-face family token boundaries — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `a6f42c2c4dccbdd3547f136094959924d6953773`). It pulled through `7de7c1acf031ad9670b76b3916f7f84200b7f906`; gofmt succeeded and all six focused @font-face parser/descriptor tests passed, including escaped whitespace. The log does not test the subsequent changes in this section.
+- [x] Identify that quoted family parsing only compared the first and last quote. This could accept an unescaped matching quote followed by extra tokens, or raw CSS string newlines, as part of one family name.
+- [x] Validate the complete quoted CSS string token before decoding: reject unescaped matching quotes and raw LF/CR/FF, while retaining valid escaped quotes and CSS line continuations.
+- [x] Add valid escaped-quote and malformed quoted-token cases to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run gofmt and the focused @font-face parser/descriptor tests against the current main commit.
+
+Implementation commits:
+- `5d280954d2a130b9979d5a80c369f9c863b6fca3` — validate quoted string token boundaries.
+- `b28092d8355a95f42a0bf7c5d010941f4a6ba28f` — add quoted token regression cases.
+
+**Status:** Implemented; local validation pending. CI results are ignored.
