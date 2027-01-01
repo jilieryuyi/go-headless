@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   60853e068..fbcf4ef84  main       -> origin/main
-Updating 60853e068..fbcf4ef84
+   fff3ac8fb..dc23668b2  main       -> origin/main
+Updating fff3ac8fb..dc23668b2
 Fast-forward
- development/2027-01-01-relative-css-font-weight.md | 10 ++++
- font_test.go                                       | 53 ++++++++++++++++++++++
- 2 files changed, 63 insertions(+)
+ development/2027-01-01-relative-css-font-weight.md |  1 +
+ font_test.go                                       | 10 +++++++---
+ 2 files changed, 8 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	36.055s
+ok  	github.com/jilieryuyi/go-headless	37.915s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -48,7 +48,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
---- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.00s)
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
 === RUN   TestSFNTFontSetMixedScriptFallbackPreservesClusterFont
 --- PASS: TestSFNTFontSetMixedScriptFallbackPreservesClusterFont (0.01s)
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
@@ -58,17 +58,17 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetPrefersRequestedItalicFace
 --- PASS: TestSFNTFontSetPrefersRequestedItalicFace (0.00s)
 === RUN   TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout
---- PASS: TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout (0.01s)
+--- PASS: TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout (0.02s)
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/monospace
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace
---- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
+--- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.02s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.01s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.01s)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontStretch
---- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.01s)
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.02s)
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/400_before_500
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/500_before_400
@@ -86,7 +86,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors
 --- PASS: TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors (0.00s)
 === RUN   TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace
---- PASS: TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace (0.00s)
+--- PASS: TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace (0.02s)
 === RUN   TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme
 --- PASS: TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme (0.00s)
 === RUN   TestSFNTFontSetRasterizeTextRendersLastResortNotdef
@@ -104,6 +104,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestCSSRelativeFontWeightFeedsVariableWghtAxis
 --- PASS: TestCSSRelativeFontWeightFeedsVariableWghtAxis (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.141s
+ok  	github.com/jilieryuyi/go-headless	0.331s
 
 ===== exit 0 =====
