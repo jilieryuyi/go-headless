@@ -136,3 +136,14 @@ This closes a validation gap: a later URL being requested is not sufficient evid
 - [ ] Run gofmt and the explicitly named decode-failure, HTTP-failure, shared-source, and descriptor-registration tests against the current main commit.
 
 The test guards against collapsing distinct CSS faces merely because they share a downloaded SFNT resource. Descriptor identity must retain style, weight, stretch, and unicode-range differences, while whitespace/case-equivalent descriptors remain deduplicated.
+
+
+## Descriptor assertion correction — 2027-01-01
+
+- [x] Read root `debug.log` (blob `cb9f85f2e87e4520ed70da1e2c453e8ed00ed96c`): it pulled commit `a549194692b104bedadb4c5e0ffb0109d1c5612f`; gofmt passed.
+- [x] Confirm the explicitly named decode-failure and HTTP-failure navigation tests both ran and passed, as did the shared-source and other focused font-face regressions.
+- [x] Diagnose the only failing test: the new descriptor test expected empty style strings, while the CSS face fixtures explicitly supplied `normal` (including whitespace in the first fixture). Registration intentionally preserves the original descriptor text; normalization is used for identity/deduplication only.
+- [x] Correct the expected raw style values without changing production behavior or the descriptor identity contract.
+- [ ] Re-run the focused descriptor, fallback, shared-source, and font-face tests against this correction.
+
+The user's automated local commit produced commit `17998d0eb541d924646d8c95b80f1791c061f63d` (`debug test`), whose diff contains the updated root test log; the remote `main` branch now points to that commit. The log records the intended test command failing only on the three incorrect style expectations. No production source changes were part of that commit.

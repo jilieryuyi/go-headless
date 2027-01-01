@@ -19249,9 +19249,9 @@ func TestFontFaceRegistrationDeduplicatesEquivalentDescriptors(t *testing.T) {
 	wantDescriptors := []struct {
 		family, style, weight, stretch, unicodeRange string
 	}{
-		{" Shared  Sans ", "", " 400 ", " normal", " U+0041-005A "},
-		{"shared sans", "", "400", "normal", "U+0061-007A"},
-		{"Other Sans", "", "400", "normal", "U+0041-005A"},
+		{" Shared  Sans ", " normal ", " 400 ", " normal", " U+0041-005A "},
+		{"shared sans", "normal", "400", "normal", "U+0061-007A"},
+		{"Other Sans", "normal", "400", "normal", "U+0041-005A"},
 		{"shared sans", "italic", "400", "normal", "U+0041-005A"},
 		{"shared sans", "normal", "700", "normal", "U+0041-005A"},
 		{"shared sans", "normal", "400", "condensed", "U+0041-005A"},
