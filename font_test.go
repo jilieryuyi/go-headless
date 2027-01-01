@@ -80861,6 +80861,40 @@ func TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter(t *testing.T) {
 	}
 }
 
+func TestIndicConjunctPropertyRangesAreSortedAndSearchable(t *testing.T) {
+	tests := []struct {
+		name   string
+		ranges []sfntUnicodeRange
+		match  func(rune) bool
+	}{
+		{name: "Consonant", ranges: indicConsonantRanges[:], match: isIndicConsonant},
+		{name: "Extend", ranges: indicConjunctExtendRanges[:], match: isIndicConjunctExtend},
+		{name: "Linker", ranges: indicConjunctLinkerRanges[:], match: isIndicConjunctLinker},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for i, current := range tt.ranges {
+				if current.first > current.last {
+					t.Fatalf("range %d is inverted: %#v", i, current)
+				}
+				if i > 0 && tt.ranges[i-1].last >= current.first {
+					t.Fatalf("ranges %d and %d overlap or are unsorted: %#v, %#v",
+						i-1, i, tt.ranges[i-1], current)
+				}
+				if !tt.match(rune(current.first)) || !tt.match(rune(current.last)) {
+					t.Fatalf("range %d endpoints are not searchable: %#v", i, current)
+				}
+				if current.first > 0 && tt.match(rune(current.first-1)) {
+					t.Fatalf("code point immediately before range %d unexpectedly matched", i)
+				}
+				if current.last < 0x10ffff && tt.match(rune(current.last+1)) {
+					t.Fatalf("code point immediately after range %d unexpectedly matched", i)
+				}
+			}
+		})
+	}
+}
+
 func TestIndicConsonantUsesUnicode17InCBProperty(t *testing.T) {
 	tests := []struct {
 		r    rune

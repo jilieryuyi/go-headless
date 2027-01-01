@@ -395,3 +395,13 @@ Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21â€
 - [ ] Run gofmt and the focused Prepend, CR/LF, ZWJ, and RI-after-Extend regressions. The RI regression is deliberately included this time. Ignore CI results.
 
 **Status:** Integrated Prepend segmentation regression committed; local validation pending. No new test file or dependency.
+
+
+## Unicode 17 Indic_Conjunct_Break range integrity â€” 2027-01-01
+
+- [x] Review the Unicode 17 InCB lookup tables for Consonant, Extend, and Linker; they are binary-searched and therefore depend on sorted, non-overlapping ranges.
+- [x] Add one table-driven integrity regression to the existing `font_test.go`, checking every range's ordering, endpoints, and immediately adjacent non-members for all three InCB properties.
+- [ ] Run gofmt and the focused Indic-conjunct / grapheme tests locally against the implementation commit.
+- [ ] Include `TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend` in the same local run; the latest `debug.log` selector omitted it.
+
+**Status:** Regression committed; local validation pending. No production behavior changed and no new test file was added.
