@@ -179,3 +179,16 @@ No production matching logic was changed: this step adds end-to-end regression c
 - [ ] Inspect all root `debug.log` and `debug*.log` files after the local run; correlate each log to the tested commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. The regression exercises seven supported descriptors in one declaration list. The production parser now skips malformed declarations before duplicate resolution, preserving CSS declaration-list recovery behavior.
+
+
+## Duplicate @font-face descriptor validation compile correction — 2027-01-01
+
+- [x] Read the only root `debug*.log` file, `debug.log` (blob `e50e3f2fe8fcaa3b47c16c9813dd7f787e438710`), and correlate it to the user's `debug test` commit `a51a426f3a160896cc8bc76a2a0e55ea3c35e9c5`, whose parent is code commit `a7182796cffa6157ae8e1701b63221c2ac9e46d6`.
+- [x] Confirm the log reports a compile-blocking malformed rune literal in `css.go:7869`; gofmt exited 2 and the focused test build exited 1, so no tests executed.
+- [x] Correct the single-quote comparison using the unambiguous byte value `0x27`; no parser behavior or test expectations were weakened.
+- [ ] Run gofmt and the focused duplicate-descriptor/parser regression selector against the correction commit.
+- [ ] Re-read all root `debug*.log` files and correlate the next local result to the exact tested source commit. Ignore CI results.
+
+Correction commit: `9a033e9a71f2c36ca744db18d436fa69e3d1c3f5`.
+
+**Status:** Compile defect corrected in source; validation pending user-local execution.
