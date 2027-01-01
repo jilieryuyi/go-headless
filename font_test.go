@@ -80355,3 +80355,22 @@ func TestIndicConjunctBoundarySkipsOnlyInCBExtend(t *testing.T) {
 		t.Fatal("InCB=None spacing mark was incorrectly skipped")
 	}
 }
+
+
+func TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend(t *testing.T) {
+	// U+093E is General_Category=Mc but Grapheme_Cluster_Break=SpacingMark.
+	// GB9a attaches it to the preceding pictograph, but GB11's Extend* scan
+	// must not skip it when deciding whether the following emoji joins.
+	input := "👩\u093e\u200d💻"
+	got := splitSFNTGraphemeClusters(input)
+	want := []string{"👩\u093e\u200d", "💻"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
+	}
+	if isSFNTGraphemeExtendForGB11('\u093e') {
+		t.Fatal("Devanagari vowel sign AA (GCB=SpacingMark) unexpectedly qualifies as GB11 Extend")
+	}
+	if !isSFNTGraphemeExtendForGB11('\u09be') {
+		t.Fatal("Bengali vowel sign AA (GCB=Extend) should qualify for GB11 Extend")
+	}
+}
