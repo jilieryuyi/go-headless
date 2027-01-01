@@ -14,7 +14,7 @@ type TextStyle struct {
 	FontWeight        string
 	FontStyle         string
 	FontStretch       string
-	FontOpticalSizing   string
+	FontOpticalSizing     string
 	FontVariationSettings string
 	LineHeight        string
 	Color             string
