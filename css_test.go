@@ -18,16 +18,28 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 		div.card { color: purple; }
 		#target { margin: 2px; color: red !important; }
 	</style></head><body><div class="card" id="target" style="color: orange; border: 1px solid black"><span>hello</span></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
-	for property, want := range map[string]string{"color":"red", "font-size":"18px", "padding":"4px", "margin":"2px", "border":"1px solid black", "display":"block"} {
-		if got, ok := style.Get(property); !ok || got != want { t.Errorf("%s = %q (present %v), want %q", property, got, ok, want) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{"color": "red", "font-size": "18px", "padding": "4px", "margin": "2px", "border": "1px solid black", "display": "block"} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present %v), want %q", property, got, ok, want)
+		}
 	}
 	child, err := doc.ComputedStyle("span")
-	if err != nil { t.Fatal(err) }
-	if got, _ := child.Get("color"); got != "red" { t.Fatalf("inherited color = %q, want red", got) }
-	if got, _ := child.Get("font-size"); got != "18px" { t.Fatalf("inherited font-size = %q, want 18px", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := child.Get("color"); got != "red" {
+		t.Fatalf("inherited color = %q, want red", got)
+	}
+	if got, _ := child.Get("font-size"); got != "18px" {
+		t.Fatalf("inherited font-size = %q, want 18px", got)
+	}
 }
 
 func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
@@ -124,7 +136,6 @@ func TestCSSMediaRuleBlocksUseViewportAndPreserveNestedOrder(t *testing.T) {
 	}
 }
 
-
 func TestCSSNestedMediaQueryListsPreserveORIntersection(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { color: black; }
@@ -161,7 +172,6 @@ func TestCSSNestedMediaQueryListsPreserveORIntersection(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNestedMediaAndSupportsConditionsIntersect(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
@@ -215,7 +225,6 @@ func TestCSSNestedMediaAndSupportsConditionsIntersect(t *testing.T) {
 	}
 }
 
-
 func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
 		"#nested-target, #target { color: black; }" +
@@ -237,11 +246,11 @@ func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 	}
 
 	for _, tt := range []struct {
-		name              string
-		width             int
-		wantNestedColor   string
-		wantTargetColor   string
-		wantConditional   bool
+		name            string
+		width           int
+		wantNestedColor string
+		wantTargetColor string
+		wantConditional bool
 	}{
 		{name: "media condition inactive", width: 500, wantNestedColor: "black", wantTargetColor: "blue"},
 		{name: "nested and following top-level rules retain order", width: 800, wantNestedColor: "green", wantTargetColor: "blue", wantConditional: true},
@@ -257,9 +266,9 @@ func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 				t.Errorf("top-level computed color = %q, want %q", got, tt.wantTargetColor)
 			}
 			for property, want := range map[string]bool{
-				"--first-conditional": tt.wantConditional,
+				"--first-conditional":  tt.wantConditional,
 				"--second-conditional": tt.wantConditional,
-				"--after-conditional": true,
+				"--after-conditional":  true,
 			} {
 				if got := targetStyle[property] == "yes"; got != want {
 					t.Errorf("%s present = %v, want %v", property, got, want)
@@ -268,7 +277,6 @@ func TestCSSInterleavedConditionalRulesPreserveSourceOrder(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSImportantCascadeAcrossNestedConditionalRules(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
@@ -308,9 +316,9 @@ func TestCSSImportantCascadeAcrossNestedConditionalRules(t *testing.T) {
 
 func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
-		name string
+		name      string
 		condition string
-		want bool
+		want      bool
 	}{
 		{name: "and true", condition: "(overflow: clip) and (display: grid)", want: true},
 		{name: "and false", condition: "(overflow: clip) and (unknown-property: value)", want: false},
@@ -503,24 +511,39 @@ func TestCSSSupportsDeclarationConditionParsingSeparatesSyntaxFromSupport(t *tes
 
 func TestCSSSelectorListAndDescendant(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><p class="note">ok</p></main></body></html>`))
-	if err != nil { t.Fatal(err) }
-	if got := findCSSMatch(doc.root, "main.wrap p.note"); got == nil || got.Data != "p" { t.Fatal("descendant selector did not match") }
-	if got := findCSSMatch(doc.root, "p, .missing"); got == nil || got.Data != "p" { t.Fatal("selector list did not match") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := findCSSMatch(doc.root, "main.wrap p.note"); got == nil || got.Data != "p" {
+		t.Fatal("descendant selector did not match")
+	}
+	if got := findCSSMatch(doc.root, "p, .missing"); got == nil || got.Data != "p" {
+		t.Fatal("selector list did not match")
+	}
 }
 
 func TestParseCSSDeclarationsHandlesFunctionsAndImportant(t *testing.T) {
 	got := ParseInlineStyle("background: url('data:image/svg+xml;a;b'); color: red !important; margin: 1px 2px")
-	if got["background"] != "url('data:image/svg+xml;a;b')" { t.Fatalf("background = %q", got["background"]) }
-	if got["color"] != "red !important" { t.Fatalf("color = %q", got["color"]) }
-	if got["margin"] != "1px 2px" { t.Fatalf("margin = %q", got["margin"]) }
+	if got["background"] != "url('data:image/svg+xml;a;b')" {
+		t.Fatalf("background = %q", got["background"])
+	}
+	if got["color"] != "red !important" {
+		t.Fatalf("color = %q", got["color"])
+	}
+	if got["margin"] != "1px 2px" {
+		t.Fatalf("margin = %q", got["margin"])
+	}
 }
 
 func TestComputedStyleMissingSelector(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<p>hello</p>"))
-	if err != nil { t.Fatal(err) }
-	if _, err := doc.ComputedStyle(".absent"); err == nil { t.Fatal("expected no-match error") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.ComputedStyle(".absent"); err == nil {
+		t.Fatal("expected no-match error")
+	}
 }
-
 
 func TestParseCSSImageURLs(t *testing.T) {
 	got := parseCSSImageURLs(`url("images/a.png"), linear-gradient(red, blue), url(../b\20 c.png), image-set(url('c.png') 1x), "url(not-an-image.png)" /* url(hidden.png) */`)
@@ -602,7 +625,6 @@ func TestParseCSSUnterminatedBlockDoesNotPanic(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSDeclarationsSkipsMalformedNamesAndContinues(t *testing.T) {
 	got := ParseInlineStyle("1bad: ignored; color: red; --theme-color: navy; bad name: ignored; -webkit-user-select: none")
 	if _, ok := got["1bad"]; ok {
@@ -612,8 +634,8 @@ func TestParseCSSDeclarationsSkipsMalformedNamesAndContinues(t *testing.T) {
 		t.Fatal("property name containing whitespace should be rejected")
 	}
 	for property, want := range map[string]string{
-		"color": "red",
-		"--theme-color": "navy",
+		"color":               "red",
+		"--theme-color":       "navy",
 		"-webkit-user-select": "none",
 	} {
 		if got[property] != want {
@@ -654,7 +676,6 @@ func FuzzParseCSSNoPanic(f *testing.F) {
 	})
 }
 
-
 func TestCSSPropertyNameValidation(t *testing.T) {
 	for _, property := range []string{"color", "-webkit-user-select", "_theme", "étiquette", "--theme-color"} {
 		if !validCSSPropertyName(property) {
@@ -678,13 +699,15 @@ func TestParseCSSDeclarationsRespectsComponentValueBoundaries(t *testing.T) {
 	source := "content: \"a;b:c\"; background: url(data:image/svg+xml;a:b); --payload: {a:b;c:d}; --list: [one;two]; color: red"
 	got := ParseInlineStyle(source)
 	for property, want := range map[string]string{
-		"content": "\"a;b:c\"",
+		"content":    "\"a;b:c\"",
 		"background": "url(data:image/svg+xml;a:b)",
-		"--payload": "{a:b;c:d}",
-		"--list": "[one;two]",
-		"color": "red",
+		"--payload":  "{a:b;c:d}",
+		"--list":     "[one;two]",
+		"color":      "red",
 	} {
-		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
 	}
 }
 
@@ -693,26 +716,33 @@ func TestParseCSSDeclarationsRespectsEscapesAndComments(t *testing.T) {
 	got := ParseInlineStyle(source)
 	for property, want := range map[string]string{
 		"--escaped": "first\\;second",
-		"color": "red",
-		"width": "2px",
+		"color":     "red",
+		"width":     "2px",
 	} {
-		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
 	}
 }
 
 func TestParseCSSDeclarationsRecoversAfterUnclosedFunction(t *testing.T) {
 	got := ParseInlineStyle("color: rgb(1, 2, 3; width: 20px; height: 10px")
 	for property, want := range map[string]string{"width": "20px", "height": "10px"} {
-		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
 	}
 }
 
 func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtNewline(t *testing.T) {
 	got := ParseInlineStyle("content: 'broken\ncolor: red; width: 12px")
-	if got["color"] != "red" { t.Errorf("color = %q, want red", got["color"]) }
-	if got["width"] != "12px" { t.Errorf("width = %q, want 12px", got["width"]) }
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red", got["color"])
+	}
+	if got["width"] != "12px" {
+		t.Errorf("width = %q, want 12px", got["width"])
+	}
 }
-
 
 func TestParseCSSDeclarationsNormalizesComments(t *testing.T) {
 	got := ParseInlineStyle("color/* property */: red/* value */; width/* before colon */: 12px")
@@ -743,12 +773,11 @@ func TestParseCSSDeclarationsStopsAtUnterminatedComment(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSDeclarationsDecodesEscapedPropertyNames(t *testing.T) {
 	got := ParseInlineStyle(`c\olor: red; w\69 dth: 12px; --theme\2d color: navy`)
 	for property, want := range map[string]string{
-		"color": "red",
-		"width": "12px",
+		"color":         "red",
+		"width":         "12px",
 		"--theme-color": "navy",
 	} {
 		if got[property] != want {
@@ -787,7 +816,6 @@ func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T
 	}
 }
 
-
 func TestParseCSSDeclarationsPreservesEscapedStringLineContinuation(t *testing.T) {
 	source := "content: \"first\\" + "\r\n" + "second; still-string\"; color: red"
 	got := ParseInlineStyle(source)
@@ -812,7 +840,9 @@ func TestParseCSSDeclarationsSkipsHexEscapeTerminatorWhileScanning(t *testing.T)
 
 func TestParseCSSDeclarationsRejectsUnbalancedComponentValues(t *testing.T) {
 	got := ParseInlineStyle("width: calc(100% - 2px; color: red; height: 10px")
-	if _, ok := got["width"]; ok { t.Fatal("unclosed function value must be rejected") }
+	if _, ok := got["width"]; ok {
+		t.Fatal("unclosed function value must be rejected")
+	}
 	if got["color"] != "red" || got["height"] != "10px" {
 		t.Fatalf("following declarations were not recovered: %#v", got)
 	}
@@ -832,20 +862,26 @@ func TestValidCSSDeclarationValueStructure(t *testing.T) {
 		"\"line\\\r\ncontinued\"",
 	}
 	for _, source := range valid {
-		if !validCSSDeclarationValue(source) { t.Errorf("valid value %q rejected", source) }
+		if !validCSSDeclarationValue(source) {
+			t.Errorf("valid value %q rejected", source)
+		}
 	}
 	invalid := []string{
 		"calc(1px", "1px)", "[a)", "{a]", "\"unterminated",
 		"bad\\", "bad\\\nvalue", "([)]",
 	}
 	for _, source := range invalid {
-		if validCSSDeclarationValue(source) { t.Errorf("invalid value %q accepted", source) }
+		if validCSSDeclarationValue(source) {
+			t.Errorf("invalid value %q accepted", source)
+		}
 	}
 }
 
 func TestCSSChildCombinator(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><section><p class="note">nested</p></section><p class="direct">direct</p></main></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{"main > p", "body > main > p.direct", "html body > main > p"} {
 		if got := findCSSMatch(doc.root, selector); got == nil || got.Data != "p" {
 			t.Errorf("selector %q did not match direct child", selector)
@@ -863,7 +899,9 @@ func TestCSSChildCombinator(t *testing.T) {
 
 func TestCSSSiblingCombinators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main><h2 id="first">one</h2>text<span class="gap">gap</span><p class="target">target</p><p class="later">later</p></main><p class="outside">outside</p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{"h2 + span", ".gap + p", "h2 ~ p", ".gap ~ p", "main > h2 + span"} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -934,14 +972,16 @@ func TestCSSSelectorEscapedPseudoClassIdentifiers(t *testing.T) {
 
 func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main><p id="foo.bar" class="wide.item item">one</p><p id="123" class="hash#tag">two</p><p id="space name" class="space name">three</p></main></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	cases := map[string]string{
-		`#foo\.bar`: "foo.bar",
-		`.wide\.item`: "foo.bar",
-			`#\31 23`: "123",
-			`.hash\#tag`: "123",
-			`#space\ name`: "space name",
-		}
+		`#foo\.bar`:    "foo.bar",
+		`.wide\.item`:  "foo.bar",
+		`#\31 23`:      "123",
+		`.hash\#tag`:   "123",
+		`#space\ name`: "space name",
+	}
 	for selector, wantID := range cases {
 		got := findCSSMatch(doc.root, selector)
 		if got == nil || attribute(got, "id") != wantID {
@@ -954,7 +994,6 @@ func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
 	const marker = "\uE000"
@@ -976,7 +1015,6 @@ func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
 		t.Fatalf("escaped punctuation class matched %#v", got)
 	}
 }
-
 
 func TestCSSSelectorEscapedTagNamesAndInvalidSelectorList(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="valid">one</div><dív id="unicode">two</dív><p id="comma,id">three</p></body></html>`))
@@ -1026,7 +1064,6 @@ func TestCSSSelectorSpecificityForEscapedIdentifiers(t *testing.T) {
 	}
 }
 
-
 func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card { color: red; }
@@ -1066,7 +1103,6 @@ func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 	}
 }
 
-
 func TestCSSCompoundSpecificityAndSelectorListCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card { color: red; }
@@ -1075,21 +1111,32 @@ func TestCSSCompoundSpecificityAndSelectorListCascade(t *testing.T) {
 		#target, .card.active.active.active { background-color: purple; }
 		.card.active.active.active { background-color: orange; }
 	</style><div id="target" class="card active">content</div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "green" { t.Errorf("repeated class specificity color = %q, want green", got) }
-	if got, _ := style.Get("background-color"); got != "purple" { t.Errorf("selector-list branch specificity background-color = %q, want purple", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "green" {
+		t.Errorf("repeated class specificity color = %q, want green", got)
+	}
+	if got, _ := style.Get("background-color"); got != "purple" {
+		t.Errorf("selector-list branch specificity background-color = %q, want purple", got)
+	}
 }
 
 func TestCSSSelectorListRejectsEmptyMembersAndInvalidCombinators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" class="valid">content</p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{`, #target`, `#target,`, `, #missing, .valid,`, `#target >> p`, `#target + ~ p`, `> #target`, `#target >`} {
-		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("invalid selector list %q unexpectedly matched %#v", selector, got) }
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid selector list %q unexpectedly matched %#v", selector, got)
+		}
 	}
 }
-
 
 func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
@@ -1099,24 +1146,42 @@ func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) 
 		#comma\2C id { outline-color: purple; }
 		i.\.active { color: orange; }
 	</style><div id="café" class="café">unicode</div><p id="comma,id" class="foo">comma</p><i class=".active">dot</i></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{`#caf\e9`, `#comma\,id`, `#comma\2C id`, `i.\.active`} {
-		if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("escaped identifier selector %q did not match", selector) }
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("escaped identifier selector %q did not match", selector)
+		}
 	}
 	style, err := doc.ComputedStyle(`#caf\e9`)
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped Unicode ID specificity color = %q, want red", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("escaped Unicode ID specificity color = %q, want red", got)
+	}
 	style, err = doc.ComputedStyle(`#comma\,id`)
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("background-color"); got != "green" { t.Errorf("escaped punctuation background-color = %q, want green", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("background-color"); got != "green" {
+		t.Errorf("escaped punctuation background-color = %q, want green", got)
+	}
 	style, err = doc.ComputedStyle(`i.\.active`)
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "orange" { t.Errorf("escaped class punctuation color = %q, want orange", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "orange" {
+		t.Errorf("escaped class punctuation color = %q, want orange", got)
+	}
 }
 
 func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="bad�" class="valid">replacement</p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{`#bad\110000`, `#bad\0`, `#bad\110000 `} {
 		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "bad�" {
 			t.Errorf("out-of-range/null hex escape %q did not decode to replacement character: %#v", selector, got)
@@ -1128,7 +1193,6 @@ func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
 		}
 	}
 }
-
 
 func TestParseCSSRecoversAfterUnterminatedHeaderString(t *testing.T) {
 	rules := parseCSS("broken 'selector\ninvalid ??? { color: black; }\np { color: green; }", 0)
@@ -1153,7 +1217,6 @@ func TestParseCSSRecoversAfterUnterminatedStringInRuleBody(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSPreservesEscapedCRLFInsideStrings(t *testing.T) {
 	rules := parseCSS("p { content: 'before\\\r\n}after'; color: red; }\nspan { color: blue; }", 0)
 	if len(rules) != 2 {
@@ -1175,7 +1238,6 @@ func TestFindCSSBlockStartPreservesEscapedCRLFInHeaderString(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSDeclarationsKeepsCommentMarkersAfterEscapedQuote(t *testing.T) {
 	got := ParseInlineStyle(`content: "say \"/* literal */\""; color: red`)
 	if want := `"say \"/* literal */\""`; got["content"] != want {
@@ -1195,7 +1257,6 @@ func TestParseCSSDeclarationsKeepsEscapedCommentDelimiters(t *testing.T) {
 		t.Errorf("color = %q, want blue", got["color"])
 	}
 }
-
 
 func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtFormFeed(t *testing.T) {
 	got := ParseInlineStyle("content: 'broken\f/* comment */; color: red")
@@ -1223,11 +1284,13 @@ func TestCSSAttributePresenceAndExactValueSelectors(t *testing.T) {
 		<a id="missing" data-kind="secondary">two</a>
 		<input id="empty" data-kind="">
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
 		selector string
-		wantID string
+		wantID   string
 	}{
 		{selector: `[data-kind]`, wantID: "present"},
 		{selector: `[data-kind=primary]`, wantID: "present"},
@@ -1256,9 +1319,13 @@ func TestCSSAttributeSelectorSpecificityAndCombinators(t *testing.T) {
 		#target { color: blue; }
 		section [data-state="active"] { background-color: green; }
 	</style><section><div id="target" class="card" data-state="active">content</div></section></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf("ID specificity should beat class plus attribute: color = %q, want blue", got)
 	}
@@ -1266,9 +1333,6 @@ func TestCSSAttributeSelectorSpecificityAndCombinators(t *testing.T) {
 		t.Errorf("descendant attribute selector background-color = %q, want green", got)
 	}
 }
-
-
-
 
 func TestCSSAttributeSelectorNameCaseDependsOnNamespace(t *testing.T) {
 	root := &xhtml.Node{Type: xhtml.DocumentNode}
@@ -1278,16 +1342,16 @@ func TestCSSAttributeSelectorNameCaseDependsOnNamespace(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "id", Val: "html"}, {Key: "DATA-STATE", Val: "active"}},
 	}
 	svg := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "svg",
+		Type:      xhtml.ElementNode,
+		Data:      "svg",
 		Namespace: "svg",
-		Attr: []xhtml.Attribute{{Key: "id", Val: "svg"}, {Key: "viewBox", Val: "0 0 10 10"}},
+		Attr:      []xhtml.Attribute{{Key: "id", Val: "svg"}, {Key: "viewBox", Val: "0 0 10 10"}},
 	}
 	math := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "mi",
+		Type:      xhtml.ElementNode,
+		Data:      "mi",
 		Namespace: "math",
-		Attr: []xhtml.Attribute{{Key: "id", Val: "math"}, {Key: "definitionURL", Val: "urn:example"}},
+		Attr:      []xhtml.Attribute{{Key: "id", Val: "math"}, {Key: "definitionURL", Val: "urn:example"}},
 	}
 	root.AppendChild(html)
 	root.AppendChild(svg)
@@ -1295,7 +1359,7 @@ func TestCSSAttributeSelectorNameCaseDependsOnNamespace(t *testing.T) {
 
 	for _, tc := range []struct {
 		selector string
-		wantID string
+		wantID   string
 	}{
 		{selector: `#html[data-state="active"]`, wantID: "html"},
 		{selector: `#html[Data-State="active"]`, wantID: "html"},
@@ -1324,8 +1388,10 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 		<div id="tokens" data-tags="alpha beta gamma" data-lang="en-US" data-prefix="prefix-value" data-suffix="value-suffix" data-substring="a-middle-z" data-case="MiXeD"></div>
 		<div id="empty" data-empty=""></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{`[data-tags~="beta"]`, "tokens"},
 		{`[data-lang|="en"]`, "tokens"},
 		{`[data-prefix^="prefix"]`, "tokens"},
@@ -1336,7 +1402,9 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
-		if got == nil || attribute(got, "id") != tc.wantID { t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID) }
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
 	}
 	for _, selector := range []string{
 		`[data-tags~="delta"]`, `[data-lang|="us"]`, `[data-prefix^="fix"]`,
@@ -1344,7 +1412,9 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 		`[data-empty^=""]`, `[data-empty$=""]`, `[data-empty*=""]`,
 		`[data-tags~="beta" x]`, `[data-tags^=beta]`,
 	} {
-		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id")) }
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
 	}
 }
 
@@ -1361,8 +1431,10 @@ func TestCSSStructuralPseudoClasses(t *testing.T) {
 	<div id="root"><section id="empty"></section><section id="space"> </section></div>
 	<div id="single"><section id="only"><p id="first-p"></p><span></span><p id="last-p"></p></section></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{":root", "root"},
 		{"section:empty", "empty"},
 		{"section:first-child", "empty"},
@@ -1383,11 +1455,19 @@ func TestCSSStructuralPseudoClasses(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#root")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "red" { t.Errorf(":root style color = %q, want red", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf(":root style color = %q, want red", got)
+	}
 	style, err = doc.ComputedStyle("#empty")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("font-weight"); got != "bold" { t.Errorf(":first-child style font-weight = %q, want bold", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("font-weight"); got != "bold" {
+		t.Errorf(":first-child style font-weight = %q, want bold", got)
+	}
 }
 
 func TestCSSNthChildPseudoClasses(t *testing.T) {
@@ -1400,8 +1480,10 @@ func TestCSSNthChildPseudoClasses(t *testing.T) {
 	</style>
 	<ul><li id="one"></li><li id="two"></li><li id="three"></li><li id="four"></li><li id="five"></li></ul>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{"li:nth-child(odd)", "one"},
 		{"li:nth-child(even)", "two"},
 		{"li:nth-child(2n+1)", "one"},
@@ -1421,11 +1503,15 @@ func TestCSSNthChildPseudoClasses(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#three")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
 		"color": "red", "text-decoration": "underline", "text-align": "right",
 	} {
-		if got, _ := style.Get(property); got != want { t.Errorf("%s = %q, want %q", property, got, want) }
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
 	}
 }
 
@@ -1438,8 +1524,10 @@ func TestCSSNthOfTypePseudoClasses(t *testing.T) {
 	</style>
 	<section><p id="first"></p><span></span><p id="second"></p><div></div><p id="third"></p><p id="fourth"></p></section>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{"p:nth-of-type(odd)", "first"},
 		{"p:nth-of-type(2)", "second"},
 		{"p:nth-last-of-type(1)", "fourth"},
@@ -1452,11 +1540,15 @@ func TestCSSNthOfTypePseudoClasses(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#second")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
 		"font-weight": "bold", "text-decoration": "underline",
 	} {
-		if got, _ := style.Get(property); got != want { t.Errorf("%s = %q, want %q", property, got, want) }
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
 	}
 	if got, err := doc.ComputedStyle("#first"); err != nil {
 		t.Fatal(err)
@@ -1476,8 +1568,10 @@ func TestCSSNotPseudoClass(t *testing.T) {
 	<div id="target" class="target"><p id="visible"></p><p id="hidden" hidden></p><span id="later"></span></div>
 	<div id="excluded" class="target"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	for _, tc := range []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ selector, wantID string }{
 		{":not(#excluded).target", "target"},
 		{"div:not(.muted)", "target"},
 		{"p:not([hidden])", "visible"},
@@ -1494,7 +1588,9 @@ func TestCSSNotPseudoClass(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf(":not() specificity color = %q, want blue", got)
 	}
@@ -1512,14 +1608,18 @@ func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 	</style>
 	<div id="target" data-value="a,b"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
-		"color": "red",
+		"color":            "red",
 		"background-color": "blue",
-		"font-weight": "bold",
-		"text-decoration": "underline",
+		"font-weight":      "bold",
+		"text-decoration":  "underline",
 	} {
 		if got, _ := style.Get(property); got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
@@ -1533,8 +1633,10 @@ func TestCSSAttributeSelectorBracketAndEscapeBoundaries(t *testing.T) {
 		<div id="nested" data-value="a[b]c"></div>
 		<div id="escaped" data-value="left]right"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{`[data-value="a]b"]`, "single"},
 		{`[data-value="a[b]c"]`, "nested"},
 		{`[data-value="left\]right"]`, "escaped"},
@@ -1557,8 +1659,10 @@ func TestCSSAttributeSelectorUnquotedValues(t *testing.T) {
 		<input id="plain" type="text" data-kind="primary">
 		<input id="upper" type="TEXT" data-kind="Primary">
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{`[type=text]`, "plain"},
 		{`[type=TEXT i]`, "plain"},
 		{`[type=TEXT s]`, "upper"},
@@ -1585,8 +1689,10 @@ st]`,
 
 func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><div id=\"space\" data-value=\"two words\"></div><div id=\"unicode\" data-value=\"café\"></div><div id=\"quote\" data-value=\"say &quot;hi&quot;\"></div><div id=\"continued\" data-value=\"joined\"></div></body></html>"))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, wantID string }{
 		{"[data-value=\"two\\ words\"]", "space"},
 		{"[data-value=\"caf\\e9 \"]", "unicode"},
 		{"[data-value=\"say \\\"hi\\\"\"]", "quote"},
@@ -1610,12 +1716,17 @@ func TestCSSAttributeSelectorOperatorSpecificity(t *testing.T) {
 		.card[data-tags~="active"] { color: red; }
 		#target { color: blue; }
 	</style><div id="target" class="card" data-tags="active selected"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "blue" { t.Errorf("ID specificity should beat class plus attribute operator: color = %q, want blue", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("ID specificity should beat class plus attribute operator: color = %q, want blue", got)
+	}
 }
-
 
 func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
@@ -1626,7 +1737,9 @@ func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
 	</style>
 	<section class="container"><div id="target" class="target"><p id="child" class="child"></p></div></section>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		":is(.missing, #target)",
@@ -1650,7 +1763,9 @@ func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
 	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf(":is() should use the maximum argument specificity: color = %q, want blue", got)
 	}
@@ -1665,7 +1780,6 @@ func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasRelationalPseudoClass(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card { color: red; }
@@ -1678,9 +1792,11 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 	</div>
 	<div id="sibling" class="card"></div><p class="next"></p><aside class="later"></aside>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, wantID string }{
+	cases := []struct{ selector, wantID string }{
 		{".card:has(.deep)", ""},
 		{".card:has(#deep)", "card"},
 		{".card:has(.wrap > #deep)", "card"},
@@ -1692,7 +1808,9 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
 		if tc.wantID == "" {
-			if got != nil { t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id")) }
+			if got != nil {
+				t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id"))
+			}
 			continue
 		}
 		if got == nil || attribute(got, "id") != tc.wantID {
@@ -1706,12 +1824,13 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 	}
 
 	style, err := doc.ComputedStyle("#card")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf(":has() should include its most specific argument in specificity: color = %q, want blue", got)
 	}
 }
-
 
 func TestCSSNestedNotFunctionalPseudoClasses(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
@@ -1721,14 +1840,18 @@ func TestCSSNestedNotFunctionalPseudoClasses(t *testing.T) {
 	<div id="excluded" class="card"></div>
 	<div id="other" class="card"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	for _, tc := range []struct { selector, wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ selector, wantID string }{
 		{".card:not(:not(#excluded))", "excluded"},
 		{".card:not(:not(.missing))", ""},
 	} {
 		got := findCSSMatch(doc.root, tc.selector)
 		if tc.wantID == "" {
-			if got != nil { t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id")) }
+			if got != nil {
+				t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id"))
+			}
 			continue
 		}
 		if got == nil || attribute(got, "id") != tc.wantID {
@@ -1736,12 +1859,16 @@ func TestCSSNestedNotFunctionalPseudoClasses(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#excluded")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf("nested :not() specificity/cascade color = %q, want blue", got)
 	}
 	style, err = doc.ComputedStyle("#other")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "red" {
 		t.Errorf("non-matching nested :not() color = %q, want red", got)
 	}
@@ -1758,11 +1885,13 @@ func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 	<div id="other" class="card"></div>
 	<div id="disabled" class="card disabled"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, wantID := range map[string]string{
 		".card:not(.missing, .disabled)": "target",
-		"div:not(section > #target)": "other",
+		"div:not(section > #target)":     "other",
 	} {
 		got := findCSSMatch(doc.root, selector)
 		if got == nil || attribute(got, "id") != wantID {
@@ -1780,7 +1909,9 @@ func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 	}
 
 	style, err := doc.ComputedStyle("#other")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf(":not() should use maximum argument specificity: color = %q, want blue", got)
 	}
@@ -1788,7 +1919,6 @@ func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 		t.Errorf(":not() should support complex selector arguments: background-color = %q, want green", got)
 	}
 }
-
 
 func TestCSSNestedFunctionalPseudoClassComposition(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
@@ -1803,12 +1933,14 @@ func TestCSSNestedFunctionalPseudoClassComposition(t *testing.T) {
 	<div id="disabled" class="item disabled"></div>
 	<div id="featured-disabled" class="item featured disabled"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, wantID := range map[string]string{
-		".item:not(:is(.disabled, #never))": "target",
-		".item:not(:where(.disabled, .hidden))": "target",
-		".item:is(:not(.disabled), .featured)": "target",
+		".item:not(:is(.disabled, #never))":       "target",
+		".item:not(:where(.disabled, .hidden))":   "target",
+		".item:is(:not(.disabled), .featured)":    "target",
 		".item:where(:not(.disabled), .featured)": "target",
 	} {
 		got := findCSSMatch(doc.root, selector)
@@ -1820,24 +1952,27 @@ func TestCSSNestedFunctionalPseudoClassComposition(t *testing.T) {
 		t.Fatal(":not(:is()) unexpectedly matched a disabled item")
 	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
-		"color": "blue",
+		"color":            "blue",
 		"background-color": "green",
-		"border-color": "purple",
-		"text-decoration": "underline",
+		"border-color":     "purple",
+		"text-decoration":  "underline",
 	} {
 		if got, _ := style.Get(property); got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
 		}
 	}
 	featured, err := doc.ComputedStyle("#featured-disabled")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := featured.Get("border-color"); got != "purple" {
 		t.Errorf("nested :is() alternative should match .featured: border-color = %q", got)
 	}
 }
-
 
 func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
@@ -1850,7 +1985,9 @@ func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
 	</style>
 	<div id="target" class="target"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		":is(.missing, :unsupported, #target, .also-missing >)",
@@ -1870,20 +2007,21 @@ func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
 	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
-		"color": "blue",
-		"font-style": "italic",
-		"font-weight": "bold",
+		"color":           "blue",
+		"font-style":      "italic",
+		"font-weight":     "bold",
 		"text-decoration": "underline",
-		"border-color": "green",
+		"border-color":    "green",
 	} {
 		if got, _ := style.Get(property); got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
 		}
 	}
 }
-
 
 func TestCSSTokenizeSelectorMalformedInput(t *testing.T) {
 	invalid := []string{
@@ -1937,7 +2075,6 @@ func TestCSSSelectorListMalformedBranchRecovery(t *testing.T) {
 	}
 }
 
-
 func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 	for _, seed := range []string{
 		`div > .item`,
@@ -1952,13 +2089,13 @@ func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 		`div:n\\74 h-child(2)`,
 		`div:i\\73 (:n\\6ft(.missing))`,
 		`a\\2c b`,
-			`a]`,
-			`a:not(.broken`,
-			`[title='unterminated]`,
-			`a\`,
-			`#one, :unknown, .three`,
-			`((((((((`,
-			`\x00\xff\xfe`,
+		`a]`,
+		`a:not(.broken`,
+		`[title='unterminated]`,
+		`a\`,
+		`#one, :unknown, .three`,
+		`((((((((`,
+		`\x00\xff\xfe`,
 	} {
 		f.Add(seed)
 	}
@@ -1978,7 +2115,6 @@ func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzCSSSelectorMatchingDeterminism exercises the selector parser and matcher
 // together against a fixed DOM. Repeated matching must return the same node;
@@ -2024,7 +2160,6 @@ func FuzzCSSSelectorMatchingDeterminism(f *testing.F) {
 	})
 }
 
-
 func TestCSSEmptyPseudoClassIgnoresCommentsButNotText(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="comment-only"><!-- comments do not make an element non-empty --></section>
@@ -2048,7 +2183,6 @@ func TestCSSEmptyPseudoClassIgnoresCommentsButNotText(t *testing.T) {
 	}
 }
 
-
 func TestCSSSpecificityUsesLexicographicComponents(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html id="target" class="a b c d e f g h i j"><body>
 		<style>
@@ -2056,9 +2190,13 @@ func TestCSSSpecificityUsesLexicographicComponents(t *testing.T) {
 			.a.b.c.d.e.f.g.h.i.j { color: red; }
 		</style>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf("one ID must outrank ten classes; color = %q, want blue", got)
 	}
@@ -2067,16 +2205,19 @@ func TestCSSSpecificityUsesLexicographicComponents(t *testing.T) {
 func TestCSSInlineSpecificityOutranksLongCompoundSelector(t *testing.T) {
 	pseudoChain := strings.Repeat(":root", 101)
 	doc, err := parseDocument(strings.NewReader(`<html id="target" style="color: red"><body>
-		<style>`+pseudoChain+` { color: blue; }</style>
+		<style>` + pseudoChain + ` { color: blue; }</style>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "red" {
 		t.Errorf("inline style must outrank arbitrarily long selector specificity; color = %q, want red", got)
 	}
 }
-
 
 func TestCSSImportantCascadePrecedence(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -2094,9 +2235,11 @@ func TestCSSImportantCascadePrecedence(t *testing.T) {
 			#important-order { color: orange !important; }
 		</style>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, want string }{
+	cases := []struct{ selector, want string }{
 		{"#sheet-important", "blue"},
 		{"#inline-important", "red"},
 		{"#later-normal", "blue"},
@@ -2104,14 +2247,14 @@ func TestCSSImportantCascadePrecedence(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, _ := style.Get("color"); got != tc.want {
 			t.Errorf("ComputedStyle(%q).color = %q, want %q", tc.selector, got, tc.want)
 		}
 	}
 }
-
-
 
 func TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head>
@@ -2144,7 +2287,6 @@ func TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements(t *test
 		})
 	}
 }
-
 
 func TestCSSImportantCustomPropertyCascadeAcrossConditionalRules(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2187,10 +2329,14 @@ func TestCSSCascadePreservesOrderAcrossStyleElements(t *testing.T) {
 		<style>??? { color: black; } #target { color: blue; }</style>
 		<style>#target { color: green; }</style>
 	</head><body><p id="target"></p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "green" {
 		t.Errorf("last style element must win equal-specificity cascade; color = %q, want green", got)
 	}
@@ -2201,15 +2347,18 @@ func TestCSSLaterStyleElementDoesNotOverrideHigherSpecificity(t *testing.T) {
 		<style>#target { color: red; }</style>
 		<style>p { color: blue; }</style>
 	</head><body><p id="target"></p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "red" {
 		t.Errorf("later style element must not beat higher specificity; color = %q, want red", got)
 	}
 }
-
 
 func TestCSSIntegratedSelectorSpecificityAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head>
@@ -2230,15 +2379,19 @@ func TestCSSIntegratedSelectorSpecificityAndCascade(t *testing.T) {
 	</head><body>
 		<p id="target" class="target extra" style="text-decoration: underline !important"></p>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
-	cases := []struct { property, want string }{
-		{"color", "green"}, // selector-list ID branch and later equal-specificity source order
-		{"background-color", "blue"}, // :is() takes the maximum argument specificity
-		{"font-weight", "bold"}, // :where() contributes zero specificity
-		{"border-color", "orange"}, // important still compares specificity, then source order
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ property, want string }{
+		{"color", "green"},               // selector-list ID branch and later equal-specificity source order
+		{"background-color", "blue"},     // :is() takes the maximum argument specificity
+		{"font-weight", "bold"},          // :where() contributes zero specificity
+		{"border-color", "orange"},       // important still compares specificity, then source order
 		{"text-decoration", "underline"}, // inline important wins stylesheet important
 	}
 	for _, tc := range cases {
@@ -2247,7 +2400,6 @@ func TestCSSIntegratedSelectorSpecificityAndCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2260,26 +2412,29 @@ func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
 		<div id="initial"></div>
 		<div id="inherit"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, property, want string }{
-		{"#target", "color", "black"}, // initial overrides inherited parent color
-		{"#target", "display", "inline"}, // unset on non-inherited property resolves to initial
+	cases := []struct{ selector, property, want string }{
+		{"#target", "color", "black"},      // initial overrides inherited parent color
+		{"#target", "display", "inline"},   // unset on non-inherited property resolves to initial
 		{"#target", "font-weight", "bold"}, // unset on inherited property resolves to parent
-		{"#child", "color", "black"}, // child inherits the parent's computed initial value
+		{"#child", "color", "black"},       // child inherits the parent's computed initial value
 		{"#initial", "display", "inline"},
 		{"#initial", "margin", "0"},
 		{"#inherit", "display", "block"},
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
 		}
 	}
 }
-
 
 func TestCSSWideInheritUsesParentComputedInitialValues(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2289,9 +2444,11 @@ func TestCSSWideInheritUsesParentComputedInitialValues(t *testing.T) {
 		<div id="parent"><span id="child"></span></div>
 		<div id="defaults" style="margin: inherit; padding: inherit; opacity: inherit; position: inherit; overflow: inherit"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, property, want string }{
+	cases := []struct{ selector, property, want string }{
 		{"#child", "margin", "5px"}, // explicit parent computed value
 		{"#child", "padding", "0"},
 		{"#child", "opacity", "1"},
@@ -2305,7 +2462,9 @@ func TestCSSWideInheritUsesParentComputedInitialValues(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
 		}
@@ -2321,9 +2480,11 @@ func TestCSSWideInheritUsesInitialValuesForExpandedProperties(t *testing.T) {
 		<div id="parent"><span id="child"></span></div>
 		<div id="defaults"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, property, want string }{
+	cases := []struct{ selector, property, want string }{
 		{"#child", "margin-top", "8px"},
 		{"#child", "margin-left", "8px"},
 		{"#child", "padding-right", "6px"},
@@ -2339,13 +2500,14 @@ func TestCSSWideInheritUsesInitialValuesForExpandedProperties(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
 		}
 	}
 }
-
 
 func TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2378,7 +2540,6 @@ func TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority(t *testing.T)
 		}
 	}
 }
-
 
 func TestCSSImportantInlineCustomPropertyCascadeFeedsVar(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2426,9 +2587,14 @@ func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
 			<span id="unset"></span>
 		</div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, property, want string; present bool }{
+	cases := []struct {
+		selector, property, want string
+		present                  bool
+	}{
 		{"#child", "--theme-color", "teal", true},
 		{"#child", "--spacing", "12px", true},
 		{"#child", "--missing", "", false},
@@ -2438,7 +2604,9 @@ func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		got, ok := style.Get(tc.property)
 		if ok != tc.present || ok && got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q (present=%v)", tc.selector, tc.property, got, ok, tc.want, tc.present)
@@ -2456,8 +2624,10 @@ func TestCSSVarSubstitutionAndFallback(t *testing.T) {
 	</style></head><body>
 		<div id="parent"><span id="child"></span><span id="nested"></span><span id="override"></span><span id="bad"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, property, want string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, property, want string }{
 		{"#parent", "color", "teal"},
 		{"#child", "color", "red"},
 		{"#child", "margin", "8px"},
@@ -2468,7 +2638,9 @@ func TestCSSVarSubstitutionAndFallback(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
 		}
@@ -2479,7 +2651,7 @@ func TestCSSVarSubstitutionRespectsStringsAndFunctionBoundaries(t *testing.T) {
 	custom := map[string]string{"--x": "blue"}
 	cases := []struct {
 		name, input, want string
-		valid bool
+		valid             bool
 	}{
 		{name: "quoted single", input: "'var(--missing)'", want: "'var(--missing)'", valid: true},
 		{name: "quoted double", input: "\"var(--missing)\"", want: "\"var(--missing)\"", valid: true},
@@ -2545,9 +2717,13 @@ func FuzzCSSVarResolverMalformedInput(f *testing.F) {
 		"var(--a, var(--b, var(--c, green)))",
 		"var(--x, calc((1px + 2px)))",
 	}
-	for _, seed := range seeds { f.Add(seed) }
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
 	f.Fuzz(func(t *testing.T, input string) {
-		if len(input) > 512 { t.Skip() }
+		if len(input) > 512 {
+			t.Skip()
+		}
 		custom := map[string]string{
 			"--x": input,
 			"--a": "var(--b, red)",
@@ -2568,16 +2744,32 @@ func TestCSSVarCyclesUseFallbackOrBecomeInvalid(t *testing.T) {
 		#node { --a: var(--b); --b: var(--a); color: var(--a, blue); background: var(--a); }
 		#nested { color: var(--missing, var(--also-missing, green)); }
 	</style></head><body><div id="node"></div><div id="nested"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node, err := doc.ComputedStyle("#node")
-	if err != nil { t.Fatal(err) }
-	if got, _ := node.Get("color"); got != "blue" { t.Errorf("cyclic var fallback color = %q, want blue", got) }
-	if _, ok := node.Get("--a"); ok { t.Error("cyclic custom property --a should be invalid and absent") }
-	if _, ok := node.Get("--b"); ok { t.Error("cyclic custom property --b should be invalid and absent") }
-	if _, ok := node.Get("background"); ok { t.Error("unresolved var() must not create an unsupported background value") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := node.Get("color"); got != "blue" {
+		t.Errorf("cyclic var fallback color = %q, want blue", got)
+	}
+	if _, ok := node.Get("--a"); ok {
+		t.Error("cyclic custom property --a should be invalid and absent")
+	}
+	if _, ok := node.Get("--b"); ok {
+		t.Error("cyclic custom property --b should be invalid and absent")
+	}
+	if _, ok := node.Get("background"); ok {
+		t.Error("unresolved var() must not create an unsupported background value")
+	}
 	nested, err := doc.ComputedStyle("#nested")
-	if err != nil { t.Fatal(err) }
-	if got, _ := nested.Get("color"); got != "green" { t.Errorf("nested fallback = %q, want green", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := nested.Get("color"); got != "green" {
+		t.Errorf("nested fallback = %q, want green", got)
+	}
 }
 
 func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
@@ -2602,15 +2794,23 @@ func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
 func TestCSSInheritanceAcrossDeepDOMTree(t *testing.T) {
 	var html strings.Builder
 	html.WriteString("<html><head><style>body { color: teal; font-family: monospace; }</style></head><body>")
-	for i := 0; i < 96; i++ { html.WriteString("<div>") }
+	for i := 0; i < 96; i++ {
+		html.WriteString("<div>")
+	}
 	html.WriteString("<span id=\"deep-target\"></span>")
-	for i := 0; i < 96; i++ { html.WriteString("</div>") }
+	for i := 0; i < 96; i++ {
+		html.WriteString("</div>")
+	}
 	html.WriteString("</body></html>")
 
 	doc, err := parseDocument(strings.NewReader(html.String()))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#deep-target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{"color": "teal", "font-family": "monospace"} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("deep inherited %s = %q (present=%v), want %q", property, got, ok, want)
@@ -2618,22 +2818,27 @@ func TestCSSInheritanceAcrossDeepDOMTree(t *testing.T) {
 	}
 }
 
-
 func TestCSSComputedStyleCacheDoesNotLeakAcrossQueries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		body { color: navy; font-weight: bold; }
 		#first { color: red; }
 		#second { color: green; }
 	</style></head><body><div id="first"></div><div id="second"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	first, err := doc.ComputedStyle("#first")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	first.values["color"] = "mutated"
 	first.values["font-weight"] = "normal"
 
 	second, err := doc.ComputedStyle("#second")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := second.Get("color"); got != "green" {
 		t.Errorf("second query color = %q, want green", got)
 	}
@@ -2645,19 +2850,26 @@ func TestCSSComputedStyleCacheDoesNotLeakAcrossQueries(t *testing.T) {
 func BenchmarkCSSComputedStyleDeepTree(b *testing.B) {
 	var html strings.Builder
 	html.WriteString("<html><head><style>body { color: teal; font-weight: bold; }</style></head><body>")
-	for i := 0; i < 128; i++ { html.WriteString("<div>") }
+	for i := 0; i < 128; i++ {
+		html.WriteString("<div>")
+	}
 	html.WriteString("<span id=\"benchmark-target\"></span>")
-	for i := 0; i < 128; i++ { html.WriteString("</div>") }
+	for i := 0; i < 128; i++ {
+		html.WriteString("</div>")
+	}
 	html.WriteString("</body></html>")
 	doc, err := parseDocument(strings.NewReader(html.String()))
-	if err != nil { b.Fatal(err) }
+	if err != nil {
+		b.Fatal(err)
+	}
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := doc.ComputedStyle("#benchmark-target"); err != nil { b.Fatal(err) }
+		if _, err := doc.ComputedStyle("#benchmark-target"); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
-
 
 func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -2665,11 +2877,15 @@ func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 		#parent { font-style: italic; }
 		#child { color: red; }
 	</style></head><body><div id="parent"><span id="child"></span></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	rules := collectCSSRules(doc)
 	parent := findCSSMatch(doc.root, "#parent")
 	child := findCSSMatch(doc.root, "#child")
-	if parent == nil || child == nil { t.Fatal("fixture elements were not found") }
+	if parent == nil || child == nil {
+		t.Fatal("fixture elements were not found")
+	}
 
 	cache := make(map[*xhtml.Node]map[string]string)
 	parentStyle := computeNodeStyleCached(parent, rules, cache)
@@ -2707,18 +2923,21 @@ func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarFunctionNamesAreASCIICaseInsensitive(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { --accent: rebeccapurple; color: VAR(--accent); background: Var(--missing, teal); border-color: vAr(--absent); }
 	</style></head><body><div id="target"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for property, want := range map[string]string{
-		"--accent": "rebeccapurple",
-		"color": "rebeccapurple",
+		"--accent":   "rebeccapurple",
+		"color":      "rebeccapurple",
 		"background": "teal",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -2729,8 +2948,6 @@ func TestCSSVarFunctionNamesAreASCIICaseInsensitive(t *testing.T) {
 		t.Error("unresolved mixed-case var() should invalidate the declaration")
 	}
 }
-
-
 
 func TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText(t *testing.T) {
 	for _, value := range []string{
@@ -2749,7 +2966,6 @@ func TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText(t *testing
 	}
 }
 
-
 func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#node {
@@ -2763,9 +2979,13 @@ func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
 			border-color: var(--self, pink);
 		}
 	</style></head><body><div id="node"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#node")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, property := range []string{"--a", "--b", "--self"} {
 		if _, ok := style.Get(property); ok {
@@ -2773,11 +2993,11 @@ func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
 		}
 	}
 	for property, want := range map[string]string{
-		"--dependent": "purple",
+		"--dependent":   "purple",
 		"--independent": "teal",
-		"color": "green",
-		"background": "purple",
-		"border-color": "pink",
+		"color":         "green",
+		"background":    "purple",
+		"border-color":  "pink",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
@@ -2787,30 +3007,39 @@ func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
 
 func TestCSSCustomPropertyCycleDetectionIncludesNestedFallbackReferences(t *testing.T) {
 	custom := map[string]string{
-		"--a": "var(--missing, var(--b, red))",
-		"--b": "var(--a)",
+		"--a":    "var(--missing, var(--b, red))",
+		"--b":    "var(--a)",
 		"--safe": "var(--missing, var(--also-missing, teal))",
 	}
 	cycles := findCSSCustomPropertyCycles(custom)
 	for _, name := range []string{"--a", "--b"} {
-		if !cycles[name] { t.Errorf("cycle set does not contain %s", name) }
+		if !cycles[name] {
+			t.Errorf("cycle set does not contain %s", name)
+		}
 	}
-	if cycles["--safe"] { t.Error("non-cyclic fallback chain was marked cyclic") }
+	if cycles["--safe"] {
+		t.Error("non-cyclic fallback chain was marked cyclic")
+	}
 }
-
 
 func FuzzCSSCustomPropertyCycleGraph(f *testing.F) {
 	for _, seed := range []string{"", "a", "abcdef", "aaaaaaaa", "0123456789", "cycle-cycle"} {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, input string) {
-		if len(input) > 512 { t.Skip() }
+		if len(input) > 512 {
+			t.Skip()
+		}
 		count := len(input)
-		if count == 0 { count = 1 }
+		if count == 0 {
+			count = 1
+		}
 		custom := make(map[string]string, count)
 		for i := 0; i < count; i++ {
 			target := 0
-			if len(input) > 0 { target = int(input[i]) % count }
+			if len(input) > 0 {
+				target = int(input[i]) % count
+			}
 			custom[fmt.Sprintf("--p%d", i)] = fmt.Sprintf("var(--p%d, var(--missing, value))", target)
 		}
 		first := findCSSCustomPropertyCycles(custom)
@@ -2819,10 +3048,14 @@ func FuzzCSSCustomPropertyCycleGraph(f *testing.F) {
 			t.Fatalf("cycle graph result is nondeterministic: %d entries then %d", len(first), len(second))
 		}
 		for name := range first {
-			if !second[name] { t.Fatalf("cycle graph result changed for %s", name) }
+			if !second[name] {
+				t.Fatalf("cycle graph result changed for %s", name)
+			}
 		}
 		for name := range second {
-			if !first[name] { t.Fatalf("cycle graph result changed for %s", name) }
+			if !first[name] {
+				t.Fatalf("cycle graph result changed for %s", name)
+			}
 		}
 		for name := range first {
 			if _, exists := custom[name]; !exists {
@@ -2862,7 +3095,6 @@ func BenchmarkCSSCustomPropertyCycleGraph(b *testing.B) {
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphDeduplicatesRepeatedAndMissingEdges(t *testing.T) {
 	var repeated strings.Builder
 	for i := 0; i < 128; i++ {
@@ -2900,13 +3132,12 @@ func BenchmarkCSSCustomPropertyCycleGraphRepeatedEdges(b *testing.B) {
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphSkipsPropertiesWithoutDeclaredEdges(t *testing.T) {
 	if cycles := findCSSCustomPropertyCycles(nil); len(cycles) != 0 {
 		t.Fatalf("empty graph produced cycles: %#v", cycles)
 	}
 	if cycles := findCSSCustomPropertyCycles(map[string]string{
-		"--plain": "red",
+		"--plain":      "red",
 		"--also-plain": "var(--missing, blue)",
 	}); len(cycles) != 0 {
 		t.Fatalf("graph without declared dependency edges produced cycles: %#v", cycles)
@@ -2919,10 +3150,10 @@ func TestCSSCustomPropertyCycleGraphSkipsPropertiesWithoutDeclaredEdges(t *testi
 		t.Fatalf("acyclic sparse graph produced cycles: %#v", cycles)
 	}
 	cycles := findCSSCustomPropertyCycles(map[string]string{
-		"--a": "var(--b)",
-		"--b": "blue",
-		"--c": "var(--d)",
-		"--d": "var(--c)",
+		"--a":     "var(--b)",
+		"--b":     "blue",
+		"--c":     "var(--d)",
+		"--d":     "var(--c)",
 		"--plain": "white",
 	})
 	if len(cycles) != 2 || !cycles["--c"] || !cycles["--d"] {
@@ -2959,7 +3190,6 @@ func BenchmarkCSSCustomPropertyCycleGraphSparseReferences(b *testing.B) {
 	}
 }
 
-
 func TestCSSCustomPropertyInvalidLocalValueFallsBackToInheritedValue(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#root { --tone: teal; --accent: orange; }
@@ -2975,16 +3205,20 @@ func TestCSSCustomPropertyInvalidLocalValueFallsBackToInheritedValue(t *testing.
 			<div id="middle-cycle"><span id="descendant"></span></div>
 		</div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
-		"#self-cycle": "teal",
-		"#mutual-cycle": "teal",
+		"#self-cycle":        "teal",
+		"#mutual-cycle":      "teal",
 		"#missing-reference": "teal",
-		"#descendant": "teal",
+		"#descendant":        "teal",
 	} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("--tone"); !ok || got != want {
 			t.Errorf("%s --tone = %q (present=%v), want inherited %q", selector, got, ok, want)
 		}
@@ -3002,9 +3236,13 @@ func TestCSSCustomPropertyInvalidLocalValueWithoutInheritedValueRemainsUnset(t *
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { --tone: var(--tone); color: var(--tone); }
 	</style></head><body><div id="target"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, ok := style.Get("--tone"); ok {
 		t.Fatal("cyclic custom property without inherited value should remain unset")
 	}
@@ -3012,7 +3250,6 @@ func TestCSSCustomPropertyInvalidLocalValueWithoutInheritedValueRemainsUnset(t *
 		t.Fatalf("unresolved ordinary declaration color = %q (present=%v), want modeled initial black", got, ok)
 	}
 }
-
 
 func TestCSSWideKeywordsAreCaseInsensitive(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3025,27 +3262,33 @@ func TestCSSWideKeywordsAreCaseInsensitive(t *testing.T) {
 		<div id="inherit"></div><div id="unset"></div>
 		<div id="initial"></div><div id="case-value"></div>
 	</div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
-		"#inherit": "teal",
-		"#unset": "teal",
+		"#inherit":    "teal",
+		"#unset":      "teal",
 		"#case-value": "TeAl",
 	} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("--tone"); !ok || got != want {
 			t.Errorf("%s --tone = %q (present=%v), want %q", selector, got, ok, want)
 		}
 	}
 	for selector, want := range map[string]string{
-		"#inherit": "navy",
-		"#unset": "navy",
-		"#initial": "black",
+		"#inherit":    "navy",
+		"#unset":      "navy",
+		"#initial":    "black",
 		"#case-value": "TeAl",
 	} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("color"); !ok || got != want {
 			t.Errorf("%s color = %q (present=%v), want %q", selector, got, ok, want)
 		}
@@ -3056,7 +3299,6 @@ func TestCSSWideKeywordsAreCaseInsensitive(t *testing.T) {
 		t.Error("initial custom property should have its guaranteed-invalid initial value")
 	}
 }
-
 
 func TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3075,18 +3317,22 @@ func TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted(t *testing.T) {
 		<div id="direct-inherit"></div>
 		<div id="direct-initial"></div>
 	</div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
 		"#fallback-inherit": "navy",
 		"#fallback-initial": "navy",
-		"#fallback-unset": "navy",
-		"#custom-keyword": "navy",
-		"#direct-inherit": "navy",
-		"#direct-initial": "black",
+		"#fallback-unset":   "navy",
+		"#custom-keyword":   "navy",
+		"#direct-inherit":   "navy",
+		"#direct-initial":   "black",
 	} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("color"); !ok || got != want {
 			t.Errorf("%s color = %q (present=%v), want %q", selector, got, ok, want)
 		}
@@ -3097,7 +3343,6 @@ func TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted(t *testing.T) {
 		t.Errorf("custom property --keyword = %q (present=%v), want token value initial", got, ok)
 	}
 }
-
 
 func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3114,23 +3359,29 @@ func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
 		<div id="lower"></div>
 		<div id="lower-revert" style="color: revert"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
-		"#revert": "black",
+		"#revert":       "black",
 		"#revert-layer": "green",
-		"#lower": "maroon",
+		"#lower":        "maroon",
 		"#lower-revert": "maroon",
 	} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("color"); !ok || got != want {
 			t.Errorf("%s color = %q (present=%v), want lower supported declaration %q", selector, got, ok, want)
 		}
 	}
 	for _, selector := range []string{"#revert", "#revert-layer"} {
 		style, err := doc.ComputedStyle(selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
 		if got, ok := style.Get("--tone"); !ok || got != "teal" {
 			t.Errorf("%s --tone = %q (present=%v), want inherited teal", selector, got, ok)
 		}
@@ -3142,12 +3393,13 @@ func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthFormulaWhitespaceNormalization(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><ul>
 		<li id="first"></li><li id="second"></li><li id="third"></li><li id="fourth"></li>
 	</ul></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{
 		"li:nth-child(2n + 1)",
 		"li:nth-child(2n\t+\t1)",
@@ -3170,7 +3422,6 @@ func TestCSSNthFormulaWhitespaceNormalization(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthChildOfSelectorListFiltering(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<ul>
 		<li id="first" class="active">one</li>
@@ -3178,15 +3429,17 @@ func TestCSSNthChildOfSelectorListFiltering(t *testing.T) {
 		<li id="second" class="active featured">three</li>
 		<li id="last" class="active">four</li>
 	</ul>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for selector, want := range map[string]string{
-		"li:nth-child(1 of .active)": "first",
-		"li:nth-child(2 of .active)": "second",
-		"li:nth-child(3 of .active)": "last",
-		"li:nth-last-child(1 of .active)": "last",
-		"li:nth-last-child(2 of .active)": "second",
+		"li:nth-child(1 of .active)":            "first",
+		"li:nth-child(2 of .active)":            "second",
+		"li:nth-child(3 of .active)":            "last",
+		"li:nth-last-child(1 of .active)":       "last",
+		"li:nth-last-child(2 of .active)":       "second",
 		"li:nth-child(2 of .active, .featured)": "second",
-		"li:nth-child(2 of ul > li.active)": "second",
+		"li:nth-child(2 of ul > li.active)":     "second",
 	} {
 		got := findCSSMatch(doc.root, selector)
 		if got == nil || attribute(got, "id") != want {
@@ -3205,9 +3458,13 @@ func TestCSSNthChildOfSelectorListSpecificity(t *testing.T) {
 	</style></head><body><ul>
 		<li class="active">one</li><li id="target" class="active featured">two</li>
 	</ul></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("filtered nth-child specificity produced color %q, want blue", got)
 	}
@@ -3232,26 +3489,29 @@ func TestCSSNthChildOfClauseIgnoresNestedOfText(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<ul>
 		<li data-kind="of">one</li><li data-kind="other">two</li><li data-kind="of">three</li>
 	</ul>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := findCSSMatch(doc.root, `li:nth-child(2 of [data-kind="of"])`)
 	if got == nil || attribute(got, "data-kind") != "of" {
 		t.Fatalf("nested attribute value containing 'of' was not parsed correctly: %v", got)
 	}
 }
 
-
 func TestCSSNthChildOfClauseHandlesNestedFunctionalSelectors(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<ul>"+
-		"<li id=\"first\" data-kind=\"of\"></li>"+
-		"<li id=\"plain\"></li>"+
-		"<li id=\"second\" class=\"active\" data-kind=\"other\"></li>"+
-		"<li id=\"third\" data-kind=\"of\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<ul>" +
+		"<li id=\"first\" data-kind=\"of\"></li>" +
+		"<li id=\"plain\"></li>" +
+		"<li id=\"second\" class=\"active\" data-kind=\"other\"></li>" +
+		"<li id=\"third\" data-kind=\"of\"></li>" +
 		"</ul>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
-		"li:nth-child(2 of :is([data-kind=\"of\"], .active))": "second",
-		"li:nth-child(2 of :not(.disabled, [data-kind=\"other\"]))": "plain",
+		"li:nth-child(2 of :is([data-kind=\"of\"], .active))":         "second",
+		"li:nth-child(2 of :not(.disabled, [data-kind=\"other\"]))":   "plain",
 		"li:nth-child(1 of :is(:not(.disabled), [data-kind=\"of\"]))": "first",
 	} {
 		got := findCSSMatch(doc.root, selector)
@@ -3279,7 +3539,9 @@ func FuzzCSSNthChildOfArgumentDeterminism(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, source string) {
-		if len(source) > 2048 { t.Skip() }
+		if len(source) > 2048 {
+			t.Skip()
+		}
 
 		firstFormula, firstSelectors, firstHasOf, firstOK := splitCSSNthOfArgument(source)
 		secondFormula, secondSelectors, secondHasOf, secondOK := splitCSSNthOfArgument(source)
@@ -3303,57 +3565,65 @@ func FuzzCSSNthChildOfArgumentDeterminism(f *testing.F) {
 	})
 }
 
-
 func TestCSSNthChildOfSpecificityUsesMaximumNestedFilterBranch(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".active.featured { color: red; }"+
-		"li:nth-child(2 of .active, #never) { color: blue; }"+
-		"</style></head><body><ul>"+
-		"<li class=\"active\"></li>"+
-		"<li id=\"target\" class=\"active featured\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".active.featured { color: red; }" +
+		"li:nth-child(2 of .active, #never) { color: blue; }" +
+		"</style></head><body><ul>" +
+		"<li class=\"active\"></li>" +
+		"<li id=\"target\" class=\"active featured\"></li>" +
 		"</ul></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("nth-child filter-list maximum specificity produced color %q, want blue", got)
 	}
 }
 
 func TestCSSNthChildOfSpecificityIncludesNestedIsMaximum(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".active.featured { color: red; }"+
-		"li:nth-child(2 of :is(.active, #never)) { color: blue; }"+
-		"</style></head><body><ul>"+
-		"<li class=\"active\"></li>"+
-		"<li id=\"target\" class=\"active featured\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".active.featured { color: red; }" +
+		"li:nth-child(2 of :is(.active, #never)) { color: blue; }" +
+		"</style></head><body><ul>" +
+		"<li class=\"active\"></li>" +
+		"<li id=\"target\" class=\"active featured\"></li>" +
 		"</ul></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("nested :is() filter specificity produced color %q, want blue", got)
 	}
 }
 
-
 func TestCSSNthChildOfFilterCanContainNestedStructuralPseudo(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<ul>"+
-		"<li id=\"one\" class=\"item\"></li>"+
-		"<li id=\"two\" class=\"item\"></li>"+
-		"<li id=\"three\" class=\"item\"></li>"+
-		"<li id=\"four\" class=\"item\"></li>"+
-		"<li id=\"five\" class=\"item\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<ul>" +
+		"<li id=\"one\" class=\"item\"></li>" +
+		"<li id=\"two\" class=\"item\"></li>" +
+		"<li id=\"three\" class=\"item\"></li>" +
+		"<li id=\"four\" class=\"item\"></li>" +
+		"<li id=\"five\" class=\"item\"></li>" +
 		"</ul>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for selector, want := range map[string]string{
-		"li:nth-child(2 of li:nth-child(odd))": "three",
-		"li:nth-child(2 of li:nth-last-child(odd))": "three",
+		"li:nth-child(2 of li:nth-child(odd))":           "three",
+		"li:nth-child(2 of li:nth-last-child(odd))":      "three",
 		"li:nth-child(2 of ul > li.item:nth-child(odd))": "three",
-		"li:nth-last-child(1 of li:nth-child(odd))": "five",
+		"li:nth-last-child(1 of li:nth-child(odd))":      "five",
 	} {
 		got := findCSSMatch(doc.root, selector)
 		if got == nil || attribute(got, "id") != want {
@@ -3363,14 +3633,16 @@ func TestCSSNthChildOfFilterCanContainNestedStructuralPseudo(t *testing.T) {
 }
 
 func TestCSSNthChildOfFilterNestedStructuralPseudoWithNonMatchingSiblings(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<ul>"+
-		"<li id=\"one\" class=\"eligible\"></li>"+
-		"<li id=\"two\"></li>"+
-		"<li id=\"three\" class=\"eligible\"></li>"+
-		"<li id=\"four\" class=\"eligible\"></li>"+
-		"<li id=\"five\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<ul>" +
+		"<li id=\"one\" class=\"eligible\"></li>" +
+		"<li id=\"two\"></li>" +
+		"<li id=\"three\" class=\"eligible\"></li>" +
+		"<li id=\"four\" class=\"eligible\"></li>" +
+		"<li id=\"five\"></li>" +
 		"</ul>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	got := findCSSMatch(doc.root, "li:nth-child(2 of li.eligible:nth-child(odd))")
 	if got == nil || attribute(got, "id") != "three" {
@@ -3378,35 +3650,42 @@ func TestCSSNthChildOfFilterNestedStructuralPseudoWithNonMatchingSiblings(t *tes
 	}
 }
 
-
 func TestCSSHasSpecificityUsesMaximumRelativeSelectorBranch(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"#card.featured { color: red; }"+
-		".card:has(> .direct, > #never) { color: blue; }"+
-		"</style></head><body>"+
-		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#card.featured { color: red; }" +
+		".card:has(> .direct, > #never) { color: blue; }" +
+		"</style></head><body>" +
+		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>" +
 		"</body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#card")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf(":has() should use maximum relative selector-list specificity even for a non-matching branch: got %q, want blue", got)
 	}
 }
 
 func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"#card.featured { color: red; }"+
-		".card:has(> :is(.direct, #never)) { color: blue; }"+
-		".card:has(> :where(#never, .direct)) { background-color: green; }"+
-		"</style></head><body>"+
-		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#card.featured { color: red; }" +
+		".card:has(> :is(.direct, #never)) { color: blue; }" +
+		".card:has(> :where(#never, .direct)) { background-color: green; }" +
+		"</style></head><body>" +
+		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>" +
 		"</body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#card")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("nested :is() maximum specificity in :has() = %q, want blue", got)
 	}
@@ -3414,7 +3693,6 @@ func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
 		t.Fatalf("zero-specificity :where() argument should not prevent matching: got %q, want green", got)
 	}
 }
-
 
 func TestCSSHasDescendantCombinatorBacktracksAcrossNestedCompounds(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3443,21 +3721,24 @@ func TestCSSHasDescendantCombinatorBacktracksAcrossNestedCompounds(t *testing.T)
 }
 
 func TestCSSHasSpecificityAccumulatesAcrossRelativeSelectorCompounds(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".card:has(> .wrap > .deep#deep) { color: blue; }"+
-		"#card.featured.deep { color: red; }"+
-		"</style></head><body>"+
-		"<div id=\"card\" class=\"card featured deep\"><span class=\"wrap\"><b id=\"deep\" class=\"deep\"></b></span></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".card:has(> .wrap > .deep#deep) { color: blue; }" +
+		"#card.featured.deep { color: red; }" +
+		"</style></head><body>" +
+		"<div id=\"card\" class=\"card featured deep\"><span class=\"wrap\"><b id=\"deep\" class=\"deep\"></b></span></div>" +
 		"</body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#card")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf(":has() should accumulate specificity from intermediate and trailing relative selector compounds: got %q, want blue", got)
 	}
 }
-
 
 func TestCSSHasGeneralSiblingBacktracksAcrossRelativeCompounds(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3484,7 +3765,6 @@ func TestCSSHasGeneralSiblingBacktracksAcrossRelativeCompounds(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasDescendantCombinatorDoesNotEscapeAnchor(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.card:has(.outer .target) { color: blue; }
@@ -3506,7 +3786,6 @@ func TestCSSHasDescendantCombinatorDoesNotEscapeAnchor(t *testing.T) {
 		t.Fatalf(":has() descendant matching must not use an ancestor outside its anchor: got %q, want red", got)
 	}
 }
-
 
 func TestCSSHasNestedFunctionalPseudoClassesInRelativeCompound(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3549,7 +3828,6 @@ func TestCSSHasNestedFunctionalPseudoClassesInRelativeCompound(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasRejectsNestedAndMalformedRelativeSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.card { color: red; }
@@ -3577,7 +3855,6 @@ func TestCSSHasRejectsNestedAndMalformedRelativeSelectors(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasSearchesOnlyRelativeCandidateRegions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div class="outside"><span class="target" id="outside"></span></div>
@@ -3585,13 +3862,17 @@ func TestCSSHasSearchesOnlyRelativeCandidateRegions(t *testing.T) {
 		<div class="next"><span class="target" id="next-target"></span></div>
 		<div class="later"><span class="target" id="later-target"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	anchor := findCSSMatch(doc.root, "#anchor")
-	if anchor == nil { t.Fatal("anchor not found") }
+	if anchor == nil {
+		t.Fatal("anchor not found")
+	}
 
 	for _, tc := range []struct {
 		selector string
-		want bool
+		want     bool
 	}{
 		{"+ .next .target", true},
 		{"~ .later .target", true},
@@ -3600,13 +3881,14 @@ func TestCSSHasSearchesOnlyRelativeCandidateRegions(t *testing.T) {
 		{"+ .missing .target", false},
 	} {
 		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
-		if !ok { t.Fatalf("parse relative selector %q", tc.selector) }
+		if !ok {
+			t.Fatalf("parse relative selector %q", tc.selector)
+		}
 		if got := matchesCSSHas(anchor, selectors); got != tc.want {
 			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.selector, got, tc.want)
 		}
 	}
 }
-
 
 func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -3616,13 +3898,17 @@ func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
 		<div class="next"><span class="next-deep"></span></div>
 		<div class="later"><span class="later-deep"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	anchor := findCSSMatch(doc.root, "#anchor")
-	if anchor == nil { t.Fatal("anchor not found") }
+	if anchor == nil {
+		t.Fatal("anchor not found")
+	}
 
 	for _, tc := range []struct {
 		selector string
-		want bool
+		want     bool
 	}{
 		{"> .missing, > .branch .deep", true},
 		{"+ .missing, + .next .next-deep", true},
@@ -3631,14 +3917,14 @@ func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
 		{"> .missing, + .missing, ~ .absent", false},
 	} {
 		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
-		if !ok { t.Fatalf("parse relative selector list %q", tc.selector) }
+		if !ok {
+			t.Fatalf("parse relative selector list %q", tc.selector)
+		}
 		if got := matchesCSSHas(anchor, selectors); got != tc.want {
 			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.selector, got, tc.want)
 		}
 	}
 }
-
-
 
 func TestCSSHasRelativeDescendantMatcherHandlesLongSelectorChains(t *testing.T) {
 	const depth = 2048
@@ -3676,7 +3962,6 @@ func TestCSSHasRelativeDescendantMatcherHandlesLongSelectorChains(t *testing.T) 
 	}
 }
 
-
 func TestCSSHasRelativeDescendantMatcherRejectsInsufficientLongChains(t *testing.T) {
 	const depth = 96
 	var html strings.Builder
@@ -3713,7 +3998,6 @@ func TestCSSHasRelativeDescendantMatcherRejectsInsufficientLongChains(t *testing
 	}
 }
 
-
 func TestCSSHasRejectsLongMalformedRelativeSelectorChains(t *testing.T) {
 	const compounds = 1024
 	var validPrefix strings.Builder
@@ -3748,12 +4032,13 @@ func TestCSSHasIterativeTraversalHandlesDeepElementTrees(t *testing.T) {
 	current.Attr = []xhtml.Attribute{{Key: "class", Val: "target"}}
 
 	selectors, ok := parseCSSRelativeSelectorList(".target")
-	if !ok { t.Fatal("parse relative selector") }
+	if !ok {
+		t.Fatal("parse relative selector")
+	}
 	if !matchesCSSHas(anchor, selectors) {
 		t.Fatal(":has() failed to find a deeply nested element")
 	}
 }
-
 
 func TestCSSHasMemoCachePromotesAfterInlineCapacity(t *testing.T) {
 	var html strings.Builder
@@ -3808,23 +4093,26 @@ func TestCSSHasMemoizedBacktrackingAcrossMixedCombinators(t *testing.T) {
 			<div class="item"><div class="middle"><span class="target"></span></div></div>
 		</section>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, tc := range []struct {
-		id string
+		id   string
 		want string
 	}{
 		{"matched", "blue"},
 		{"unmatched", "red"},
 	} {
-		style, err := doc.ComputedStyle("#"+tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.id, err) }
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.id, err)
+		}
 		if got, _ := style.Get("color"); got != tc.want {
 			t.Errorf("#%s color = %q, want %q", tc.id, got, tc.want)
 		}
 	}
 }
-
 
 func TestCSSHasLinearCombinatorsUseDeterministicMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3838,23 +4126,26 @@ func TestCSSHasLinearCombinatorsUseDeterministicMatching(t *testing.T) {
 			<div class="outer"><span class="middle"></span><span class="gap"></span><span class="target"></span></div>
 		</section>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, tc := range []struct {
-		id string
+		id   string
 		want string
 	}{
 		{"matched", "blue"},
 		{"unmatched", "red"},
 	} {
-		style, err := doc.ComputedStyle("#"+tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.id, err) }
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.id, err)
+		}
 		if got, _ := style.Get("color"); got != tc.want {
 			t.Errorf("#%s color = %q, want %q", tc.id, got, tc.want)
 		}
 	}
 }
-
 
 func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -3878,12 +4169,14 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 		<div class="gap"></div>
 		<div class="not-later"><span class="target"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, tc := range []struct {
 		selector string
 		property string
-		want string
+		want     string
 	}{
 		{"#adjacent", "color", "blue"},
 		{"#general", "background-color", "green"},
@@ -3891,7 +4184,9 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 		{"#negative", "border-color", "red"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
@@ -3901,14 +4196,19 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 func parseCSSHasSelectorsForTest(t *testing.T, selector string) []cssSelector {
 	t.Helper()
 	start := strings.Index(selector, ":has(")
-	if start < 0 { t.Fatalf("selector %q has no :has()", selector) }
+	if start < 0 {
+		t.Fatalf("selector %q has no :has()", selector)
+	}
 	end := findCSSFunctionEnd(selector, start+4)
-	if end < 0 { t.Fatalf("selector %q has unterminated :has()", selector) }
-	selectors, ok := parseCSSRelativeSelectorList(selector[start+5:end])
-	if !ok { t.Fatalf("could not parse :has() argument in %q", selector) }
+	if end < 0 {
+		t.Fatalf("selector %q has unterminated :has()", selector)
+	}
+	selectors, ok := parseCSSRelativeSelectorList(selector[start+5 : end])
+	if !ok {
+		t.Fatalf("could not parse :has() argument in %q", selector)
+	}
 	return selectors
 }
-
 
 func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
@@ -3921,11 +4221,13 @@ func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
 		<div class="gap"></div>
 		<div class="unrelated"><span class="other"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	selector := `.card:has(+ .next > .target, ~ .later > .target)`
 	for _, tc := range []struct {
-		id string
+		id   string
 		want bool
 	}{
 		{id: "adjacent", want: true},
@@ -3933,14 +4235,15 @@ func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
 		{id: "negative", want: false},
 	} {
 		node := findCSSMatch(doc.root, "#"+tc.id)
-		if node == nil { t.Fatalf("fixture node %q not found", tc.id) }
+		if node == nil {
+			t.Fatalf("fixture node %q not found", tc.id)
+		}
 		got := matchesCSSHas(node, parseCSSHasSelectorsForTest(t, selector))
 		if got != tc.want {
 			t.Errorf(":has() for %q = %v, want %v", tc.id, got, tc.want)
 		}
 	}
 }
-
 
 func TestCSSHasPreclassifiedDescendantAndSiblingRegions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
@@ -3978,7 +4281,6 @@ func TestCSSHasPreclassifiedDescendantAndSiblingRegions(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 		<section class="card" id="descendant"><div class="inside"><span class="target"></span></div></section>
@@ -4013,7 +4315,6 @@ func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
 		})
 	}
 }
-
 
 func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 	var html strings.Builder
@@ -4056,7 +4357,6 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 		})
 	}
 }
-
 
 func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 	for _, groupPresent := range []bool{true, false} {
@@ -4223,8 +4523,6 @@ func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
 	}
 }
 
-
-
 func TestCSSHasRelativeNestedIsFunctionalSelector(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="anchor"><span class="target"></span></section>
@@ -4257,39 +4555,39 @@ func TestCSSHasRelativeNestedIsFunctionalSelector(t *testing.T) {
 
 func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 	for _, seed := range []string{
-			"> .child",
-			".descendant .target",
-			"+ .next > .target",
-			"~ .later .target",
-			"> .group ~ .item .middle > .target",
-			"> .group, + .next, ~ .later",
-			"",
-			",",
-			">",
-			"~ > .broken",
-			":has(.nested)",
-			":is(:is(.target))",
-			":is(:where(.a, .b), :not(.c, .d))",
-			":not()",
-			":not(.valid,)",
-			":is(:not(.a, .b), :where(.c, .d))",
-			"[data-label=\"a,b\"] :is(.escaped\\,name, [data-value='x,y'])",
-			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
-			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
-			`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
-			`:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`,
-			`:is([data-label="alpha\
+		"> .child",
+		".descendant .target",
+		"+ .next > .target",
+		"~ .later .target",
+		"> .group ~ .item .middle > .target",
+		"> .group, + .next, ~ .later",
+		"",
+		",",
+		">",
+		"~ > .broken",
+		":has(.nested)",
+		":is(:is(.target))",
+		":is(:where(.a, .b), :not(.c, .d))",
+		":not()",
+		":not(.valid,)",
+		":is(:not(.a, .b), :where(.c, .d))",
+		"[data-label=\"a,b\"] :is(.escaped\\,name, [data-value='x,y'])",
+		`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
+		`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
+		`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
+		`:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`,
+		`:is([data-label="alpha\
 beta,]"]), :where([data-note='left\
 right,(x)'])`,
-			":is(.valid,)",
-			":is(.valid, :where([data-x=\"unterminated]), .fallback)",
-			":where(, .valid)",
-			":not(.valid,)",
-			":is([data-x=value i trailing], .valid)",
-			":where(:is([data-x=value]], .valid))",
+		":is(.valid,)",
+		":is(.valid, :where([data-x=\"unterminated]), .fallback)",
+		":where(, .valid)",
+		":not(.valid,)",
+		":is([data-x=value i trailing], .valid)",
+		":where(:is([data-x=value]], .valid))",
 
-			"> .a > .b > .c > .d",
-		} {
+		"> .a > .b > .c > .d",
+	} {
 		f.Add(seed)
 	}
 
@@ -4326,7 +4624,6 @@ right,(x)'])`,
 	})
 }
 
-
 // TestCSSHasAcceptsLongValidRelativeSelectorChains guards the parser's
 // successful path at the same scale as the malformed-chain regression.
 func TestCSSHasAcceptsLongValidRelativeSelectorChains(t *testing.T) {
@@ -4347,7 +4644,6 @@ func TestCSSHasAcceptsLongValidRelativeSelectorChains(t *testing.T) {
 		t.Fatalf("parsed %d relative selectors, want 1", len(selectors))
 	}
 }
-
 
 // TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector checks that
 // nested functional-selector commas remain scoped while a long chain is split.
@@ -4388,7 +4684,6 @@ func TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasDeeplyNestedFunctionalSelectorBoundaries checks balanced and
 // truncated nested functional selectors inside a relative-selector compound.
 func TestCSSHasDeeplyNestedFunctionalSelectorBoundaries(t *testing.T) {
@@ -4413,7 +4708,9 @@ func TestCSSHasDeeplyNestedFunctionalSelectorBoundaries(t *testing.T) {
 	if len(selectors) != 1 || len(selectors[0].parts) != 2 {
 		t.Fatalf("parsed selector shape = (%d selectors, %d parts), want (1, 2)",
 			len(selectors), func() int {
-				if len(selectors) == 0 { return 0 }
+				if len(selectors) == 0 {
+					return 0
+				}
 				return len(selectors[0].parts)
 			}())
 	}
@@ -4429,7 +4726,6 @@ func TestCSSHasDeeplyNestedFunctionalSelectorBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries verifies that
 // nested :is(), :where(), and :not() lists retain their own comma scopes.
 func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
@@ -4441,7 +4737,9 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 	if len(selectors) != 1 || len(selectors[0].parts) != 2 {
 		t.Fatalf("parsed mixed selector shape = (%d selectors, %d parts), want (1, 2)",
 			len(selectors), func() int {
-				if len(selectors) == 0 { return 0 }
+				if len(selectors) == 0 {
+					return 0
+				}
 				return len(selectors[0].parts)
 			}())
 	}
@@ -4477,7 +4775,6 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSHasEscapedIdentifiersAndAttributeCommas verifies that escaped
 // identifier delimiters and commas inside attribute values do not alter
@@ -4631,7 +4928,6 @@ func TestCSSHasCommentDelimitersInsideAttributeStrings(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeSelectorOperatorsAndEmptyValues covers the supported
 // attribute operators, including the deliberately non-matching empty-value
 // cases for substring operators.
@@ -4784,7 +5080,6 @@ func TestCSSAttributeSelectorEscapedBoundaries(t *testing.T) {
 	}
 }
 
-
 func parseCSSAttributeSelectorsForTest(t *testing.T, source string) []cssSelector {
 	t.Helper()
 	selectors := parseSelectorList(source)
@@ -4794,12 +5089,14 @@ func parseCSSAttributeSelectorsForTest(t *testing.T, source string) []cssSelecto
 	return selectors
 }
 
-
 // TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists checks that the
 // ordinary and :has() relative-selector entry points agree on compound
 // validity while retaining the supported forgiving-list semantics.
 func TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists(t *testing.T) {
-	for _, tc := range []struct { name, selector string; valid bool }{
+	for _, tc := range []struct {
+		name, selector string
+		valid          bool
+	}{
 		{"plain-attribute", "[data-label=\"a,b\"]", true},
 		{"escaped-attribute-name", "[data\\5d name=\"x,y\"]", true},
 		{"forgiving-is-trailing-invalid-branch", ":is(.valid,)", true},
@@ -4813,13 +5110,21 @@ func TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			ordinary := parseSelectorList(tc.selector)
 			relative, relativeOK := parseCSSRelativeSelectorList("> " + tc.selector)
-			if got := len(ordinary) == 1; got != tc.valid { t.Errorf("ordinary validity = %v, want %v", got, tc.valid) }
-			if relativeOK != tc.valid { t.Errorf("relative validity = %v, want %v", relativeOK, tc.valid) }
+			if got := len(ordinary) == 1; got != tc.valid {
+				t.Errorf("ordinary validity = %v, want %v", got, tc.valid)
+			}
+			if relativeOK != tc.valid {
+				t.Errorf("relative validity = %v, want %v", relativeOK, tc.valid)
+			}
 			if tc.valid {
-				if len(relative) != 1 { t.Fatalf("relative parser returned %d branches, want 1", len(relative)) }
+				if len(relative) != 1 {
+					t.Fatalf("relative parser returned %d branches, want 1", len(relative))
+				}
 				serialized := serializeCSSRelativeSelectorList(relative)
 				roundTrip, ok := parseCSSRelativeSelectorList(serialized)
-				if !ok || len(roundTrip) != 1 { t.Errorf("round-trip failed: ok=%v branches=%d serialized=%q", ok, len(roundTrip), serialized) }
+				if !ok || len(roundTrip) != 1 {
+					t.Errorf("round-trip failed: ok=%v branches=%d serialized=%q", ok, len(roundTrip), serialized)
+				}
 			}
 		})
 	}
@@ -4836,12 +5141,15 @@ func TestCSSSelectorNestedFunctionalMalformedBoundaries(t *testing.T) {
 		":where(.valid, :not([data-x=\"a\\\"]))",
 	} {
 		t.Run(malformed, func(t *testing.T) {
-			if got := parseSelectorList(malformed); len(got) != 0 { t.Errorf("ordinary parser accepted malformed selector %q", malformed) }
-			if got, ok := parseCSSRelativeSelectorList("> " + malformed); ok || len(got) != 0 { t.Errorf("relative parser accepted malformed selector %q", malformed) }
+			if got := parseSelectorList(malformed); len(got) != 0 {
+				t.Errorf("ordinary parser accepted malformed selector %q", malformed)
+			}
+			if got, ok := parseCSSRelativeSelectorList("> " + malformed); ok || len(got) != 0 {
+				t.Errorf("relative parser accepted malformed selector %q", malformed)
+			}
 		})
 	}
 }
-
 
 func TestCSSSpecificityFunctionalPseudoClassBoundaries(t *testing.T) {
 	for _, tc := range []struct {
@@ -4890,16 +5198,15 @@ func TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder(t *testing.T) 
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"color": "blue",          // :is() maximum branch wins; :where() adds zero.
-		"background-color": "red", // the non-matching ID branch still contributes :not() specificity.
-		"border-color": "blue",    // equal specificity resolves by later source order.
+		"color":            "blue", // :is() maximum branch wins; :where() adds zero.
+		"background-color": "red",  // the non-matching ID branch still contributes :not() specificity.
+		"border-color":     "blue", // equal specificity resolves by later source order.
 	} {
 		if got, _ := style.Get(property); got != want {
 			t.Errorf("ComputedStyle(#target).%s = %q, want %q", property, got, want)
 		}
 	}
 }
-
 
 func TestCSSSpecificityEscapedIdentifierPunctuation(t *testing.T) {
 	for _, tc := range []struct {
@@ -4923,7 +5230,6 @@ func TestCSSSpecificityEscapedIdentifierPunctuation(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSSelectorEscapedStructuralPunctuationMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -4950,7 +5256,6 @@ func TestCSSSelectorEscapedStructuralPunctuationMatching(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNthChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<ul>
@@ -5026,7 +5331,6 @@ func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="mixed">
@@ -5073,7 +5377,6 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNthFormulaExplicitSignsAndZeroOffset(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<ul>
@@ -5162,7 +5465,6 @@ func TestCSSNthOfClauseNestedSelectorListForwardAndReverse(t *testing.T) {
 	}
 }
 
-
 func TestCSSStructuralPseudoClassesDetachedAndDocumentRootBoundaries(t *testing.T) {
 	detached := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
 	for _, pseudo := range []string{"first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type"} {
@@ -5222,7 +5524,6 @@ func TestCSSNthFormulaMinimumIntegerOffsetDoesNotOverflow(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCombinatorEscapedIdentifierPunctuation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main id="node>edge">
@@ -5300,7 +5601,6 @@ func TestCSSCombinatorInvalidSequencesRejectSelectorLists(t *testing.T) {
 	}
 }
 
-
 func TestCSSCombinatorsInsideFunctionalSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main>
 		<section class="container"><div class="child"></div></section>
@@ -5321,7 +5621,6 @@ func TestCSSCombinatorsInsideFunctionalSelectorLists(t *testing.T) {
 	}
 }
 
-
 func TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main>
 		<div id="required-parent">
@@ -5341,7 +5640,6 @@ func TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates(t *testing.T) {
 		t.Fatalf("descendant selector failed to backtrack to the outer candidate: got %#v", got)
 	}
 }
-
 
 func TestCSSGeneralSiblingMatchingBacktracksAcrossCandidates(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main>
@@ -5377,7 +5675,6 @@ func TestCSSCombinatorTokensInsideAttributeValues(t *testing.T) {
 		t.Fatalf("combinator-like punctuation inside quoted attribute value split the selector: got %#v", got)
 	}
 }
-
 
 func TestCSSUniversalSelectorStandaloneAndCombinatorMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main id="root">
@@ -5477,7 +5774,6 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 	}
 }
 
-
 func TestCSSPseudoClassNamesAreASCIICaseInsensitive(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main>
 		<p id="first"></p>
@@ -5542,7 +5838,6 @@ func TestCSSUnsupportedPseudoClassesAndPseudoElementsAreRejected(t *testing.T) {
 	}
 }
 
-
 func TestCSSSelectorCommentsAreRemovedWithoutCreatingWhitespace(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main class="root">
 		<section class="featured"><span id="target" data-value="a/*literal*/b"></span></section>
@@ -5575,7 +5870,6 @@ func TestCSSSelectorCommentsAreRemovedWithoutCreatingWhitespace(t *testing.T) {
 		t.Errorf("unterminated trailing comment should consume to EOF after the valid prefix, got %#v", got)
 	}
 }
-
 
 func TestCSSCustomPropertyCycleGraphMarksOnlyCycleMembers(t *testing.T) {
 	custom := map[string]string{
@@ -5613,7 +5907,6 @@ func TestCSSCustomPropertyCycleGraphMarksOnlyCycleMembers(t *testing.T) {
 	}
 }
 
-
 func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
 	seeds := []string{
 		"main/*comment*/.root",
@@ -5629,9 +5922,13 @@ func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
 		"//**/*",
 		"\"unterminated\n/*comment*/main",
 	}
-	for _, seed := range seeds { f.Add(seed) }
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
 	f.Fuzz(func(t *testing.T, input string) {
-		if len(input) > 4096 { t.Skip() }
+		if len(input) > 4096 {
+			t.Skip()
+		}
 		first := stripCSSComments(input)
 		second := stripCSSComments(input)
 		if first != second {
@@ -5642,7 +5939,6 @@ func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
 		}
 	})
 }
-
 
 func TestCSSStylesheetCommentsAreRemovedOnlyOnce(t *testing.T) {
 	const source = `#target { --joined: //**/*; }`
@@ -5663,7 +5959,6 @@ func TestCSSStylesheetCommentsAreRemovedOnlyOnce(t *testing.T) {
 		t.Fatalf("inline custom property = %q, want %q", got, "/*;")
 	}
 }
-
 
 func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 	seeds := []string{
@@ -5692,9 +5987,13 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		"\\63 olor: green; width: 1px",
 		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
 	}
-	for _, seed := range seeds { f.Add(seed) }
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
 	f.Fuzz(func(t *testing.T, input string) {
-		if len(input) > 8192 { t.Skip() }
+		if len(input) > 8192 {
+			t.Skip()
+		}
 		first := ParseInlineStyle(input)
 		second := ParseInlineStyle(input)
 		if !reflect.DeepEqual(first, second) {
@@ -5702,7 +6001,6 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		}
 	})
 }
-
 
 func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -5718,9 +6016,11 @@ func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
 		<div id="specificity" class="special"></div>
 		<div id="source-order"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, property, want string }{
+	cases := []struct{ selector, property, want string }{
 		{"#ordered", "margin-top", "1px"},
 		{"#ordered", "margin-left", "3px"},
 		{"#ordered", "padding-top", "5px"},
@@ -5736,13 +6036,14 @@ func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
 		}
 	}
 }
-
 
 func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -5766,8 +6067,10 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 		<div id="nth-target" class="nth-target item"></div>
 		<div id="nth-last-target" class="nth-last-target item"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector, want string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ selector, want string }{
 		{"#where-target", "red"},
 		{"#is-target", "blue"},
 		{"#not-target", "blue"},
@@ -5777,13 +6080,14 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.selector, err)
+		}
 		if got, ok := style.Get("color"); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(%q).color = %q (present=%v), want %q", tc.selector, got, ok, tc.want)
 		}
 	}
 }
-
 
 func TestCSSSelectorSpecificityVectorBoundaries(t *testing.T) {
 	tests := []struct {
@@ -5817,7 +6121,6 @@ func TestCSSSelectorSpecificityVectorBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestCSSAttributeNamesUseASCIICaseInsensitiveMatching(t *testing.T) {
 	node := &xhtml.Node{
 		Type: xhtml.ElementNode,
@@ -5842,7 +6145,6 @@ func TestCSSAttributeNamesUseASCIICaseInsensitiveMatching(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSShorthandExpansionPreservesWhitespaceInsideFunctions(t *testing.T) {
 	tests := []struct {
@@ -5885,7 +6187,6 @@ func TestCSSShorthandExpansionPreservesWhitespaceInsideFunctions(t *testing.T) {
 	}
 }
 
-
 func TestCSSCustomPropertyNamesRemainCaseSensitive(t *testing.T) {
 	const declarations = "--ThemeColor: red; --themecolor: blue; --Key: green; --key: yellow"
 	parsed := ParseInlineStyle(declarations)
@@ -5923,7 +6224,6 @@ func TestCSSCustomPropertyNamesRemainCaseSensitive(t *testing.T) {
 	}
 }
 
-
 func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
 	tests := []struct {
 		value string
@@ -5953,7 +6253,6 @@ func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
 		t.Errorf("Unicode lookalike declaration = %#v, want literal value and not important", got)
 	}
 }
-
 
 func TestCSSGrammarKeywordsUseASCIICaseInsensitiveMatching(t *testing.T) {
 	if !isUnsupportedCSSWideKeyword("REVERT") || !isUnsupportedCSSWideKeyword("ReVeRt-LaYeR") {
@@ -5987,7 +6286,6 @@ func TestCSSGrammarKeywordsUseASCIICaseInsensitiveMatching(t *testing.T) {
 		t.Errorf("resolveCSSVariables(%q) = %q, %v; want unchanged input, true", unicodeLookalike, resolved, ok)
 	}
 }
-
 
 func TestCSSWhitespaceTokenizationDoesNotSplitUnicodeWhitespace(t *testing.T) {
 	node := &xhtml.Node{
@@ -6027,7 +6325,6 @@ func TestCSSWhitespaceTokenizationDoesNotSplitUnicodeWhitespace(t *testing.T) {
 	}
 }
 
-
 func TestCSSWhitespaceTrimmingPreservesUnicodeWhitespace(t *testing.T) {
 	ascii := parseCSSDeclarations(" \tcolor\r\n: \tred \n")
 	if got, ok := ascii["color"]; !ok || got.value != "red" {
@@ -6050,7 +6347,6 @@ func TestCSSWhitespaceTrimmingPreservesUnicodeWhitespace(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarFunctionBoundaryIncludesNonASCIINameBytes(t *testing.T) {
 	custom := map[string]string{"--theme": "blue"}
 	attached := "évar(--theme)"
@@ -6070,10 +6366,9 @@ func TestCSSVarFunctionBoundaryIncludesNonASCIINameBytes(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarResolvesEscapedCustomPropertyNames(t *testing.T) {
 	custom := map[string]string{
-		"--theme":   "teal",
+		"--theme":  "teal",
 		"--éclair": "purple",
 	}
 	cases := []struct {
@@ -6092,7 +6387,9 @@ func TestCSSVarResolvesEscapedCustomPropertyNames(t *testing.T) {
 			}
 			refs := cssCustomPropertyReferences(tc.input)
 			decoded := "--theme"
-			if tc.want == "purple" { decoded = "--éclair" }
+			if tc.want == "purple" {
+				decoded = "--éclair"
+			}
 			if len(refs) != 1 || refs[0] != decoded {
 				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want [%q]", tc.input, refs, decoded)
 			}
@@ -6112,12 +6409,11 @@ func TestCSSDeclarationsAndVarShareEscapedCustomPropertyNames(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBoundaryRecognizesEscapedIdentifierBytes(t *testing.T) {
 	custom := map[string]string{"--theme": "blue"}
 	cases := []struct {
 		name, input, want string
-		referenceCount int
+		referenceCount    int
 	}{
 		{name: "escaped punctuation prefix", input: `\?var(--theme)`, want: `\?var(--theme)`, referenceCount: 0},
 		{name: "whitespace after escaped punctuation", input: `\? var(--theme)`, want: `\? blue`, referenceCount: 1},
@@ -6138,12 +6434,11 @@ func TestCSSVarBoundaryRecognizesEscapedIdentifierBytes(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarRecognizesEscapedFunctionNames(t *testing.T) {
 	custom := map[string]string{"--theme": "blue"}
 	cases := []struct {
 		name, input, want string
-		referenceCount int
+		referenceCount    int
 	}{
 		{name: "hex escape inside name", input: `v\61r(--theme)`, want: "blue", referenceCount: 1},
 		{name: "escaped first character with terminator", input: `\76 ar(--theme)`, want: "blue", referenceCount: 1},
@@ -6164,7 +6459,6 @@ func TestCSSVarRecognizesEscapedFunctionNames(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSVarFallbackSplitsOnlyTopLevelComma(t *testing.T) {
 	cases := []struct {
@@ -6196,13 +6490,12 @@ func TestCSSVarFallbackDependencyScannerFindsNestedReferences(t *testing.T) {
 	}
 }
 
-
 func TestCSSCustomPropertyCyclesInvalidateInternalFallbacks(t *testing.T) {
 	cases := []struct {
-		name string
+		name   string
 		custom map[string]string
-		input string
-		want string
+		input  string
+		want   string
 		wantOK bool
 	}{
 		{
@@ -6231,9 +6524,9 @@ func TestCSSCustomPropertyCyclesInvalidateInternalFallbacks(t *testing.T) {
 			input: "var(--a)", want: "", wantOK: false,
 		},
 		{
-			name: "ordinary missing reference still uses fallback",
+			name:   "ordinary missing reference still uses fallback",
 			custom: map[string]string{"--a": "var(--missing, blue)"},
-			input: "var(--a, red)", want: "blue", wantOK: true,
+			input:  "var(--a, red)", want: "blue", wantOK: true,
 		},
 	}
 	for _, tc := range cases {
@@ -6246,13 +6539,12 @@ func TestCSSCustomPropertyCyclesInvalidateInternalFallbacks(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarFunctionBoundariesRespectSimpleBlocks(t *testing.T) {
 	custom := map[string]string{"--theme": "blue"}
 	cases := []struct {
-		name string
+		name  string
 		input string
-		want string
+		want  string
 	}{
 		{name: "right parenthesis in square block", input: "var(--missing, [token )])", want: "[token )]"},
 		{name: "right parenthesis in curly block", input: "var(--missing, {token )})", want: "{token )}"},
@@ -6280,12 +6572,11 @@ func TestCSSCustomPropertyReferencesRespectSimpleBlockBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 	cases := []struct {
-		name string
+		name   string
 		source string
-		want int
+		want   int
 	}{
 		{name: "valid mixed nesting", source: `([{}])tail`, want: 5},
 		{name: "right parenthesis inside square block", source: `([)] )`, want: 5},
@@ -6312,7 +6603,6 @@ func TestCSSVarPreservesRightParenthesisInsideSquareBlock(t *testing.T) {
 	}
 }
 
-
 func TestCSSFunctionEndRejectsUnescapedStringNewlines(t *testing.T) {
 	for _, newline := range []string{"\n", "\r", "\f"} {
 		t.Run(fmt.Sprintf("newline_%02x", newline[0]), func(t *testing.T) {
@@ -6336,7 +6626,6 @@ func TestCSSFunctionEndAcceptsEscapedStringLineContinuations(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarFallbackSplittingRequiresMatchingNestedDelimiters(t *testing.T) {
 	input := `([a)],b), green`
 	name, fallback, ok := splitCSSVarArguments(input)
@@ -6352,7 +6641,6 @@ func TestCSSVarFallbackSplittingIgnoresMismatchedClosers(t *testing.T) {
 		t.Errorf("splitCSSVarArguments(%q) = (%q, %q, %v), want (%q, %q, true)", input, name, fallback, ok, `([a),b])`, "green")
 	}
 }
-
 
 func TestCSSWhitespaceSplittingRequiresMatchingNestedDelimiters(t *testing.T) {
 	input := `alpha ([a)] beta) gamma`
@@ -6371,7 +6659,6 @@ func TestCSSWhitespaceSplittingKeepsWhitespaceInMixedBlocks(t *testing.T) {
 		t.Errorf("splitCSSWhitespace(%q) = %#v, want %#v", input, got, want)
 	}
 }
-
 
 func TestCSSImportantSuffixRequiresMatchingNestedDelimiters(t *testing.T) {
 	input := `red ([x)] !important`
@@ -6395,7 +6682,6 @@ func TestCSSDeclarationColonSkipsCommentsAndQuotedColons(t *testing.T) {
 	}
 }
 
-
 func TestCSSSplitKeepsDelimiterNestedUntilMatchingCloser(t *testing.T) {
 	input := `one ([a)],two),three`
 	got := splitCSS(input, ',')
@@ -6414,7 +6700,6 @@ func TestCSSSplitRecoversAfterUnclosedComponentWithCrossedClosers(t *testing.T) 
 	}
 }
 
-
 func TestCSSelectorTokenizerRequiresMatchingNestedDelimiters(t *testing.T) {
 	valid := `:not([data-kind="a b"]) > span`
 	got, ok := tokenizeCSSSelector(valid)
@@ -6425,8 +6710,8 @@ func TestCSSelectorTokenizerRequiresMatchingNestedDelimiters(t *testing.T) {
 
 	for _, malformed := range []string{
 		`:not([data-x)] )`,
-			`:not([data-x) ])`,
-			`div[data-x) > span`,
+		`:not([data-x) ])`,
+		`div[data-x) > span`,
 	} {
 		if tokens, valid := tokenizeCSSSelector(malformed); valid {
 			t.Errorf("tokenizeCSSSelector(%q) = %#v, true; want malformed delimiter rejection", malformed, tokens)
@@ -6443,7 +6728,6 @@ func TestCSSelectorTokenizerPreservesEscapedAndQuotedDelimiters(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthOfArgumentRequiresMatchingNestedDelimiters(t *testing.T) {
 	valid := `2n of :is([data-kind=")"], .active)`
 	formula, selectors, hasOf, ok := splitCSSNthOfArgument(valid)
@@ -6453,15 +6737,14 @@ func TestCSSNthOfArgumentRequiresMatchingNestedDelimiters(t *testing.T) {
 
 	for _, malformed := range []string{
 		`2n :is([data-x)] of .active`,
-			`2n :is(.active] of .active`,
-			`2n [data-x="unterminated of .active`,
-		} {
-			if formula, selectors, hasOf, ok := splitCSSNthOfArgument(malformed); ok {
-				t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, true); want malformed formula-prefix nesting rejection", malformed, formula, selectors, hasOf)
-			}
+		`2n :is(.active] of .active`,
+		`2n [data-x="unterminated of .active`,
+	} {
+		if formula, selectors, hasOf, ok := splitCSSNthOfArgument(malformed); ok {
+			t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, true); want malformed formula-prefix nesting rejection", malformed, formula, selectors, hasOf)
 		}
+	}
 }
-
 
 func TestContainsCSSHasPseudoIgnoresCommentsAndEscapedColons(t *testing.T) {
 	for _, source := range []string{
@@ -6478,15 +6761,14 @@ func TestContainsCSSHasPseudoIgnoresCommentsAndEscapedColons(t *testing.T) {
 
 func TestContainsCSSHasPseudoFindsNestedPseudoOutsideAttributes(t *testing.T) {
 	for _, source := range []string{
-			`:is(:has(.nested))`,
-				`:not([data-note=") :has(.quoted)"], :has(.nested))`,
+		`:is(:has(.nested))`,
+		`:not([data-note=") :has(.quoted)"], :has(.nested))`,
 	} {
 		if !containsCSSHasPseudo(source) {
 			t.Errorf("containsCSSHasPseudo(%q) = false, want true", source)
 		}
 	}
 }
-
 
 func TestCSSAttributeSelectorEndRejectsUnescapedStringNewlines(t *testing.T) {
 	for _, newline := range []string{"\n", "\r", "\f"} {
@@ -6503,7 +6785,6 @@ func TestCSSAttributeSelectorEndAllowsEscapedStringNewline(t *testing.T) {
 		t.Errorf("findCSSAttributeSelectorEnd(%q) = %d, want %d", source, end, len(source)-1)
 	}
 }
-
 
 // Stage 184 regressions exercise both delimiter ownership and legacy recovery.
 func TestFindCSSBlockEndRequiresMatchingNestedDelimiters(t *testing.T) {
@@ -6537,7 +6818,6 @@ func TestFindCSSBlockEndKeepsNestedBracesInsideFunctions(t *testing.T) {
 	}
 }
 
-
 func TestFindCSSBlockEndRecoversAtUnclosedFunctionDeclarationBoundary(t *testing.T) {
 	source := `p { color: fn(broken; overflow: hidden; } span { color: blue }`
 	open := strings.IndexByte(source, '{')
@@ -6560,7 +6840,6 @@ func TestParseCSSBlockEndPreservesMalformedFunctionRecovery(t *testing.T) {
 	}
 }
 
-
 func TestLooksLikeCSSDeclarationStopsAtRuleBoundaries(t *testing.T) {
 	if !looksLikeCSSDeclaration(" overflow: hidden; }") {
 		t.Fatal("valid declaration prefix should be recognized")
@@ -6575,7 +6854,6 @@ func TestLooksLikeCSSDeclarationStopsAtRuleBoundaries(t *testing.T) {
 		}
 	}
 }
-
 
 func TestParseCSSRecoversOuterRuleAfterUnclosedFunctionWithoutDeclaration(t *testing.T) {
 	source := `p { color: fn(broken; } span { color: blue }`
@@ -6600,7 +6878,6 @@ func TestFindCSSBlockEndKeepsLaterMatchingNestedClosers(t *testing.T) {
 	}
 }
 
-
 func TestFindCSSBlockStartSkipsBracesInsideNestedComponents(t *testing.T) {
 	for _, source := range []string{
 		`:is(.card{ignored}) { color: red }`,
@@ -6620,7 +6897,6 @@ func TestFindCSSBlockStartRequiresMatchingNestedClosers(t *testing.T) {
 		t.Fatalf("findCSSBlockStart() = %d, want -1 for crossed nested delimiters", got)
 	}
 }
-
 
 func TestParseCSSSkipsMalformedNestedAtRuleAndRecoversFollowingRule(t *testing.T) {
 	source := `@media screen { p { color: fn([broken } span { color: blue; }`
@@ -6659,7 +6935,6 @@ func TestParseCSSParsesNestedAtRuleWithCommentedDelimiters(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSDoesNotUseFollowingRuleCloserForMalformedFunctionRecovery(t *testing.T) {
 	source := `p { color: fn(broken; } span { transform: rotate(1deg); color: blue; }`
 	rules := parseCSS(source, 0)
@@ -6673,7 +6948,6 @@ func TestParseCSSDoesNotUseFollowingRuleCloserForMalformedFunctionRecovery(t *te
 		t.Fatalf("following rule color = %q, want blue", got)
 	}
 }
-
 
 func TestSplitCSSRecoversAfterUnclosedComponentsOutsideCurlyBlocks(t *testing.T) {
 	tests := []struct {
@@ -6732,7 +7006,6 @@ func TestSplitCSSPreservesSemicolonsInsideBalancedCurlyComponentValues(t *testin
 	}
 }
 
-
 func TestLooksLikeCSSDeclarationSkipsLeadingComments(t *testing.T) {
 	for _, source := range []string{
 		" /* note: not a declaration */ background: red",
@@ -6766,7 +7039,6 @@ func TestSplitCSSRecoversAfterUnclosedComponentWithLeadingComment(t *testing.T) 
 		t.Errorf("second part = %q, want comment-prefixed declaration", parts[1])
 	}
 }
-
 
 func TestLooksLikeCSSDeclarationSkipsInlineComments(t *testing.T) {
 	tests := []struct {
@@ -6802,7 +7074,6 @@ func TestSplitCSSRecoversAfterUnclosedComponentWithInlinePropertyComment(t *test
 		}
 	}
 }
-
 
 func TestFindCSSDeclarationColonRespectsLexicalBoundaries(t *testing.T) {
 	tests := []struct {
@@ -6874,7 +7145,6 @@ func TestParseCSSDeclarationsRejectsDanglingValueEscapes(t *testing.T) {
 		t.Fatal("declaration with dangling escape unexpectedly survived")
 	}
 }
-
 
 func TestParseCSSDeclarationsRejectsStructurallyMalformedValues(t *testing.T) {
 	for _, input := range []string{
@@ -6967,7 +7237,6 @@ func FuzzCSSDeclarationStructuralInvariants(f *testing.F) {
 	})
 }
 
-
 func TestStripCSSCommentsPreservesEscapeAndStringBoundaries(t *testing.T) {
 	tests := []struct {
 		name, input, want string
@@ -7036,19 +7305,18 @@ func FuzzCSSCommentRemovalLexicalBoundaries(f *testing.F) {
 	})
 }
 
-
 func TestParseCSSRuleScannerRecoversIndependentRulesAfterMalformedBlocks(t *testing.T) {
 	tests := []struct {
 		name, source, wantSelector string
 	}{
 		{
-			name: "malformed nested function",
-			source: `p { color: fn([broken } span { color: blue; }`,
+			name:         "malformed nested function",
+			source:       `p { color: fn([broken } span { color: blue; }`,
 			wantSelector: "span",
 		},
 		{
-			name: "malformed nested at-rule before following rule",
-			source: `@media screen { p { color: fn([broken } span { color: blue; }`,
+			name:         "malformed nested at-rule before following rule",
+			source:       `@media screen { p { color: fn([broken } span { color: blue; }`,
 			wantSelector: "span",
 		},
 	}
@@ -7116,16 +7384,15 @@ func FuzzCSSRuleBlockScannerInvariants(f *testing.F) {
 	})
 }
 
-
 // FuzzCSSSelectorParserRoundTrip checks that selector normalization reaches a
 // stable representation after one parse/serialize cycle. This complements the
 // determinism target: identical output alone does not prove that reparsing the
 // normalized output preserves the same selector structure.
 func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
 	cases := []struct {
-		name string
+		name   string
 		source string
-		want string
+		want   string
 	}{
 		{name: "type", source: `a\2C b, [data-value=primary i]`, want: `a\,b`},
 		{name: "class", source: `.a\2C b, .other`, want: `.a\,b`},
@@ -7160,8 +7427,13 @@ func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
 }
 func TestCSSSelectorEscapedStructuralIdentifiersMatchDOM(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><p id=\"a&gt;b\" class=\"child&gt;item\">child</p><p id=\"a+b\" class=\"adjacent+item\">adjacent</p><p id=\"a~b\" class=\"general~item\">general</p><p id=\"a(b)c\" class=\"paren(item)\">parentheses</p><p id=\"a/*b\" class=\"comment/*item\">comment</p><p id=\"a*b\" class=\"star*item\">star</p></body></html>"))
-	if err != nil { t.Fatal(err) }
-	cases := []struct { selector string; wantID string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
 		{selector: "#a\\3E b", wantID: "a>b"},
 		{selector: ".child\\3E item", wantID: "a>b"},
 		{selector: "#a\\2B b", wantID: "a+b"},
@@ -7178,7 +7450,9 @@ func TestCSSSelectorEscapedStructuralIdentifiersMatchDOM(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			selectors := parseSelectorList(tc.selector)
-			if len(selectors) != 1 { t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors)) }
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors))
+			}
 			normalized := serializeCSSSelectorList(selectors)
 			for _, query := range []string{tc.selector, normalized} {
 				got := findCSSMatch(doc.root, query)
@@ -7192,18 +7466,32 @@ func TestCSSSelectorEscapedStructuralIdentifiersMatchDOM(t *testing.T) {
 
 func TestCSSSelectorEscapedStructuralIdentifierSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><style>.child\\3E item { color: blue; } #a\\3E b { color: red; } #a\\3E b { outline-color: green; } .child\\3E item { outline-color: orange; }</style><p id=\"a&gt;b\" class=\"child&gt;item\">target</p></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#a\\3E b")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity color = %q, want red", got) }
-	if got, _ := style.Get("outline-color"); got != "green" { t.Errorf("escaped ID specificity outline-color = %q, want green", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("escaped ID specificity color = %q, want red", got)
+	}
+	if got, _ := style.Get("outline-color"); got != "green" {
+		t.Errorf("escaped ID specificity outline-color = %q, want green", got)
+	}
 }
 func TestCSSSelectorEscapedIdentifierSpecificityInsideIs(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><style>:is(#a\\3E b, .missing) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	style, err := doc.ComputedStyle("#a\\3E b")
-	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity inside :is() color = %q, want red", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("escaped ID specificity inside :is() color = %q, want red", got)
+	}
 }
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	f.Add(`div:has(> .child\2B item + #a\3E b)`)
@@ -7236,33 +7524,49 @@ func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	})
 }
 
-
 func TestCSSSelectorEscapedIdentifierSpecificityInNotWhereAndHas(t *testing.T) {
 	t.Run(":not() uses escaped ID argument specificity", func(t *testing.T) {
 		doc, err := parseDocument(strings.NewReader("<html><body><style>:not(#a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"other\" class=\"target\">target</p></body></html>"))
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		style, err := doc.ComputedStyle("#other")
-		if err != nil { t.Fatal(err) }
-		if got, _ := style.Get("color"); got != "red" { t.Errorf(":not() escaped ID specificity color = %q, want red", got) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := style.Get("color"); got != "red" {
+			t.Errorf(":not() escaped ID specificity color = %q, want red", got)
+		}
 	})
 
 	t.Run(":where() arguments contribute zero specificity", func(t *testing.T) {
 		doc, err := parseDocument(strings.NewReader("<html><body><style>:where(#a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		style, err := doc.ComputedStyle("#a\\3E b")
-		if err != nil { t.Fatal(err) }
-		if got, _ := style.Get("color"); got != "blue" { t.Errorf(":where() escaped ID specificity color = %q, want blue", got) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := style.Get("color"); got != "blue" {
+			t.Errorf(":where() escaped ID specificity color = %q, want blue", got)
+		}
 	})
 
 	t.Run(":has() uses maximum escaped relative-branch specificity", func(t *testing.T) {
 		doc, err := parseDocument(strings.NewReader("<html><body><style>.container:has(> #a\\3E b) { color: red; } .target { color: blue; }</style><div id=\"parent\" class=\"container target\"><p id=\"a&gt;b\"></p></div></body></html>"))
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		style, err := doc.ComputedStyle("#parent")
-		if err != nil { t.Fatal(err) }
-		if got, _ := style.Get("color"); got != "red" { t.Errorf(":has() escaped relative ID specificity color = %q, want red", got) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := style.Get("color"); got != "red" {
+			t.Errorf(":has() escaped relative ID specificity color = %q, want red", got)
+		}
 	})
 }
-
 
 func TestCSSNthChildOfEscapedIdentifierSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><style>:nth-child(1 of #a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p><p id=\"other\"></p></body></html>"))
@@ -7278,14 +7582,13 @@ func TestCSSNthChildOfEscapedIdentifierSpecificity(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".active.featured { color: red; }"+
-		"li:nth-child(2 of :is(.active, #a\\3E b)) { color: blue; }"+
-		"</style></head><body><ul>"+
-		"<li class=\"active\"></li>"+
-		"<li id=\"a&gt;b\" class=\"active featured\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".active.featured { color: red; }" +
+		"li:nth-child(2 of :is(.active, #a\\3E b)) { color: blue; }" +
+		"</style></head><body><ul>" +
+		"<li class=\"active\"></li>" +
+		"<li id=\"a&gt;b\" class=\"active featured\"></li>" +
 		"</ul></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -7299,14 +7602,13 @@ func TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthChildOfNestedWhereKeepsZeroArgumentSpecificity(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".active.featured { color: red; }"+
-		"li:nth-child(2 of :where(#a\\3E b)) { color: blue; }"+
-		"</style></head><body><ul>"+
-		"<li class=\"active\"></li>"+
-		"<li id=\"a&gt;b\" class=\"active featured\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".active.featured { color: red; }" +
+		"li:nth-child(2 of :where(#a\\3E b)) { color: blue; }" +
+		"</style></head><body><ul>" +
+		"<li class=\"active\"></li>" +
+		"<li id=\"a&gt;b\" class=\"active featured\"></li>" +
 		"</ul></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -7319,7 +7621,6 @@ func TestCSSNthChildOfNestedWhereKeepsZeroArgumentSpecificity(t *testing.T) {
 		t.Errorf(":where() argument incorrectly contributed to :nth-child() specificity: color = %q, want red", got)
 	}
 }
-
 
 func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -7368,7 +7669,6 @@ func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testin
 	}
 }
 
-
 func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *testing.T) {
 	selector := ".target:has(> .child\\2B item + #a\\3E b)"
 	selectors := parseSelectorList(selector)
@@ -7380,7 +7680,6 @@ func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *tes
 		t.Errorf("escaped :has() relative selector specificity = (%d IDs, %d classes), want (1 ID, 2 classes)", got.ids, got.classes)
 	}
 }
-
 
 func TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch(t *testing.T) {
 	cases := []struct {
@@ -7410,7 +7709,6 @@ func TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 	cases := []struct {
@@ -7453,17 +7751,18 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="anchor"><span class="child" data-value=":scope"></span></section>
 		<section id="other"><span class="child" data-value=":scope"></span></section>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
 		selector string
-		want bool
+		want     bool
 	}{
 		{selector: `:is(:scope) > .child`, want: true},
 		{selector: `:where(:scope) > .child`, want: true},
@@ -7473,7 +7772,9 @@ func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 	}
 	for _, tc := range cases {
 		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
-		if !ok { t.Fatalf("parseCSSRelativeSelectorList(%q) failed", tc.selector) }
+		if !ok {
+			t.Fatalf("parseCSSRelativeSelectorList(%q) failed", tc.selector)
+		}
 		for _, id := range []string{"anchor", "other"} {
 			anchor := findCSSMatch(doc.root, "#"+id)
 			got := matchesCSSHas(anchor, selectors)
@@ -7487,7 +7788,7 @@ func TestCSSHasScopeInsideNestedFunctionalPseudoClasses(t *testing.T) {
 func TestCSSRelativeScopeRewritePreservesIdentifierBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		selector string
-		want string
+		want     string
 	}{
 		{selector: `:scope > .child`, want: `* > .child`},
 		{selector: `.escaped\:scope`, want: `.escaped\:scope`},
@@ -7588,7 +7889,6 @@ func TestCSSHasNestedFunctionalPseudoMatching(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasNestedFunctionalPseudoSiblingMatching(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="container" class="container">
@@ -7660,7 +7960,6 @@ func TestCSSHasNestedFunctionalPseudoSiblingMatching(t *testing.T) {
 	}
 }
 
-
 func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="target" class="target child"></div>
@@ -7671,9 +7970,9 @@ func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
 	}
 
 	cases := []struct {
-		name    string
-		query   string
-		wantID  string
+		name   string
+		query  string
+		wantID string
 	}{
 		{
 			name:   ":not() rejects the entire argument when one branch is invalid",
@@ -7723,7 +8022,6 @@ func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasUnforgivingRelativeSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="box" class="box">
@@ -7735,9 +8033,9 @@ func TestCSSHasUnforgivingRelativeSelectorLists(t *testing.T) {
 	}
 
 	cases := []struct {
-		name    string
-		query   string
-		wantID  string
+		name   string
+		query  string
+		wantID string
 	}{
 		{
 			name:   ":has() rejects a valid branch followed by an invalid branch",
@@ -7776,7 +8074,6 @@ func TestCSSHasUnforgivingRelativeSelectorLists(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -7823,7 +8120,6 @@ func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 	}
 }
 
-
 func TestParseCSSRejectsInvalidTopLevelSelectorBranches(t *testing.T) {
 	for _, header := range []string{
 		".valid, :unsupported",
@@ -7848,7 +8144,9 @@ func TestParseCSSRejectsInvalidTopLevelSelectorBranches(t *testing.T) {
 
 func TestFindCSSMatchRejectsInvalidTopLevelSelectorBranches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="valid" class="valid"></p><p id="also-valid" class="also-valid"></p></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{
 		".valid, :unsupported",
 		".valid,",
@@ -7875,7 +8173,9 @@ func TestCSSForgivingListsDiscardInvalidBranchesWithoutLosingSpecificityRules(t 
 	</style>
 	<div id="target" class="target"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		":is(.target, #missing, ::before)",
@@ -7888,7 +8188,9 @@ func TestCSSForgivingListsDiscardInvalidBranchesWithoutLosingSpecificityRules(t 
 	}
 
 	style, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf(":is() maximum specificity should include valid unmatched #missing branch; color = %q, want blue", got)
 	}
@@ -7914,7 +8216,6 @@ func TestCSSIsAndWhereKeepForgivingSelectorLists(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -7982,7 +8283,6 @@ func TestCSSLangRejectsInvalidLanguageRanges(t *testing.T) {
 	}
 }
 
-
 func TestCSSCheckedMatchesInputsAndSelectedOptions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="checked-input" type="checkbox" checked="">
@@ -8031,7 +8331,6 @@ func TestCSSCheckedUsesAttributePresence(t *testing.T) {
 	}
 }
 
-
 func TestCSSRequiredAndOptionalMatchFormControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="required-input" required="">
@@ -8070,7 +8369,6 @@ func TestCSSRequiredAndOptionalMatchFormControls(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSEnabledAndDisabledMatchFormControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -8139,7 +8437,6 @@ func TestCSSEnabledAndDisabledUseAttributePresence(t *testing.T) {
 	}
 }
 
-
 func TestCSSDisabledFieldsetPropagatesExceptFirstLegend(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<fieldset id="disabled-fieldset" disabled="">
@@ -8156,7 +8453,9 @@ func TestCSSDisabledFieldsetPropagatesExceptFirstLegend(t *testing.T) {
 		</fieldset>
 		<fieldset id="enabled-fieldset"><input id="outside-input"></fieldset>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		`#first-legend-input:enabled`,
@@ -8201,7 +8500,9 @@ func TestCSSDisabledFieldsetFirstLegendMustBeFirstElementLegend(t *testing.T) {
 			<legend><input id="second-legend-control"></legend>
 		</fieldset>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := findCSSMatch(doc.root, `#first-legend-control:enabled`); got == nil {
 		t.Fatal("first legend descendant should be exempt from disabled fieldset")
 	}
@@ -8209,7 +8510,6 @@ func TestCSSDisabledFieldsetFirstLegendMustBeFirstElementLegend(t *testing.T) {
 		t.Fatal("second legend descendant should inherit disabled fieldset state")
 	}
 }
-
 
 func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -8225,7 +8525,9 @@ func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 			<option id="select-level-option">five</option>
 		</select>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		`#disabled-group:disabled`,
@@ -8250,7 +8552,6 @@ func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 	}
 }
 
-
 func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<fieldset disabled="">
@@ -8263,7 +8564,9 @@ func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
 		</select>
 		<input id="required-enabled" required="">
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
 		selector string
@@ -8285,7 +8588,6 @@ func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
 	}
 }
 
-
 func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="default-text" placeholder="name">
@@ -8303,7 +8605,9 @@ func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
 		<textarea id="without-textarea-placeholder"></textarea>
 		<div id="not-control" placeholder="ignored"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		`#default-text:placeholder-shown`,
@@ -8339,7 +8643,9 @@ func TestCSSPlaceholderShownComposesWithFormStateSelectors(t *testing.T) {
 		<input id="disabled-empty" disabled="" placeholder="name">
 		<input id="filled-required" required="" placeholder="name" value="Ada">
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{
 		`#required-empty:required:placeholder-shown`,
 		`#disabled-empty:disabled:placeholder-shown`,
@@ -8350,7 +8656,6 @@ func TestCSSPlaceholderShownComposesWithFormStateSelectors(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -8368,7 +8673,9 @@ func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 		<div id="ordinary"></div>
 		<fieldset disabled=""><input id="fieldset-disabled"></fieldset>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		`#editable-text:read-write`,
@@ -8414,7 +8721,9 @@ func TestCSSReadOnlyAndReadWriteComposeWithOtherPseudoClasses(t *testing.T) {
 		<input id="required-readonly" required="" readonly="">
 		<textarea id="disabled-textarea" disabled=""></textarea>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{
 		`#required-editable:required:read-write`,
 		`#required-readonly:required:read-only`,
@@ -8426,7 +8735,6 @@ func TestCSSReadOnlyAndReadWriteComposeWithOtherPseudoClasses(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSDefaultPseudoClass(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -8443,7 +8751,9 @@ func TestCSSDefaultPseudoClass(t *testing.T) {
 		<div id="ordinary"></div>
 		<button id="outside-form">Outside</button>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, selector := range []string{
 		`#default-checkbox:default`,
@@ -8479,7 +8789,9 @@ func TestCSSDefaultPseudoClassComposesWithFormStates(t *testing.T) {
 		</form>
 		<select><option id="default-selected" selected="">A</option></select>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, selector := range []string{
 		`#default-required:default:required`,
 		`#default-enabled:default:enabled`,
@@ -8492,9 +8804,8 @@ func TestCSSDefaultPseudoClassComposesWithFormStates(t *testing.T) {
 	}
 }
 
-
 func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="valid-text" value="hello">
   <input id="invalid-required" required="">
   <input id="valid-required" required="" value="present">
@@ -8522,60 +8833,71 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <input id="disabled" disabled="" required="">
   <input id="ordinary">
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#valid-text:valid`, `#valid-required:valid`, `#valid-email:valid`,
-  `#valid-url:valid`, `#valid-textarea:valid`, `#valid-select:valid`,
-  `#valid-select-enabled-group:valid`,
-  `#valid-select-later-empty:valid`,
-  `#valid-select-multiple:valid`,
-  `#valid-select-size-two:valid`,
-  `#valid-select-implicit:valid`,
-  `#valid-select-disabled-group:valid`,
-  `#valid-select-disabled-option:valid`,
-  `#valid-select-implicit-after-disabled:valid`,
-  `#valid-select-disabled-empty-default:valid`,
-  `#disabled:not(:invalid)`, `#ordinary:valid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
- for _, selector := range []string{
-  `#invalid-required:invalid`, `#invalid-email:invalid`, `#invalid-url:invalid`,
-  `#invalid-textarea:invalid`, `#invalid-select:invalid`,
-  `#invalid-select-placeholder:invalid`,
-  `#invalid-select-implicit-placeholder:invalid`,
-  `#invalid-select-no-default-multiple:invalid`,
-  `#invalid-select-no-default-size-two:invalid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want invalid match", selector) }
- }
- for _, selector := range []string{
-  `#invalid-required:valid`, `#valid-required:invalid`, `#valid-email:invalid`,
-  `#valid-url:invalid`, `#disabled:invalid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#valid-text:valid`, `#valid-required:valid`, `#valid-email:valid`,
+		`#valid-url:valid`, `#valid-textarea:valid`, `#valid-select:valid`,
+		`#valid-select-enabled-group:valid`,
+		`#valid-select-later-empty:valid`,
+		`#valid-select-multiple:valid`,
+		`#valid-select-size-two:valid`,
+		`#valid-select-implicit:valid`,
+		`#valid-select-disabled-group:valid`,
+		`#valid-select-disabled-option:valid`,
+		`#valid-select-implicit-after-disabled:valid`,
+		`#valid-select-disabled-empty-default:valid`,
+		`#disabled:not(:invalid)`, `#ordinary:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#invalid-required:invalid`, `#invalid-email:invalid`, `#invalid-url:invalid`,
+		`#invalid-textarea:invalid`, `#invalid-select:invalid`,
+		`#invalid-select-placeholder:invalid`,
+		`#invalid-select-implicit-placeholder:invalid`,
+		`#invalid-select-no-default-multiple:invalid`,
+		`#invalid-select-no-default-size-two:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want invalid match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#invalid-required:valid`, `#valid-required:invalid`, `#valid-email:invalid`,
+		`#valid-url:invalid`, `#disabled:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
 
 func TestCSSValidityPseudoClassesComposeWithFormStates(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="required-invalid" required="">
   <input id="disabled-invalid" disabled="" required="">
   <input id="email-invalid" type="email" value="bad">
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#required-invalid:invalid:required`,
-  `#disabled-invalid:disabled:not(:invalid)`,
-  `#email-invalid:invalid:not(:valid)`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#required-invalid:invalid:required`,
+		`#disabled-invalid:disabled:not(:invalid)`,
+		`#email-invalid:invalid:not(:valid)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
 }
 
-
 func TestCSSInRangeAndOutOfRangePseudoClasses(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="number-inside" type="number" min="1" max="10" value="5">
   <input id="number-at-min" type="number" min="1" max="10" value="1">
   <input id="number-at-max" type="number" min="1" max="10" value="10">
@@ -8590,47 +8912,56 @@ func TestCSSInRangeAndOutOfRangePseudoClasses(t *testing.T) {
   <input id="text-with-bounds" type="text" min="1" max="10" value="5">
   <input id="disabled-number" type="number" min="1" max="10" value="0" disabled="">
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#number-inside:in-range`, `#number-at-min:in-range`,
-  `#number-at-max:in-range`, `#range-custom:in-range`,
-  `#number-below:out-of-range`, `#number-above:out-of-range`,
-  `#range-default-low:in-range`, `#range-default-high:in-range`,
-  `#range-custom-out:in-range`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
- for _, selector := range []string{
-  `#number-below:in-range`, `#number-above:in-range`,
-  `#number-inside:out-of-range`, `#number-no-bounds:in-range`,
-  `#range-default-low:out-of-range`, `#range-default-high:out-of-range`,
-  `#range-custom-out:out-of-range`,
-  `#number-bad:out-of-range`, `#text-with-bounds:in-range`,
-  `#disabled-number:out-of-range`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#number-inside:in-range`, `#number-at-min:in-range`,
+		`#number-at-max:in-range`, `#range-custom:in-range`,
+		`#number-below:out-of-range`, `#number-above:out-of-range`,
+		`#range-default-low:in-range`, `#range-default-high:in-range`,
+		`#range-custom-out:in-range`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#number-below:in-range`, `#number-above:in-range`,
+		`#number-inside:out-of-range`, `#number-no-bounds:in-range`,
+		`#range-default-low:out-of-range`, `#range-default-high:out-of-range`,
+		`#range-custom-out:out-of-range`,
+		`#number-bad:out-of-range`, `#text-with-bounds:in-range`,
+		`#disabled-number:out-of-range`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
 
 func TestCSSRangePseudoClassesComposeWithValidityAndDisabled(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="number-in" type="number" min="0" max="10" value="5">
   <input id="number-out" type="number" min="0" max="10" value="11">
   <input id="number-disabled" type="number" min="0" max="10" value="11" disabled="">
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#number-in:in-range:valid`,
-  `#number-out:out-of-range:invalid`,
-  `#number-disabled:disabled:not(:out-of-range)`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#number-in:in-range:valid`,
+		`#number-out:out-of-range:invalid`,
+		`#number-disabled:disabled:not(:out-of-range)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
 }
 
-
 func TestCSSRequiredSelectPlaceholderUsesParsedDisplaySize(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="size-absent" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
   <select id="size-one" size="1" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
   <select id="size-one-whitespace" size="&#9;1&#10;" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
@@ -8640,39 +8971,43 @@ func TestCSSRequiredSelectPlaceholderUsesParsedDisplaySize(t *testing.T) {
   <select id="size-signed" size="+1" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
   <select id="size-two" size="2" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#size-absent:invalid`,
-  `#size-one:invalid`,
-  `#size-one-whitespace:invalid`,
-  `#size-trailing-letter:valid`,
-  `#size-zero:valid`,
-  `#size-invalid:valid`,
-  `#size-signed:valid`,
-  `#size-two:valid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil {
-   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
-  }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#size-absent:invalid`,
+		`#size-one:invalid`,
+		`#size-one-whitespace:invalid`,
+		`#size-trailing-letter:valid`,
+		`#size-zero:valid`,
+		`#size-invalid:valid`,
+		`#size-signed:valid`,
+		`#size-two:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
 }
 
 func TestCSSRequiredSelectPlaceholderTrimsFallbackOptionText(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="whitespace-text" required=""><option selected> &#9;&#10; </option><option value="a">A</option></select>
   <select id="nonempty-text" required=""><option selected> Choose </option><option value="a">A</option></select>
  </body></html>`))
- if err != nil { t.Fatal(err) }
- if got := findCSSMatch(doc.root, `#whitespace-text:invalid`); got == nil {
-  t.Error("whitespace-only fallback option text should be an empty placeholder value")
- }
- if got := findCSSMatch(doc.root, `#nonempty-text:valid`); got == nil {
-  t.Error("non-empty fallback option text should satisfy required select")
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := findCSSMatch(doc.root, `#whitespace-text:invalid`); got == nil {
+		t.Error("whitespace-only fallback option text should be an empty placeholder value")
+	}
+	if got := findCSSMatch(doc.root, `#nonempty-text:valid`); got == nil {
+		t.Error("non-empty fallback option text should satisfy required select")
+	}
 }
 
 func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="disabled-required" disabled="" required="">
   <input id="readonly-required" readonly="" required="">
   <input id="readonly-empty-type" type="" readonly="" required="">
@@ -8682,27 +9017,32 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
   <input id="enabled-required-empty" required="">
   <button id="not-a-validity-control">Button</button>
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#enabled-required-empty:invalid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
- for _, selector := range []string{
-  `#disabled-required:invalid`,
-  `#readonly-required:invalid`,
-  `#readonly-empty-type:invalid`,
-  `#readonly-unknown-type:invalid`,
-  `#inherited-disabled:invalid`,
-  `#not-a-validity-control:valid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#enabled-required-empty:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#disabled-required:invalid`,
+		`#readonly-required:invalid`,
+		`#readonly-empty-type:invalid`,
+		`#readonly-unknown-type:invalid`,
+		`#inherited-disabled:invalid`,
+		`#not-a-validity-control:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
 
-
 func TestCSSFormStatePseudoClassesRespectApplicableInputTypes(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="checkbox" type="checkbox" checked="">
   <input id="radio" type="radio" CHECKED="">
   <input id="text-checked" type="text" checked="">
@@ -8714,32 +9054,37 @@ func TestCSSFormStatePseudoClassesRespectApplicableInputTypes(t *testing.T) {
   <textarea id="textarea-optional"></textarea>
   <button id="ordinary-button" type="button">Button</button>
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#checkbox:checked:default`,
-  `#radio:checked:default`,
-  `#unknown-required:required`,
-  `#select-required:required`,
-  `#textarea-optional:optional`,
-  `#ordinary-button:not(:default)`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
- for _, selector := range []string{
-  `#text-checked:checked`,
-  `#hidden-required:required`,
-  `#hidden-required:optional`,
-  `#button-required:required`,
-  `#submit-required:required`,
-  `#ordinary-button:default`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#checkbox:checked:default`,
+		`#radio:checked:default`,
+		`#unknown-required:required`,
+		`#select-required:required`,
+		`#textarea-optional:optional`,
+		`#ordinary-button:not(:default)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#text-checked:checked`,
+		`#hidden-required:required`,
+		`#hidden-required:optional`,
+		`#button-required:required`,
+		`#submit-required:required`,
+		`#ordinary-button:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
 
-
 func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <form id="outer">
    <div>
     <form id="inner">
@@ -8754,191 +9099,197 @@ func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
   <form id="reset-type"><button id="not-submit-reset" type="reset">Reset</button><button id="after-reset">Go</button></form>
   <form id="input-submit"><input id="input-default" type="image"><input id="input-later" type="submit"></form>
  </body></html>`))
- if err != nil { t.Fatal(err) }
- for _, selector := range []string{
-  `#inner-default:default`,
-  `#empty-type-default:default`,
-  `#after-button:default`,
-  `#after-reset:default`,
-  `#input-default:default`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
- }
- for _, selector := range []string{
-  `#outer-default:default`,
-  `#outer-later:default`,
-  `#not-submit:default`,
-  `#not-submit-reset:default`,
-  `#input-later:default`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#inner-default:default`,
+		`#empty-type-default:default`,
+		`#after-button:default`,
+		`#after-reset:default`,
+		`#input-default:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#outer-default:default`,
+		`#outer-later:default`,
+		`#not-submit:default`,
+		`#not-submit-reset:default`,
+		`#input-later:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
 
 func TestCSSRequiredSelectDoesNotCountNestedSelectOptions(t *testing.T) {
- newNestedSelect := func() *xhtml.Node {
-  nested := &xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "select",
-   Attr: []xhtml.Attribute{{Key: "required"}},
-  }
-  wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
-  inner := &xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "select",
-  }
-  inner.AppendChild(&xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "option",
-   Attr: []xhtml.Attribute{{Key: "value", Val: "inner"}, {Key: "selected"}},
-  })
-  wrapper.AppendChild(inner)
-  nested.AppendChild(wrapper)
-  return nested
- }
+	newNestedSelect := func() *xhtml.Node {
+		nested := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "select",
+			Attr: []xhtml.Attribute{{Key: "required"}},
+		}
+		wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		inner := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "select",
+		}
+		inner.AppendChild(&xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Attr: []xhtml.Attribute{{Key: "value", Val: "inner"}, {Key: "selected"}},
+		})
+		wrapper.AppendChild(inner)
+		nested.AppendChild(wrapper)
+		return nested
+	}
 
- t.Run("nested selected option cannot satisfy outer select", func(t *testing.T) {
-  outer := newNestedSelect()
-  if isCSSStaticallyValidControl(outer) {
-   t.Fatal("nested select option must not satisfy outer required select")
-  }
- })
+	t.Run("nested selected option cannot satisfy outer select", func(t *testing.T) {
+		outer := newNestedSelect()
+		if isCSSStaticallyValidControl(outer) {
+			t.Fatal("nested select option must not satisfy outer required select")
+		}
+	})
 
- t.Run("nested selected option cannot override outer placeholder", func(t *testing.T) {
-  outer := newNestedSelect()
-  outer.InsertBefore(&xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "option",
-   Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
-  }, outer.FirstChild)
-  if isCSSStaticallyValidControl(outer) {
-   t.Fatal("nested selected option must not override outer empty placeholder")
-  }
- })
+	t.Run("nested selected option cannot override outer placeholder", func(t *testing.T) {
+		outer := newNestedSelect()
+		outer.InsertBefore(&xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+		}, outer.FirstChild)
+		if isCSSStaticallyValidControl(outer) {
+			t.Fatal("nested selected option must not override outer empty placeholder")
+		}
+	})
 }
 
 func TestCSSRequiredSelectDoesNotCountDatalistOptions(t *testing.T) {
- newSelectWithDatalist := func() *xhtml.Node {
-  selectNode := &xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "select",
-   Attr: []xhtml.Attribute{{Key: "required"}},
-  }
-  datalist := &xhtml.Node{Type: xhtml.ElementNode, Data: "datalist"}
-  datalist.AppendChild(&xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "option",
-   Attr: []xhtml.Attribute{{Key: "value", Val: "outside"}, {Key: "selected"}},
-  })
-  selectNode.AppendChild(datalist)
-  return selectNode
- }
+	newSelectWithDatalist := func() *xhtml.Node {
+		selectNode := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "select",
+			Attr: []xhtml.Attribute{{Key: "required"}},
+		}
+		datalist := &xhtml.Node{Type: xhtml.ElementNode, Data: "datalist"}
+		datalist.AppendChild(&xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Attr: []xhtml.Attribute{{Key: "value", Val: "outside"}, {Key: "selected"}},
+		})
+		selectNode.AppendChild(datalist)
+		return selectNode
+	}
 
- t.Run("datalist option cannot satisfy outer select", func(t *testing.T) {
-  selectNode := newSelectWithDatalist()
-  if isCSSStaticallyValidControl(selectNode) {
-   t.Fatal("datalist option must not satisfy required select")
-  }
- })
+	t.Run("datalist option cannot satisfy outer select", func(t *testing.T) {
+		selectNode := newSelectWithDatalist()
+		if isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("datalist option must not satisfy required select")
+		}
+	})
 
- t.Run("datalist option cannot override outer placeholder", func(t *testing.T) {
-  selectNode := newSelectWithDatalist()
-  selectNode.InsertBefore(&xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "option",
-   Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
-  }, selectNode.FirstChild)
-  if isCSSStaticallyValidControl(selectNode) {
-   t.Fatal("datalist option must not override empty placeholder")
-  }
- })
+	t.Run("datalist option cannot override outer placeholder", func(t *testing.T) {
+		selectNode := newSelectWithDatalist()
+		selectNode.InsertBefore(&xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+		}, selectNode.FirstChild)
+		if isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("datalist option must not override empty placeholder")
+		}
+	})
 }
 
 func TestCSSRequiredSelectImplicitSelectionInOptgroups(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="optgroup-empty-first" required=""><optgroup><option value="">Empty</option><option value="a">A</option></optgroup></select>
   <select id="optgroup-disabled-first" required=""><optgroup disabled=""><option value="a">Unavailable</option><option value="b">Also unavailable</option></optgroup></select>
   <select id="optgroup-disabled-then-enabled" required=""><optgroup disabled=""><option value="a">Unavailable</option></optgroup><option value="b">Available</option></select>
   <select id="optgroup-before-direct-placeholder" required=""><optgroup><option value="a">A</option></optgroup><option value="" selected="">Choose</option><option value="b">B</option></select>
  </body></html>`))
- if err != nil {
-  t.Fatal(err)
- }
- for _, selector := range []string{
-  `#optgroup-empty-first:valid`,
-  `#optgroup-disabled-first:invalid`,
-  `#optgroup-disabled-then-enabled:valid`,
-  `#optgroup-before-direct-placeholder:invalid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil {
-   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
-  }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#optgroup-empty-first:valid`,
+		`#optgroup-disabled-first:invalid`,
+		`#optgroup-disabled-then-enabled:valid`,
+		`#optgroup-before-direct-placeholder:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
 }
 
 func TestCSSRequiredSelectEffectiveExplicitSelection(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="last-selected-non-placeholder" required=""><option value="" selected="">Choose</option><option value="a" selected="">A</option></select>
   <select id="last-selected-placeholder" required=""><optgroup><option value="a" selected="">A</option></optgroup><option value="" selected="">Choose</option></select>
   <select id="multiple-selected-options" multiple="" required=""><option value="" selected="">Empty</option><option value="a" selected="">A</option></select>
  </body></html>`))
- if err != nil {
-  t.Fatal(err)
- }
- for _, selector := range []string{
-  `#last-selected-non-placeholder:valid`,
-  `#last-selected-placeholder:invalid`,
-  `#multiple-selected-options:valid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil {
-   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
-  }
- }
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`#last-selected-non-placeholder:valid`,
+		`#last-selected-placeholder:invalid`,
+		`#multiple-selected-options:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
 }
 
 func TestCSSRequiredSelectDoesNotCountNestedOptgroupOptions(t *testing.T) {
- newSelect := func(withPlaceholder bool) *xhtml.Node {
-  selectNode := &xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "select",
-   Attr: []xhtml.Attribute{{Key: "required"}},
-  }
-  if withPlaceholder {
-   selectNode.AppendChild(&xhtml.Node{
-    Type: xhtml.ElementNode,
-    Data: "option",
-    Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
-   })
-  }
-  outerGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
-  wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
-  nestedGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
-  nestedGroup.AppendChild(&xhtml.Node{
-   Type: xhtml.ElementNode,
-   Data: "option",
-   Attr: []xhtml.Attribute{{Key: "value", Val: "nested"}, {Key: "selected"}},
-  })
-  wrapper.AppendChild(nestedGroup)
-  outerGroup.AppendChild(wrapper)
-  selectNode.AppendChild(outerGroup)
-  return selectNode
- }
+	newSelect := func(withPlaceholder bool) *xhtml.Node {
+		selectNode := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "select",
+			Attr: []xhtml.Attribute{{Key: "required"}},
+		}
+		if withPlaceholder {
+			selectNode.AppendChild(&xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "option",
+				Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+			})
+		}
+		outerGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
+		wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		nestedGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
+		nestedGroup.AppendChild(&xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Attr: []xhtml.Attribute{{Key: "value", Val: "nested"}, {Key: "selected"}},
+		})
+		wrapper.AppendChild(nestedGroup)
+		outerGroup.AppendChild(wrapper)
+		selectNode.AppendChild(outerGroup)
+		return selectNode
+	}
 
- t.Run("nested optgroup option cannot satisfy required select", func(t *testing.T) {
-  if isCSSStaticallyValidControl(newSelect(false)) {
-   t.Fatal("nested optgroup option must not satisfy required select")
-  }
- })
+	t.Run("nested optgroup option cannot satisfy required select", func(t *testing.T) {
+		if isCSSStaticallyValidControl(newSelect(false)) {
+			t.Fatal("nested optgroup option must not satisfy required select")
+		}
+	})
 
- t.Run("nested optgroup selected option cannot override placeholder", func(t *testing.T) {
-  if isCSSStaticallyValidControl(newSelect(true)) {
-   t.Fatal("nested optgroup option must not override empty placeholder")
-  }
- })
+	t.Run("nested optgroup selected option cannot override placeholder", func(t *testing.T) {
+		if isCSSStaticallyValidControl(newSelect(true)) {
+			t.Fatal("nested optgroup option must not override empty placeholder")
+		}
+	})
 }
 
 func TestCSSRangePseudoClassesUseSanitizedDefaultAndClampedValues(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="range-no-value" type="range">
   <input id="range-empty-value" type="range" value="">
   <input id="range-invalid-value" type="range" value="not-a-number">
@@ -8948,37 +9299,38 @@ func TestCSSRangePseudoClassesUseSanitizedDefaultAndClampedValues(t *testing.T) 
   <input id="range-reversed-bounds" type="range" min="20" max="10">
   <input id="number-no-value" type="number" min="0" max="100">
  </body></html>`))
- if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
- for _, selector := range []string{
-  `#range-no-value:in-range:valid`,
-  `#range-empty-value:in-range:valid`,
-  `#range-invalid-value:in-range:valid`,
-  `#range-custom-default:in-range:valid`,
-  `#range-clamp-low:in-range:valid`,
-  `#range-clamp-high:in-range:valid`,
-  `#range-reversed-bounds:in-range:valid`,
-  `#number-no-value:not(:in-range):valid`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil {
-   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
-  }
- }
- for _, selector := range []string{
-  `#range-no-value:out-of-range`,
-  `#range-empty-value:out-of-range`,
-  `#range-invalid-value:out-of-range`,
-  `#range-custom-default:out-of-range`,
-  `#range-clamp-low:out-of-range`,
-  `#range-clamp-high:out-of-range`,
-  `#range-reversed-bounds:out-of-range`,
- } {
-  if got := findCSSMatch(doc.root, selector); got != nil {
-   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
-  }
- }
+	for _, selector := range []string{
+		`#range-no-value:in-range:valid`,
+		`#range-empty-value:in-range:valid`,
+		`#range-invalid-value:in-range:valid`,
+		`#range-custom-default:in-range:valid`,
+		`#range-clamp-low:in-range:valid`,
+		`#range-clamp-high:in-range:valid`,
+		`#range-reversed-bounds:in-range:valid`,
+		`#number-no-value:not(:in-range):valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#range-no-value:out-of-range`,
+		`#range-empty-value:out-of-range`,
+		`#range-invalid-value:out-of-range`,
+		`#range-custom-default:out-of-range`,
+		`#range-clamp-low:out-of-range`,
+		`#range-clamp-high:out-of-range`,
+		`#range-reversed-bounds:out-of-range`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
 }
-
 
 func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T) {
 	root := &xhtml.Node{Type: xhtml.DocumentNode}
@@ -9018,7 +9370,6 @@ func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T)
 	}
 }
 
-
 func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
 	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nsvg|rect { color: red; }\n@namespace svg \"urn:svg-v2\";\nsvg|circle { color: blue; }", 0)
 	if len(rules) != 2 {
@@ -9047,10 +9398,10 @@ func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
 func TestParseCSSNamespaceAtRuleForms(t *testing.T) {
 	for _, tc := range []struct {
 		statement string
-		prefix string
-		uri string
+		prefix    string
+		uri       string
 		isDefault bool
-		ok bool
+		ok        bool
 	}{
 		{"@namespace svg \"urn:svg\"", "svg", "urn:svg", false, true},
 		{"@namespace math url(urn:math)", "math", "urn:math", false, true},
@@ -9066,7 +9417,6 @@ func TestParseCSSNamespaceAtRuleForms(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNamespaceQualifiedTypeSelectors(t *testing.T) {
 	root := &xhtml.Node{Type: xhtml.DocumentNode}
@@ -9120,7 +9470,6 @@ func TestCSSNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *testing.T) 
 	}
 }
 
-
 func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
 		{Namespace: "xlink", Key: "href", Val: "#shape"},
@@ -9172,13 +9521,11 @@ func TestCSSNamespaceQualifiedAttributeSelectorsPreserveDashMatchAndEscapedPipes
 	}
 }
 
-
 func TestCSSAttributeNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *testing.T) {
 	withXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
 		{Namespace: "xlink", Key: "href", Val: "#shape"},
 	}}
-	withoutXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
-	}}
+	withoutXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{}}
 	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
 		"*|use:is([xlink|href]) { color: red; }"+
 		"*|use:not([xlink|href]) { color: blue; }", 0)
@@ -9193,12 +9540,11 @@ func TestCSSAttributeNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *te
 	}
 }
 
-
 func TestCSSNamespaceQualifiedUniversalSelectorSpecificity(t *testing.T) {
 	for _, tc := range []struct {
 		selector string
-		types int
-		classes int
+		types    int
+		classes  int
 	}{
 		{"svg|rect", 1, 0},
 		{"*|rect", 1, 0},
@@ -9218,7 +9564,6 @@ func TestCSSNamespaceQualifiedUniversalSelectorSpecificity(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNamespaceDeclarationsFollowStylesheetPreludeOrdering(t *testing.T) {
 	rules := parseCSS("@import \"base.css\"; @namespace svg \"urn:svg\";"+
@@ -9250,7 +9595,6 @@ func TestCSSNamespaceDeclarationsFollowStylesheetPreludeOrdering(t *testing.T) {
 			collected[0].namespaces, collected[1].namespaces)
 	}
 }
-
 
 func TestCSSNamespacePreludeImportOrdering(t *testing.T) {
 	for _, tc := range []struct {
@@ -9301,7 +9645,6 @@ func TestCSSNamespacePreludeImportOrdering(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthChildSelectorFiltersInheritNamespaceContext(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html"}}}
@@ -9344,7 +9687,6 @@ func TestCSSNthChildSelectorFiltersInheritDefaultNamespace(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthOfTypeCountsNamespacesSeparately(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	htmlFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-first"}}}
@@ -9376,7 +9718,6 @@ func TestCSSNthOfTypeCountsNamespacesSeparately(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSAtRuleKeywordsAreASCIIcaseInsensitive(t *testing.T) {
 	rules := parseCSS(`@CHARSET "utf-8"; @IMPORT url("theme.css"); @NAMESPACE svg "urn:svg"; svg|rect { color: red; }`, 0)
@@ -9410,7 +9751,6 @@ func TestCSSAtRuleKeywordRequiresExactBoundary(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAtRuleURLFunctionIsASCIIcaseInsensitive(t *testing.T) {
 	for _, tc := range []struct {
 		statement string
@@ -9439,7 +9779,6 @@ func TestCSSNamespaceAtRuleRejectsMalformedURLFunction(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAtRuleDecodesEscapedUnquotedURLValues(t *testing.T) {
 	for _, tc := range []struct {
 		statement string
@@ -9465,7 +9804,6 @@ func TestCSSNamespaceAtRuleRejectsMalformedUnquotedURLEscapes(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSAtRuleKeywordsDecodeEscapedIdentifiers(t *testing.T) {
 	for _, tc := range []struct {
@@ -9505,7 +9843,6 @@ func TestCSSAtRuleNameRejectsMalformedTrailingEscape(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAtRuleAcceptsEscapedURLTokenCharacters(t *testing.T) {
 	for _, tc := range []struct {
 		statement string
@@ -9536,7 +9873,6 @@ func TestCSSNamespaceAtRuleRejectsForbiddenRawURLTokenCharacters(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAtRuleTokenizesEscapedPrefixes(t *testing.T) {
 	for _, statement := range []string{
 		`@namespace s\76 g "urn:svg"`,
@@ -9563,7 +9899,6 @@ func TestCSSEscapedNamespacePrefixMatchesStylesheetSelector(t *testing.T) {
 		t.Fatal("selector using escaped namespace prefix did not match the SVG element")
 	}
 }
-
 
 func TestCSSNamespaceQuotedURIRejectsRawNewlines(t *testing.T) {
 	for _, statement := range []string{
@@ -9593,7 +9928,6 @@ continuation");`,
 		}
 	}
 }
-
 
 func TestCSSNamespaceQuotedURIRejectsUnescapedMatchingQuotes(t *testing.T) {
 	for _, statement := range []string{
@@ -9625,7 +9959,6 @@ func TestCSSNamespaceQuotedURIAcceptsEscapedAndOppositeQuotes(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAtRuleValidatesLeadingHyphenPrefixes(t *testing.T) {
 	for _, statement := range []string{
 		`@namespace - "urn:invalid";`,
@@ -9646,7 +9979,6 @@ func TestCSSNamespaceAtRuleValidatesLeadingHyphenPrefixes(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNamespaceAtRuleRecognizesEscapedURLFunctionNames(t *testing.T) {
 	for _, statement := range []string{
@@ -9677,10 +10009,10 @@ func TestCSSNamespaceAtRuleRejectsEscapedURLFunctionLookalikes(t *testing.T) {
 func TestCSSNamespaceURLFunctionAcceptsEscapedFunctionNames(t *testing.T) {
 	for _, statement := range []string{
 		`@namespace url("urn:literal");`,
-			`@namespace u\72l("urn:escaped-hex-middle");`,
-			`@namespace \75rl("urn:escaped-hex-leading");`,
-			`@namespace U\72L("urn:escaped-mixed-case");`,
-			`@namespace p u\72l("urn:prefixed-escaped");`,
+		`@namespace u\72l("urn:escaped-hex-middle");`,
+		`@namespace \75rl("urn:escaped-hex-leading");`,
+		`@namespace U\72L("urn:escaped-mixed-case");`,
+		`@namespace p u\72l("urn:prefixed-escaped");`,
 	} {
 		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
 		if !ok || uri == "" {
@@ -9691,11 +10023,11 @@ func TestCSSNamespaceURLFunctionAcceptsEscapedFunctionNames(t *testing.T) {
 
 func TestCSSNamespaceURLFunctionRejectsEscapedLookalikes(t *testing.T) {
 	for _, statement := range []string{
-			`@namespace urlx("urn:lookalike");`,
-				`@namespace u\72lx("urn:lookalike");`,
-				`@namespace xurl("urn:lookalike");`,
-				`@namespace u\72l ("urn:not-a-function");`,
-				`@namespace u\72l("urn:missing-close";`,
+		`@namespace urlx("urn:lookalike");`,
+		`@namespace u\72lx("urn:lookalike");`,
+		`@namespace xurl("urn:lookalike");`,
+		`@namespace u\72l ("urn:not-a-function");`,
+		`@namespace u\72l("urn:missing-close";`,
 	} {
 		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
 			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
@@ -9705,19 +10037,19 @@ func TestCSSNamespaceURLFunctionRejectsEscapedLookalikes(t *testing.T) {
 
 func FuzzCSSNamespaceAtRuleDeterminism(f *testing.F) {
 	for _, seed := range []string{
-			`@namespace url("urn:literal");`,
-				`@namespace u\72l("urn:escaped-hex");`,
-				`@namespace \75rl("urn:escaped-leading");`,
-				`@namespace U\72L(urn:unquoted);`,
-				`@namespace p u\72l("urn:prefixed");`,
-				`@namespace urlx("urn:lookalike");`,
-				`@namespace u\72lx("urn:lookalike");`,
-				`@namespace u\\ "urn:broken-escape";`,
-				`@namespace url("urn:unterminated);`,
-				`@namespace url(urn:raw space);`,
-				`@namespace "urn:direct";`,
-				`@namespace - "urn:invalid-prefix";`,
-				`@namespace url("urn:escaped\\22 quote");`,
+		`@namespace url("urn:literal");`,
+		`@namespace u\72l("urn:escaped-hex");`,
+		`@namespace \75rl("urn:escaped-leading");`,
+		`@namespace U\72L(urn:unquoted);`,
+		`@namespace p u\72l("urn:prefixed");`,
+		`@namespace urlx("urn:lookalike");`,
+		`@namespace u\72lx("urn:lookalike");`,
+		`@namespace u\\ "urn:broken-escape";`,
+		`@namespace url("urn:unterminated);`,
+		`@namespace url(urn:raw space);`,
+		`@namespace "urn:direct";`,
+		`@namespace - "urn:invalid-prefix";`,
+		`@namespace url("urn:escaped\\22 quote");`,
 	} {
 		f.Add(seed)
 	}
@@ -9763,8 +10095,6 @@ func TestCSSNamespaceAtRuleURLFunctionTokenBoundaries(t *testing.T) {
 	}
 }
 
-
-
 func TestCSSNamespaceURLTokenEscapedCharacters(t *testing.T) {
 	tests := []struct {
 		statement string
@@ -9802,7 +10132,6 @@ func TestCSSNamespaceURLTokenRejectsRawForbiddenCharacters(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNamespaceDeclarationsApplyLastPrefixAndDefaultBindings(t *testing.T) {
 	rules := parseCSS(`@namespace svg "urn:old"; @namespace svg "urn:new"; @namespace "urn:default"; svg|rect, rect { color: red; }`, 0)
@@ -9848,7 +10177,6 @@ func TestCSSNamespaceDeclarationsAfterQualifiedRuleAreIgnored(t *testing.T) {
 		t.Fatal("selector matched using a namespace declared after the stylesheet prelude")
 	}
 }
-
 
 func TestCSSNamespaceWildcardAndEmptyTypeSelectors(t *testing.T) {
 	tests := []struct {
@@ -9920,7 +10248,6 @@ func TestCSSNamespaceWildcardAttributeSelectorMatrix(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceBindingsPropagateThroughFunctionalSelectors(t *testing.T) {
 	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
 	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
@@ -9956,8 +10283,6 @@ func TestCSSNamespaceBindingsPropagateThroughFunctionalSelectors(t *testing.T) {
 	assertMatch(4, parent, true)
 	assertMatch(5, parent, true)
 }
-
-
 
 // TestCSSNamespaceAttributeContextPropagatesThroughFunctionalSelectors verifies
 // that namespace bindings reach nested attribute selectors, while a default
@@ -10070,7 +10395,6 @@ func TestCSSNamespaceSelectorSpecificityAndCascade(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceNestedFunctionalSelectorLists(t *testing.T) {
 	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
 	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
@@ -10167,7 +10491,6 @@ func TestCSSNamespaceFunctionalSelectorListErrorHandling(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceDefaultExplicitEmptyAndWildcardElementSelectors(t *testing.T) {
 	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
@@ -10215,12 +10538,12 @@ func TestCSSNamespaceAttributeSelectorsIgnoreDefaultElementNamespace(t *testing.
 	}}
 	namespaces := map[string]string{
 		"xlink": "http://www.w3.org/1999/xlink",
-		"m": "urn:math",
+		"m":     "urn:math",
 	}
 	defaultNamespace := "urn:svg"
 	cases := []struct {
 		selector string
-		want bool
+		want     bool
 	}{
 		{"[plain]", true},
 		{"[*|plain]", true},
@@ -10294,7 +10617,6 @@ func TestCSSNamespaceRedeclarationsAndLateDeclarationBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceImportPreludeOrdering(t *testing.T) {
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
 	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
@@ -10339,7 +10661,7 @@ func TestCSSNamespaceImportPreludeOrdering(t *testing.T) {
 func TestCSSNamespaceBlockAtRulesCloseNamespacePrelude(t *testing.T) {
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
 	for _, tc := range []struct {
-		atRule string
+		atRule    string
 		wantRules int
 	}{
 		{atRule: "@media screen", wantRules: 2},
@@ -10394,13 +10716,12 @@ func TestCSSNamespaceBindingsAreSnapshottedPerRule(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceElementURIMapsToHTMLParserTokens(t *testing.T) {
 	const svgURI = "http://www.w3.org/2000/svg"
 	const mathURI = "http://www.w3.org/1998/Math/MathML"
 	for _, tc := range []struct {
 		nodeNamespace, uri string
-		want bool
+		want               bool
 	}{
 		{"svg", svgURI, true},
 		{"math", mathURI, true},
@@ -10547,7 +10868,6 @@ func TestCSSMalformedAndEmptyStylesheetsDoNotContaminateFollowingStylesheets(t *
 	}
 }
 
-
 func TestCSSStyleElementsOutsideHeadFollowDocumentOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head></head><body>
@@ -10636,7 +10956,6 @@ func TestCSSMixedSVGAndMathMLNamespaceSelectorsDoNotCrossMatch(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSShorthandLonghandCascadeAcrossInlineAndStylesheetDeclarations(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -10737,7 +11056,6 @@ func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testin
 	}
 }
 
-
 func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -10756,7 +11074,7 @@ func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want [4]string
 	}{
 		{"one", [4]string{"1px", "1px", "1px", "1px"}},
@@ -10843,7 +11161,6 @@ func TestCSSVarSubstitutionDoesNotReinterpretWideKeywordInsideShorthand(t *testi
 	}
 }
 
-
 func TestCSSVarBackedShorthandCycleRecoveryAndInheritance(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -10873,7 +11190,7 @@ func TestCSSVarBackedShorthandCycleRecoveryAndInheritance(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want [4]string
 	}{
 		{"outer-fallback", [4]string{"21px", "22px", "21px", "22px"}},
@@ -10901,7 +11218,6 @@ func TestCSSVarBackedShorthandCycleRecoveryAndInheritance(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges(t *testing.T) {
 	custom := map[string]string{
@@ -10951,21 +11267,20 @@ func TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery(t *testing
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"margin-top": "21px",
-		"margin-right": "22px",
-		"margin-bottom": "21px",
-		"margin-left": "22px",
-		"padding-top": "31px",
-		"padding-right": "32px",
+		"margin-top":     "21px",
+		"margin-right":   "22px",
+		"margin-bottom":  "21px",
+		"margin-left":    "22px",
+		"padding-top":    "31px",
+		"padding-right":  "32px",
 		"padding-bottom": "31px",
-		"padding-left": "32px",
+		"padding-left":   "32px",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present %v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSInvalidWinningCustomPropertyUsesInheritedValue(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11006,7 +11321,6 @@ func TestCSSInvalidWinningCustomPropertyUsesInheritedValue(t *testing.T) {
 	}
 }
 
-
 func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head>
@@ -11045,10 +11359,10 @@ func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels
 			t.Fatalf("ComputedStyle(%q): %v", selector, err)
 		}
 		for property, want := range map[string]string{
-			"--tone": "teal",
+			"--tone":    "teal",
 			"--spacing": "7px 8px",
-			"--accent": "orange",
-			"color": "teal",
+			"--accent":  "orange",
+			"color":     "teal",
 		} {
 			if got, ok := style.Get(property); !ok || got != want {
 				t.Errorf("%s %s = %q (present %v), want inherited %q", selector, property, got, ok, want)
@@ -11085,13 +11399,12 @@ func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels
 	}
 }
 
-
 func TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		input string
+		name   string
+		input  string
 		custom map[string]string
-		want string
+		want   string
 	}{
 		{name: "explicit empty fallback", input: "var(--missing,)", custom: map[string]string{}, want: ""},
 		{name: "nested empty fallback", input: "var(--missing, var(--also-missing,))", custom: map[string]string{}, want: ""},
@@ -11134,7 +11447,6 @@ func TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11158,8 +11470,8 @@ func TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands(t *te
 	}
 
 	for _, tc := range []struct {
-		id string
-		marginLeft string
+		id           string
+		marginLeft   string
 		paddingRight string
 	}{
 		{id: "present-empty", marginLeft: "9px", paddingRight: "0"},
@@ -11187,7 +11499,6 @@ func TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands(t *te
 		}
 	}
 }
-
 
 func TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning(t *testing.T) {
 	custom := map[string]string{"--theme": "teal"}
@@ -11225,12 +11536,11 @@ func TestCSSVarCommentsInsideQuotedStringsRemainLiteral(t *testing.T) {
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphDecodesEscapedReferenceNames(t *testing.T) {
 	custom := map[string]string{
-		"--theme": `var(--\62 rand)`,
-		"--brand": `var(--\74 heme)`,
-		"--accent": `var(--missing, var(--\74 heme))`,
+		"--theme":       `var(--\62 rand)`,
+		"--brand":       `var(--\74 heme)`,
+		"--accent":      `var(--missing, var(--\74 heme))`,
 		"--independent": "orange",
 	}
 	cycles := findCSSCustomPropertyCycles(custom)
@@ -11247,7 +11557,7 @@ func TestCSSCustomPropertyCycleGraphDecodesEscapedReferenceNames(t *testing.T) {
 	}
 
 	acyclic := map[string]string{
-		"--theme": "teal",
+		"--theme":  "teal",
 		"--accent": `var(--missing, var(--\74 heme))`,
 	}
 	if got := findCSSCustomPropertyCycles(acyclic); len(got) != 0 {
@@ -11289,7 +11599,6 @@ func TestCSSComputedStyleResolvesEscapedCustomPropertyCycleNames(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarCommentsInsideArgumentNamesAreIgnored(t *testing.T) {
 	custom := map[string]string{"--theme": "teal"}
 	cases := []struct {
@@ -11317,7 +11626,6 @@ func TestCSSVarCommentsInsideArgumentNamesAreIgnored(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarCommentRemovalPreservesStringsAndEscapedCommentMarkers(t *testing.T) {
 	input := `var(--missing, "/* var(--ignored) */")`
 	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
@@ -11335,7 +11643,6 @@ func TestCSSVarCommentRemovalPreservesStringsAndEscapedCommentMarkers(t *testing
 		t.Errorf("removeCSSComments(%q) = %q, want escaped comment markers preserved", escaped, got)
 	}
 }
-
 
 func TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11380,7 +11687,6 @@ func TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder(t *testin
 	}
 }
 
-
 func TestCSSVarConcatenatedWideKeywordDoesNotGainKeywordSemantics(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11415,7 +11721,6 @@ func TestCSSVarConcatenatedWideKeywordDoesNotGainKeywordSemantics(t *testing.T) 
 	}
 }
 
-
 func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11443,7 +11748,7 @@ func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id                       string
 		top, right, bottom, left string
 	}{
 		{id: "normal-shorthand", top: "1px", right: "2px", bottom: "1px", left: "9px"},
@@ -11455,10 +11760,10 @@ func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		for property, want := range map[string]string{
-			"margin-top": tc.top,
-			"margin-right": tc.right,
+			"margin-top":    tc.top,
+			"margin-right":  tc.right,
 			"margin-bottom": tc.bottom,
-			"margin-left": tc.left,
+			"margin-left":   tc.left,
 		} {
 			if got, ok := style.Get(property); !ok || got != want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
@@ -11466,7 +11771,6 @@ func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11500,7 +11804,7 @@ func TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains(t
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id         string
 		properties map[string]string
 	}{
 		{id: "inherited", properties: map[string]string{
@@ -11527,7 +11831,6 @@ func TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains(t
 		}
 	}
 }
-
 
 func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11578,7 +11881,6 @@ func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBackedOverflowLonghandsValidateAfterSubstitution(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11625,7 +11927,6 @@ func TestCSSVarBackedOverflowLonghandsValidateAfterSubstitution(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarOverflowFallbacksValidateAfterNestedSubstitution(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11666,7 +11967,6 @@ func TestCSSVarOverflowFallbacksValidateAfterNestedSubstitution(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11732,7 +12032,6 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 	}
 }
 
-
 func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11762,7 +12061,7 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id         string
 		properties []string
 	}{
 		{id: "inherit", properties: []string{"margin-top", "margin-right", "margin-bottom", "margin-left"}},
@@ -11798,7 +12097,6 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 		}
 	}
 }
-
 
 func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11870,7 +12168,6 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 
 }
 
-
 func TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11915,7 +12212,6 @@ func TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandPreservesWidthCascadeMetadata(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -11967,7 +12263,6 @@ func TestCSSVarBorderShorthandPreservesWidthCascadeMetadata(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBorderShorthandRecognizesNamedWidthTokens(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -11990,7 +12285,9 @@ func TestCSSVarBorderShorthandRecognizesNamedWidthTokens(t *testing.T) {
 		{id: "pixel", want: "3px"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); !ok || got != tc.want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
@@ -11998,14 +12295,15 @@ func TestCSSVarBorderShorthandRecognizesNamedWidthTokens(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#negative")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if _, ok := style.Get(property); ok {
 			t.Errorf("#negative unexpectedly expanded %s", property)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12016,13 +12314,17 @@ func TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths(t *testing.T) {
 		</style></head><body>
 			<p id="zero"></p><p id="mixed-case"></p><p id="style-color-only"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ id, want string }{
 		{id: "zero", want: "0"},
 		{id: "mixed-case", want: "THiN"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); !ok || got != tc.want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
@@ -12030,14 +12332,15 @@ func TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#style-color-only")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if _, ok := style.Get(property); ok {
 			t.Errorf("#style-color-only unexpectedly expanded %s", property)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12050,14 +12353,18 @@ func TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder(t *testin
 			<p id="width-first"></p><p id="width-last"></p>
 			<p id="hex-before"></p><p id="style-color-only"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ id, want string }{
 		{id: "width-first", want: "2px"},
 		{id: "width-last", want: "4px"},
 		{id: "hex-before", want: "5px"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); !ok || got != tc.want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
@@ -12065,14 +12372,15 @@ func TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder(t *testin
 		}
 	}
 	style, err := doc.ComputedStyle("#style-color-only")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if _, ok := style.Get(property); ok {
 			t.Errorf("#style-color-only unexpectedly expanded %s", property)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandRejectsMultipleWidthCandidates(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12087,11 +12395,15 @@ func TestCSSVarBorderShorthandRejectsMultipleWidthCandidates(t *testing.T) {
 			<p id="duplicate-named"></p><p id="zero-and-length"></p>
 			<p id="single-width"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, id := range []string{"named-and-length", "zero-and-named", "duplicate-named", "zero-and-length"} {
 		style, err := doc.ComputedStyle("#" + id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if _, ok := style.Get(property); ok {
 				t.Errorf("#%s unexpectedly expanded ambiguous border shorthand into %s", id, property)
@@ -12099,14 +12411,15 @@ func TestCSSVarBorderShorthandRejectsMultipleWidthCandidates(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#single-width")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if got, ok := style.Get(property); !ok || got != "thick" {
 			t.Errorf("#single-width %s = %q (present=%v), want thick", property, got, ok)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12118,13 +12431,17 @@ func TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths(t *testing.T) {
 			<p id="repeated-style"></p><p id="color-like-tokens"></p>
 			<p id="repeated-style-no-width"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ id, want string }{
 		{id: "repeated-style", want: "2px"},
 		{id: "color-like-tokens", want: "3px"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); !ok || got != tc.want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
@@ -12132,14 +12449,15 @@ func TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#repeated-style-no-width")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if _, ok := style.Get(property); ok {
 			t.Errorf("#repeated-style-no-width unexpectedly expanded %s", property)
 		}
 	}
 }
-
 
 func TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12168,7 +12486,9 @@ func TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade(t *testing.T) {
 			<p id="before-ambiguous"></p><p id="after-ambiguous"></p>
 			<p id="important-longhand"></p><p id="important-shorthand"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ id, want string }{
 		{id: "before-ambiguous", want: "7px"},
 		{id: "after-ambiguous", want: "9px"},
@@ -12176,13 +12496,14 @@ func TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade(t *testing.T) {
 		{id: "important-shorthand", want: "13px"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		if got, ok := style.Get("border-left-width"); !ok || got != tc.want {
 			t.Errorf("#%s border-left-width = %q (present=%v), want %q", tc.id, got, ok, tc.want)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12204,10 +12525,14 @@ func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 			<p id="unresolved"></p><p id="valid-fallback"></p>
 			<p id="ambiguous-fallback"></p><p id="nested-valid-fallback"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	style, err := doc.ComputedStyle("#unresolved")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, ok := style.Get("border-left-width"); ok {
 		t.Errorf("invalid unresolved border shorthand exposed earlier border-left-width %q", got)
 	}
@@ -12216,7 +12541,9 @@ func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 		{id: "nested-valid-fallback", want: "thick"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); !ok || got != tc.want {
 				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
@@ -12224,14 +12551,15 @@ func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 		}
 	}
 	style, err = doc.ComputedStyle("#ambiguous-fallback")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if _, ok := style.Get(property); ok {
 			t.Errorf("#ambiguous-fallback unexpectedly expanded %s", property)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12245,10 +12573,14 @@ func TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords(t *testing.T) {
 			<p id="inherit"></p><p id="initial"></p><p id="unset"></p>
 			<p id="nested"></p><p id="valid"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, id := range []string{"inherit", "initial", "unset", "nested"} {
 		style, err := doc.ComputedStyle("#" + id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if _, ok := style.Get(property); ok {
 				t.Errorf("#%s unexpectedly expanded mixed CSS-wide keyword into %s", id, property)
@@ -12256,14 +12588,15 @@ func TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords(t *testing.T) {
 		}
 	}
 	style, err := doc.ComputedStyle("#valid")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if got, ok := style.Get(property); !ok || got != "5px" {
 			t.Errorf("#valid %s = %q (present=%v), want 5px", property, got, ok)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12279,10 +12612,14 @@ func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing
 			<p id="inherit"></p><p id="initial"></p><p id="unset"></p>
 			<p id="revert"></p><p id="revert-layer"></p><p id="nested"></p><p id="valid"></p>
 		</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, id := range []string{"inherit", "initial", "unset", "revert", "revert-layer", "nested"} {
 		style, err := doc.ComputedStyle("#" + id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if _, ok := style.Get(property); ok {
 				t.Errorf("#%s unexpectedly expanded CSS-wide keyword into %s", id, property)
@@ -12290,14 +12627,15 @@ func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing
 		}
 	}
 	style, err := doc.ComputedStyle("#valid")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 		if got, ok := style.Get(property); !ok || got != "THICK" {
 			t.Errorf("#valid %s = %q (present=%v), want THICK", property, got, ok)
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandWhitespaceAndFallbackRegressionMatrix(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12341,7 +12679,6 @@ blue); border: var(--border); }
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12387,7 +12724,6 @@ func TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries(t *testing.
 		}
 	}
 }
-
 
 func TestCSSVarBorderShorthandRecognizesEscapedWidthTokens(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12439,7 +12775,6 @@ func TestCSSVarBorderShorthandRecognizesEscapedWidthTokens(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12468,7 +12803,6 @@ func TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents(t *testing.
 		}
 	}
 }
-
 
 func TestCSSBorderShorthandClassifiersRejectMalformedEscapedTokens(t *testing.T) {
 	invalidUTF8 := string([]byte{0x74, 0x68, 0x5c, 0xff})
@@ -12543,11 +12877,10 @@ func TestCSSVarBorderShorthandMalformedEscapesDoNotExpandWidth(t *testing.T) {
 	}
 }
 
-
 func TestCSSBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		name, value string
-		want bool
+		want        bool
 	}{
 		{name: "one digit plus terminator", value: `t\68 in`, want: true},
 		{name: "six digits plus terminator", value: `t\000068 ick`, want: true},
@@ -12609,7 +12942,6 @@ func TestCSSVarBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBorderShorthandEscapedStyleAndColorComponents(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12667,7 +12999,6 @@ func TestCSSVarBorderShorthandEscapedStyleAndColorComponents(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12737,7 +13068,6 @@ func TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder(t *testing.T)
 	}
 }
 
-
 func TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12789,7 +13119,6 @@ func TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition(t *te
 	}
 }
 
-
 func TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12809,7 +13138,6 @@ func TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth(t *te
 		t.Errorf("invalid variable-backed border shorthand revealed earlier border-left-width %q", got)
 	}
 }
-
 
 func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -12876,7 +13204,6 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12917,7 +13244,7 @@ func TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidat
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id         string
 		properties map[string]string
 	}{
 		{id: "fallback-child", properties: map[string]string{
@@ -12945,7 +13272,6 @@ func TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidat
 	}
 }
 
-
 func TestCSSVarBackedShorthandFallbackCommentsAndEmptyPayloads(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -12966,7 +13292,7 @@ func TestCSSVarBackedShorthandFallbackCommentsAndEmptyPayloads(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want map[string]string
 	}{
 		{id: "nested-comment-fallback", want: map[string]string{
@@ -13037,7 +13363,7 @@ func TestCSSVarBackedShorthandCascadeAcrossStyleBlocks(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want map[string]string
 	}{
 		{id: "later-shorthand", want: map[string]string{
@@ -13067,7 +13393,6 @@ func TestCSSVarBackedShorthandCascadeAcrossStyleBlocks(t *testing.T) {
 	}
 }
 
-
 func TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -13093,9 +13418,9 @@ func TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
-		wantTone string
-		wantColor string
+		id         string
+		wantTone   string
+		wantColor  string
 		wantMargin [4]string
 	}{
 		{id: "initial-node", wantTone: "", wantColor: "purple", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
@@ -13107,7 +13432,9 @@ func TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels(t *testing.T) {
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		if got, ok := style.Get("--tone"); tc.wantTone == "" {
-			if ok { t.Errorf("#%s --tone = %q, want absent initial custom property", tc.id, got) }
+			if ok {
+				t.Errorf("#%s --tone = %q, want absent initial custom property", tc.id, got)
+			}
 		} else if !ok || got != tc.wantTone {
 			t.Errorf("#%s --tone = %q (present=%v), want %q", tc.id, got, ok, tc.wantTone)
 		}
@@ -13163,7 +13490,7 @@ func TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id string
+		id       string
 		wantLeft string
 	}{
 		{id: "normal", wantLeft: "0"},
@@ -13184,7 +13511,6 @@ func TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13221,10 +13547,10 @@ func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--self": "31px",
+		"--self":     "31px",
 		"--mutual-a": "41px",
 		"--mutual-b": "42px",
-		"--stable": "51px",
+		"--stable":   "51px",
 	} {
 		if got, ok := inherited.Get(property); !ok || got != want {
 			t.Errorf("cycle-child %s = %q (present=%v), want %q", property, got, ok, want)
@@ -13245,7 +13571,6 @@ func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
 		t.Errorf("unrelated custom property = %q (present=%v), want orange", got, ok)
 	}
 }
-
 
 func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13271,10 +13596,10 @@ func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--tone": "teal",
-		"--resolved": "teal",
+		"--tone":      "teal",
+		"--resolved":  "teal",
 		"--lookalike": "notvar(--missing)",
-		"--quoted": `"var(--missing)"`,
+		"--quoted":    `"var(--missing)"`,
 	} {
 		if got, ok := escaped.Get(property); !ok || got != want {
 			t.Errorf("#escaped %s = %q (present=%v), want literal/resolved value %q", property, got, ok, want)
@@ -13289,7 +13614,6 @@ func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 		t.Errorf("#consumer color = %q (present=%v), want teal from escaped var() identifier and property name", got, ok)
 	}
 }
-
 
 func TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13309,15 +13633,14 @@ func TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas(t *testing.T) {
 	}
 	for property, want := range map[string]string{
 		"--function-fallback": "outer(inner(1, 2), 3)",
-		"--nested-variable": "outer(inner(5, 6), 7)",
-		"--bracket-fallback": "outer(inner([1, 2], {x: 3}), 4)",
+		"--nested-variable":   "outer(inner(5, 6), 7)",
+		"--bracket-fallback":  "outer(inner([1, 2], {x: 3}), 4)",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSVarCommentsAndEmptyFallback(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13339,19 +13662,18 @@ func TestCSSVarCommentsAndEmptyFallback(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--tone": "teal",
+		"--tone":             "teal",
 		"--between-function": "teal",
-		"--inside-name": "teal",
-		"--around-comma": "teal",
-		"--empty-fallback": "",
-		"--quoted-comment": `"/* var(--missing) */"`,
+		"--inside-name":      "teal",
+		"--around-comma":     "teal",
+		"--empty-fallback":   "",
+		"--quoted-comment":   `"/* var(--missing) */"`,
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSVarFallbackUsesFirstTopLevelComma(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13372,8 +13694,8 @@ func TestCSSVarFallbackUsesFirstTopLevelComma(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--multiple-commas": "first, second, third",
-		"--nested-commas": "outer(inner(1, 2), 3), tail",
+		"--multiple-commas":          "first, second, third",
+		"--nested-commas":            "outer(inner(1, 2), 3), tail",
 		"--present-ignores-fallback": "ready",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -13384,7 +13706,6 @@ func TestCSSVarFallbackUsesFirstTopLevelComma(t *testing.T) {
 		t.Errorf("invalid var() name produced %q (present=%v), want invalid custom property", got, ok)
 	}
 }
-
 
 func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13406,11 +13727,11 @@ func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--Tone": "teal",
-		"--tone": "crimson",
-		"--escaped-Tone": "teal",
-		"--mismatch": "fallback",
-		"color": "teal",
+		"--Tone":           "teal",
+		"--tone":           "crimson",
+		"--escaped-Tone":   "teal",
+		"--mismatch":       "fallback",
+		"color":            "teal",
 		"background-color": "crimson",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -13418,7 +13739,6 @@ func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13447,7 +13767,7 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 	}
 
 	for _, tc := range []struct {
-		id string
+		id   string
 		want string
 	}{
 		{id: "invalid-child", want: "blue"},
@@ -13482,7 +13802,6 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 		t.Errorf("#invalid-grandchild color = %q (present=%v), want blue", got, ok)
 	}
 
-
 	invalidParentChild, err := doc.ComputedStyle("#invalid-parent-grandchild")
 	if err != nil {
 		t.Fatal(err)
@@ -13491,8 +13810,6 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 		t.Errorf("#invalid-parent-grandchild color = %q (present=%v), want purple because invalid parent value is not inherited", got, ok)
 	}
 }
-
-
 
 func TestCSSInvalidVarConsumerUsesUnsetBehavior(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13516,9 +13833,9 @@ func TestCSSInvalidVarConsumerUsesUnsetBehavior(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id string
+		id       string
 		property string
-		want string
+		want     string
 	}{
 		{id: "invalid-inherited", property: "color", want: "blue"},
 		{id: "invalid-noninherited", property: "margin-left", want: "0"},
@@ -13535,7 +13852,6 @@ func TestCSSInvalidVarConsumerUsesUnsetBehavior(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13559,7 +13875,7 @@ func TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation(t *testing.T)
 	}
 
 	for _, tc := range []struct {
-		id string
+		id   string
 		want string
 	}{
 		{id: "specificity-invalid", want: "blue"},
@@ -13578,7 +13894,6 @@ func TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation(t *testing.T)
 		}
 	}
 }
-
 
 func TestCSSNestedVarFallbackInvalidityAndRecovery(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13599,7 +13914,7 @@ func TestCSSNestedVarFallbackInvalidityAndRecovery(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id string
+		id   string
 		want string
 	}{
 		{id: "nested-invalid", want: "blue"},
@@ -13618,7 +13933,6 @@ func TestCSSNestedVarFallbackInvalidityAndRecovery(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13649,9 +13963,9 @@ func TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id string
+		id       string
 		property string
-		want string
+		want     string
 	}{
 		{id: "cycle-parent", property: "--tone", want: "teal"},
 		{id: "cross-boundary-child", property: "--tone", want: "teal"},
@@ -13672,7 +13986,6 @@ func TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCycleMembersAndDependentFallbacks(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13707,19 +14020,18 @@ func TestCSSCustomPropertyCycleMembersAndDependentFallbacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--a": "amber",
-		"--b": "cyan",
-		"--dependent": "lime",
+		"--a":                     "amber",
+		"--b":                     "cyan",
+		"--dependent":             "lime",
 		"--dependent-no-fallback": "white",
-		"--independent": "green",
-		"color": "lime",
+		"--independent":           "green",
+		"color":                   "lime",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 	const chainLength = 256
@@ -13743,13 +14055,13 @@ func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--chain-000": "green",
-		"--chain-127": "green",
-		"--chain-255": "green",
-		"--fallback-000": "teal",
-		"--fallback-127": "teal",
-		"--fallback-255": "teal",
-		"color": "green",
+		"--chain-000":      "green",
+		"--chain-127":      "green",
+		"--chain-255":      "green",
+		"--fallback-000":   "teal",
+		"--fallback-127":   "teal",
+		"--fallback-255":   "teal",
+		"color":            "green",
 		"background-color": "teal",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -13757,7 +14069,6 @@ func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13788,19 +14099,18 @@ func TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--tone": "blue",
-		"--accent": "teal",
-		"--mode": "green",
-		"--flag": "purple",
+		"--tone":     "blue",
+		"--accent":   "teal",
+		"--mode":     "green",
+		"--flag":     "purple",
 		"--resolved": "orange",
-		"color": "orange",
+		"color":      "orange",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSMultipleCustomPropertyCycleComponentsAreIsolated(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13834,22 +14144,21 @@ func TestCSSMultipleCustomPropertyCycleComponentsAreIsolated(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--a": "amber",
-		"--b": "blue",
-		"--c": "coral",
-		"--d": "darkgreen",
-		"--from-first-cycle": "lime",
+		"--a":                 "amber",
+		"--b":                 "blue",
+		"--c":                 "coral",
+		"--d":                 "darkgreen",
+		"--from-first-cycle":  "lime",
 		"--from-second-cycle": "teal",
-		"--independent": "orange",
-		"color": "lime",
-		"background-color": "teal",
+		"--independent":       "orange",
+		"color":               "lime",
+		"background-color":    "teal",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13882,20 +14191,19 @@ func TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences(t *testing
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--a": "amber",
-		"--b": "blue",
-		"--x": "coral",
-		"--y": "darkgreen",
+		"--a":      "amber",
+		"--b":      "blue",
+		"--x":      "coral",
+		"--y":      "darkgreen",
 		"--source": "green",
-		"--safe": "green",
-		"color": "green",
+		"--safe":   "green",
+		"color":    "green",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13917,11 +14225,11 @@ func TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--quoted": `"literal var(--quoted-cycle)"`,
-		"--quoted-cycle": `"literal var(--quoted-cycle)"`,
-		"--commented": "green",
-		"--comment-cycle": "green",
-		"--source": "orange",
+		"--quoted":         `"literal var(--quoted-cycle)"`,
+		"--quoted-cycle":   `"literal var(--quoted-cycle)"`,
+		"--commented":      "green",
+		"--comment-cycle":  "green",
+		"--source":         "orange",
 		"--real-reference": "orange",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -13929,7 +14237,6 @@ func TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCustomPropertyCyclesInsideNestedFunctions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -13957,10 +14264,10 @@ func TestCSSCustomPropertyCyclesInsideNestedFunctions(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--a": "10px",
-		"--b": "20px",
-		"--safe": "calc(1px + 3px)",
-		"margin-left": "10px",
+		"--a":          "10px",
+		"--b":          "20px",
+		"--safe":       "calc(1px + 3px)",
+		"margin-left":  "10px",
 		"padding-left": "calc(1px + 3px)",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -13968,7 +14275,6 @@ func TestCSSCustomPropertyCyclesInsideNestedFunctions(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -14008,7 +14314,7 @@ func TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id string
+		id         string
 		properties map[string]string
 	}{
 		{id: "cycle-recovery-middle", properties: map[string]string{
@@ -14040,7 +14346,6 @@ func TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants(t *testing.T) {
 	}
 }
 
-
 func TestCSSCommentSeparatedVarFunctionTokens(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -14066,18 +14371,17 @@ func TestCSSCommentSeparatedVarFunctionTokens(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--tone": "teal",
-		"--accent": "orange",
-		"--source": "green",
+		"--tone":     "teal",
+		"--accent":   "orange",
+		"--source":   "green",
 		"--resolved": "green",
-		"color": "green",
+		"color":      "green",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -14106,12 +14410,12 @@ func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--broken": "teal",
-		"--dependent": "teal",
-		"--source": "orange",
-		"--safe": "orange",
-		"--literal": `"var(--broken"`,
-		"color": "teal",
+		"--broken":         "teal",
+		"--dependent":      "teal",
+		"--source":         "orange",
+		"--safe":           "orange",
+		"--literal":        `"var(--broken"`,
+		"color":            "teal",
 		"background-color": "orange",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
@@ -14119,7 +14423,6 @@ func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSFunctionEndIgnoresCommentedDelimiters(t *testing.T) {
 	input := `var(--missing, fn(/* ) ] } , " */ [a, b], {x: (y, z)}))`
@@ -14160,7 +14463,6 @@ func TestCSSVarFallbackPreservesNestedFunctionAcrossCommentedDelimiters(t *testi
 	}
 }
 
-
 func TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges(t *testing.T) {
 	input := `var(--broken, fn(1, 2) /* unterminated ) ] } , --looks-like-a-reference */`
 	open := strings.IndexByte(input, '(')
@@ -14172,14 +14474,14 @@ func TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges(t *testing.T
 	}
 
 	custom := map[string]string{
-		"--broken": "var(--missing /* unterminated ) ] }",
+		"--broken":    "var(--missing /* unterminated ) ] }",
 		"--dependent": "var(--broken, lime)",
-		"--safe": "teal",
-		"--quoted": `"/* unterminated-looking comment ) */"`,
+		"--safe":      "teal",
+		"--quoted":    `"/* unterminated-looking comment ) */"`,
 	}
 	for _, tc := range []struct {
 		input string
-		want string
+		want  string
 	}{
 		{input: "var(--broken, red)", want: "red"},
 		{input: "var(--dependent)", want: "lime"},
@@ -14192,7 +14494,6 @@ func TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges(t *testing.T
 		}
 	}
 }
-
 
 func TestCSSFunctionEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 	input := `var(--missing, fn("/* unterminated )", 2))`
@@ -14229,7 +14530,6 @@ func TestCSSVarFallbackPreservesUnterminatedCommentLookingString(t *testing.T) {
 	}
 }
 
-
 func TestCSSFunctionEndSkipsEscapedClosingDelimiters(t *testing.T) {
 	for _, input := range []string{
 		`var(--missing, token\)part)`,
@@ -14262,17 +14562,16 @@ func TestCSSVarFallbackPreservesEscapedClosingDelimiters(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--escaped-paren": `token\)part`,
-		"--escaped-hex": `token\29 part`,
+		"--escaped-paren":  `token\)part`,
+		"--escaped-hex":    `token\29 part`,
 		"--resolved-paren": `token\)part`,
-		"--resolved-hex": `token\29 part`,
+		"--resolved-hex":   `token\29 part`,
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 func TestCSSVarScannerAndArgumentSplitterAgreeOnCrossedDelimiters(t *testing.T) {
 	input := `var(--missing, fn([a), b], var(--nested, lime)))`
@@ -14315,7 +14614,6 @@ func TestCSSCustomPropertyCycleGraphFindsNestedReferenceAcrossCrossedDelimiters(
 		}
 	}
 }
-
 
 func TestCSSVarScannersIgnoreEscapedQuotesAndHexEscapesInsideStrings(t *testing.T) {
 	value := `"quoted \" var(--ghost) and \22 var(--ghost)" v\61r(--real)`
@@ -14365,7 +14663,6 @@ func TestCSSVarHexEscapesDoNotExposeStringContentsAsDependencies(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarScannersResumeAfterBadStringNewlines(t *testing.T) {
 	for _, newline := range []string{"\n", "\r", "\f"} {
 		value := "\"broken" + newline + "var(--visible)"
@@ -14401,28 +14698,33 @@ func TestCSSVarScannersKeepEscapedNewlineInsideString(t *testing.T) {
 	}
 }
 
-
 func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<!doctype html><html><head><style>"+
-		"#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); }"+
-		"#bad-string-child { --tone: red; --local-label: var(--tone); }"+
-		"#bad-string-grandchild { --tone: purple; }"+
-		"#bad-string-override { --tone: orange; --label: var(--tone); }"+
-		"</style></head><body>"+
-		"<div id=\"bad-string-parent\"><section id=\"bad-string-child\"><p id=\"bad-string-grandchild\"></p></section><p id=\"bad-string-override\"></p></div>"+
+	doc, err := parseDocument(strings.NewReader("<!doctype html><html><head><style>" +
+		"#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); }" +
+		"#bad-string-child { --tone: red; --local-label: var(--tone); }" +
+		"#bad-string-grandchild { --tone: purple; }" +
+		"#bad-string-override { --tone: orange; --label: var(--tone); }" +
+		"</style></head><body>" +
+		"<div id=\"bad-string-parent\"><section id=\"bad-string-child\"><p id=\"bad-string-grandchild\"></p></section><p id=\"bad-string-override\"></p></div>" +
 		"</body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	wantInherited := "\"broken\nteal"
 	for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
 		style, err := doc.ComputedStyle("#" + id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
 		if got, ok := style.Get("--label"); !ok || got != wantInherited {
 			t.Errorf("#%s --label = %q (present=%v), want inherited computed value %q", id, got, ok, wantInherited)
 		}
 	}
 	child, err := doc.ComputedStyle("#bad-string-child")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, ok := child.Get("--tone"); !ok || got != "red" {
 		t.Errorf("#bad-string-child --tone = %q (present=%v), want red", got, ok)
 	}
@@ -14430,12 +14732,13 @@ func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t
 		t.Errorf("#bad-string-child --local-label = %q (present=%v), want red", got, ok)
 	}
 	override, err := doc.ComputedStyle("#bad-string-override")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, ok := override.Get("--label"); !ok || got != "orange" {
 		t.Errorf("#bad-string-override --label = %q (present=%v), want orange", got, ok)
 	}
 }
-
 
 func TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed(t *testing.T) {
 	for _, newline := range []struct {
@@ -14498,7 +14801,6 @@ func TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed(t
 	}
 }
 
-
 func TestCSSVarFallbackScannersResumeAfterBadStringNewlines(t *testing.T) {
 	for _, newline := range []struct {
 		name  string
@@ -14535,7 +14837,6 @@ func TestCSSVarFallbackScannersResumeAfterBadStringNewlines(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 	for _, newline := range []struct {
@@ -14583,7 +14884,6 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 	})
 }
 
-
 func TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
@@ -14620,7 +14920,6 @@ func TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings(
 	}
 }
 
-
 func TestCSSVarFunctionIdentifiersIgnoreEmbeddedComments(t *testing.T) {
 	for _, input := range []string{
 		`v/**/ar(--tone)`,
@@ -14645,37 +14944,36 @@ func TestCSSVarFunctionIdentifiersIgnoreEmbeddedComments(t *testing.T) {
 	}
 }
 
-
 func TestCSSVarFunctionIdentifiersPreserveEscapesAcrossComments(t *testing.T) {
 	tests := []struct {
-		name  string
-		input string
+		name   string
+		input  string
 		custom map[string]string
-		want  string
+		want   string
 	}{
 		{
-			name: "hex escape before embedded comment",
-			input: `v\61/**/r(--tone)`,
+			name:   "hex escape before embedded comment",
+			input:  `v\61/**/r(--tone)`,
 			custom: map[string]string{"--tone": "blue"},
-			want: "blue",
+			want:   "blue",
 		},
 		{
-			name: "hex escape after embedded comment",
-			input: `v/**/\61r(--tone)`,
+			name:   "hex escape after embedded comment",
+			input:  `v/**/\61r(--tone)`,
 			custom: map[string]string{"--tone": "green"},
-			want: "green",
+			want:   "green",
 		},
 		{
-			name: "escaped custom property name",
-			input: `v/**/ar(--t\6f ne)`,
+			name:   "escaped custom property name",
+			input:  `v/**/ar(--t\6f ne)`,
 			custom: map[string]string{"--tone": "purple"},
-			want: "purple",
+			want:   "purple",
 		},
 		{
-			name: "hex escape whitespace terminator",
-			input: `\76 ar(--tone)`,
+			name:   "hex escape whitespace terminator",
+			input:  `\76 ar(--tone)`,
 			custom: map[string]string{"--tone": "orange"},
-			want: "orange",
+			want:   "orange",
 		},
 	}
 	for _, tc := range tests {
@@ -14707,7 +15005,6 @@ func TestCSSVarFunctionIdentifierRejectsEscapedNewline(t *testing.T) {
 	}
 }
 
-
 func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -14727,10 +15024,10 @@ func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *te
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"color": "teal",
+		"color":            "teal",
 		"background-color": "teal",
-		"border-color": "teal",
-		"outline-color": "teal",
+		"border-color":     "teal",
+		"outline-color":    "teal",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("ComputedStyle(#target).%s = %q (present=%v), want %q", property, got, ok, want)
@@ -14740,7 +15037,7 @@ func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *te
 
 func TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers(t *testing.T) {
 	custom := map[string]string{
-		"--first": `var(--missing, v/**/ar(--second))`,
+		"--first":  `var(--missing, v/**/ar(--second))`,
 		"--second": `v\61/**/r(--first)`,
 	}
 	refs := cssCustomPropertyReferences(custom["--first"])
@@ -14754,7 +15051,6 @@ func TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers(t 
 		}
 	}
 }
-
 
 func TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
@@ -14789,7 +15085,7 @@ func TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides(t *testing.T)
 	}
 
 	tests := []struct {
-		id string
+		id         string
 		properties map[string]string
 	}{
 		{id: "fallback-cycle-root", properties: map[string]string{
@@ -14823,10 +15119,9 @@ func TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides(t *testing.T)
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphHandlesLongPrefixAndLargeCycle(t *testing.T) {
 	const (
-		nodeCount = 2048
+		nodeCount  = 2048
 		cycleStart = 128
 	)
 	custom := make(map[string]string, nodeCount+1)
@@ -14854,7 +15149,6 @@ func TestCSSCustomPropertyCycleGraphHandlesLongPrefixAndLargeCycle(t *testing.T)
 		t.Fatal("isolated missing-reference component was marked cyclic")
 	}
 }
-
 
 func TestCSSCustomPropertyCycleGraphMatchesExhaustiveReachabilityOracle(t *testing.T) {
 	const nodeCount = 3
@@ -14966,7 +15260,6 @@ func TestCSSNestedFallbackCycleGraphMatchesExhaustiveReachabilityOracle(t *testi
 	}
 }
 
-
 func TestCSSFourNodeCycleGraphMatchesOracleWithDuplicateAndMissingEdges(t *testing.T) {
 	const nodeCount = 4
 	names := []string{"--four-a", "--four-b", "--four-c", "--four-d"}
@@ -15023,7 +15316,6 @@ func TestCSSFourNodeCycleGraphMatchesOracleWithDuplicateAndMissingEdges(t *testi
 	}
 }
 
-
 func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
@@ -15068,7 +15360,7 @@ func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *tes
 	}
 
 	cases := []struct {
-		id string
+		id   string
 		want map[string]string
 	}{
 		{
@@ -15109,7 +15401,6 @@ func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *tes
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders(t *testing.T) {
 	// Two strongly connected components are joined by a one-way edge. The
 	// prefix must remain acyclic even though it reaches both components.
@@ -15122,7 +15413,7 @@ func TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders(t
 		"--cycle-d": {"--cycle-c"},
 	}
 	want := map[string]bool{
-		"--prefix": false,
+		"--prefix":  false,
 		"--cycle-a": true,
 		"--cycle-b": true,
 		"--cycle-c": true,
@@ -15201,7 +15492,6 @@ func TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders(t
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents(t *testing.T) {
 	const componentCount = 256
 	custom := make(map[string]string, componentCount*2+2)
@@ -15246,10 +15536,9 @@ func TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents(t *testi
 	}
 }
 
-
 func TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers(t *testing.T) {
 	custom := map[string]string{
-		"--prefix": "var(--cross-a)",
+		"--prefix":  "var(--cross-a)",
 		"--cross-a": "var(--cross-b) var(--cross-c)",
 		"--cross-b": "var(--cross-a)",
 		"--cross-c": "var(--cross-b)",
@@ -15269,12 +15558,11 @@ func TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers(t *testing
 	}
 }
 
-
 func TestTrimCSSWhitespaceAndBoundaryComments(t *testing.T) {
 	for _, test := range []struct {
-		name string
+		name  string
 		input string
-		want string
+		want  string
 	}{
 		{name: "leading and trailing comments", input: " /* leading */ red /* trailing */ ", want: "red"},
 		{name: "multiple boundary comments", input: "/* one *//* two */ red /* three *//* four */", want: "red"},
@@ -15301,10 +15589,9 @@ func TestSplitCSSVarArgumentsPreservesInteriorFallbackComments(t *testing.T) {
 	}
 }
 
-
 func TestCSSDeclarationScannerPreservesBadStringNewlinesInCustomProperties(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name    string
 		newline string
 	}{
 		{name: "LF", newline: "\n"},
@@ -15337,11 +15624,10 @@ func TestCSSDeclarationScannerStillRecoversOrdinaryBadStrings(t *testing.T) {
 	}
 }
 
-
 func TestCSSWhitespaceSeparatesVarFunctionNameFromBlock(t *testing.T) {
 	for _, tc := range []struct {
 		input string
-		want string
+		want  string
 	}{
 		{input: "var ( --source )", want: "var ( --source )"},
 		{input: "var /* comment */ ( --source )", want: "var  ( --source )"},
@@ -15363,7 +15649,6 @@ func TestCSSWhitespaceSeparatesVarFunctionNameFromBlock(t *testing.T) {
 	}
 }
 
-
 func TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules(t *testing.T) {
 	source := "#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); } " +
 		"#bad-string-child { --tone: red; color: blue; }"
@@ -15384,7 +15669,6 @@ func TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules(t *tes
 		t.Errorf("child color = (%q, %v), want blue", got.value, ok)
 	}
 }
-
 
 func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	html := "<!doctype html><html><head><style>" +
@@ -15467,7 +15751,6 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	}
 }
 
-
 func TestCSSBlockEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 	source := `p { --fallback: fn("/* unterminated )", 2); color: red; } span { color: blue; }`
 	open := strings.IndexByte(source, '{')
@@ -15477,7 +15760,6 @@ func TestCSSBlockEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 		t.Fatalf("findCSSBlockEnd() = %d, want outer block close at %d", got, want)
 	}
 }
-
 
 func TestParseCSSDeclarationsPreservesEmptyCustomProperties(t *testing.T) {
 	got := ParseInlineStyle("--empty: ; --spaces: \t ; color: ;")
@@ -15491,11 +15773,10 @@ func TestParseCSSDeclarationsPreservesEmptyCustomProperties(t *testing.T) {
 	}
 }
 
-
 func TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions(t *testing.T) {
 	for _, tc := range []struct {
 		name, value string
-		want []string
+		want        []string
 	}{
 		{name: "escaped identifier continuation", value: `t\68 in solid red`, want: []string{`t\68 in`, "solid", "red"}},
 		{name: "escaped dimension terminator", value: `2p\78 solid red`, want: []string{`2p\78`, "solid", "red"}},
@@ -15517,7 +15798,6 @@ func TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions(t *te
 	}
 }
 
-
 func TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation(t *testing.T) {
 	declarations := parseCSSDeclarations(`overflow: var(--axes); overflow-x: var(--axis); margin: var(--box); padding: var(--box); border-width: var(--widths);`)
 	for _, property := range []string{"overflow", "overflow-x", "margin", "padding", "border-width"} {
@@ -15534,7 +15814,6 @@ func TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation(t *testing.T) {
 		t.Error("invalid non-var margin declaration must still be rejected during parsing")
 	}
 }
-
 
 // TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors verifies
 // namespace bindings inside :has() relative selectors, including nested :is(),
@@ -15581,9 +15860,6 @@ func TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors(t *te
 	}
 }
 
-
-
-
 // TestCSSNamespaceContextPropagatesThroughHasSiblingRelativeSelectors verifies
 // namespace-qualified adjacent/general sibling selectors and nested :is()
 // selector lists inside :has().
@@ -15623,7 +15899,6 @@ func TestCSSNamespaceContextPropagatesThroughHasSiblingRelativeSelectors(t *test
 		}
 	}
 }
-
 
 // TestCSSNamespaceHasNestedFunctionalSelectorsAndCascade verifies namespace
 // bindings through nested :is(), :where(), and :not() arguments to :has(),
@@ -15682,7 +15957,6 @@ func TestCSSNamespaceHasNestedFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSNamespaceNthChildOfFiltersPreserveNestedFunctionalContext verifies
 // namespace-aware sibling filtering through nested functional selector lists
 // in forward and reverse structural pseudo-classes.
@@ -15716,7 +15990,6 @@ func TestCSSNamespaceNthChildOfFiltersPreserveNestedFunctionalContext(t *testing
 		}
 	}
 }
-
 
 // TestCSSNamespaceHasComposesWithNthOfFilters verifies that namespace context
 // survives :has() relative matching when its candidates use structural
@@ -15765,7 +16038,6 @@ func TestCSSNamespaceHasComposesWithNthOfFilters(t *testing.T) {
 	}
 }
 
-
 // TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces verifies that
 // attribute namespace bindings survive nested structural filters evaluated
 // while :has() walks relative selector candidates.
@@ -15808,7 +16080,6 @@ func TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives verifies that
 // nested relational pseudo-classes are rejected through functional selectors,
 // while :has-like text in attribute strings and escaped identifiers is safe.
@@ -15832,7 +16103,6 @@ func TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives(t *testing.T) 
 		}
 	}
 }
-
 
 // TestCSSSelectorTokenizerRejectsUnterminatedComments ensures malformed
 // comments cannot make a valid selector prefix appear successfully tokenized.
@@ -15867,7 +16137,6 @@ func TestCSSSelectorTokenizerConsumesUnterminatedCommentsToEOF(t *testing.T) {
 	}
 }
 
-
 // TestCSSSelectorTokenizerPreservesCommentLikeStringAndEscapeContent verifies
 // that comment delimiters inside quoted values and escaped identifiers remain
 // data, while actual comments are consumed inside nested selector blocks.
@@ -15889,7 +16158,6 @@ func TestCSSSelectorTokenizerPreservesCommentLikeStringAndEscapeContent(t *testi
 		}
 	}
 }
-
 
 // TestCSSSelectorListPreservesEscapedStringCommasAndCommentBoundaries verifies
 // that selector-list splitting respects escaped quotes and real comment
@@ -15923,7 +16191,6 @@ func TestCSSSelectorListPreservesEscapedStringCommasAndCommentBoundaries(t *test
 		t.Error("unforgiving selector-list parser accepted a malformed branch")
 	}
 }
-
 
 // TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents verifies
 // that escaped identifier commas, quoted-value commas, and nested functional
@@ -15967,7 +16234,6 @@ func TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents(t *test
 		})
 	}
 }
-
 
 // TestCSSSelectorEscapedStructuralDelimitersStayWithinIdentifiers verifies
 // that escaped structural punctuation cannot terminate a selector component
@@ -16078,7 +16344,6 @@ func TestCSSSelectorHexEscapeConsumesCRLFTerminator(t *testing.T) {
 	}
 }
 
-
 // TestCSSSelectorCommentsAdjacentToEscapes verifies comment recognition does
 // not reinterpret escaped slash/star characters or consume neighboring escapes.
 func TestCSSSelectorCommentsAdjacentToEscapes(t *testing.T) {
@@ -16114,7 +16379,6 @@ func TestCSSSelectorCommentEscapeAdjacencyInsideFunctions(t *testing.T) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", got[0], tokens, ok, wantTokens)
 	}
 }
-
 
 // TestCSSSelectorTokenizerPreservesEscapedLineContinuations verifies LF and
 // CRLF continuations do not expose punctuation inside quoted attribute values.
@@ -16154,7 +16418,6 @@ func TestCSSSelectorTokenizerRejectsUnescapedStringNewlines(t *testing.T) {
 	}
 }
 
-
 // TestCSSSelectorListsHandleCommentOnlyBranches verifies forgiving lists drop
 // comment-only branches while unforgiving lists reject them.
 func TestCSSSelectorListsHandleCommentOnlyBranches(t *testing.T) {
@@ -16189,7 +16452,6 @@ func TestCSSUnforgivingSelectorListRejectsCommentOnlyEdges(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSSelectorCommentsAdjacentToCombinators verifies comments disappear
 // without creating whitespace, while explicit combinators remain structural.
@@ -16240,7 +16502,6 @@ func TestCSSSelectorParserPreservesCommentAndCombinatorBoundaries(t *testing.T) 
 	}
 }
 
-
 // TestCSSFunctionalPseudoClassesHandleCommentOnlyMembers verifies forgiving
 // :is()/:where() lists discard empty comment members while :not() rejects them.
 func TestCSSFunctionalPseudoClassesHandleCommentOnlyMembers(t *testing.T) {
@@ -16276,7 +16537,6 @@ func TestCSSNotRejectsCommentOnlyMembers(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasRelativeSelectorCommentsPreserveLeadingCombinators verifies
 // comments do not consume or synthesize leading relative-selector combinators.
 func TestCSSHasRelativeSelectorCommentsPreserveLeadingCombinators(t *testing.T) {
@@ -16310,7 +16570,6 @@ func TestCSSHasRejectsCommentOnlyRelativeBranches(t *testing.T) {
 	}
 }
 
-
 // TestCSSNthChildOfClauseRemovesCommentsAtTokenBoundaries verifies comments
 // are removed before locating the whitespace-delimited An+B "of" keyword.
 func TestCSSNthChildOfClauseRemovesCommentsAtTokenBoundaries(t *testing.T) {
@@ -16339,7 +16598,6 @@ func TestCSSNthChildOfKeywordStillRequiresWhitespace(t *testing.T) {
 		t.Errorf("normalizeCSSCompound(%q) = %q, true; want rejection", source, got)
 	}
 }
-
 
 // TestCSSLangLanguageRangesRemoveCommentsBeforeDecoding verifies comments are
 // removed before decoding unquoted language ranges and list members.
@@ -16384,21 +16642,20 @@ func TestCSSLangLanguageRangesPreserveQuotedCommentText(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline verifies
 // comment-aware functional selectors survive stylesheet tokenization and DOM matching.
 func TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<ul>"+
-		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>"+
-		"<li id=\"plain\" lang=\"fr\"></li>"+
-		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<ul>" +
+		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>" +
+		"<li id=\"plain\" lang=\"fr\"></li>" +
+		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>" +
 		"</ul>"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for selector, wantID := range map[string]string{
 		"li:nth-child(2n/**/ of .active/**/.featured)": "third",
-		"li:lang(en/**/-US)":                         "first",
+		"li:lang(en/**/-US)":                           "first",
 	} {
 		got := findCSSMatch(doc.root, selector)
 		if got == nil || attribute(got, "id") != wantID {
@@ -16410,19 +16667,18 @@ func TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline(t *testing.T) 
 	}
 }
 
-
 // TestCSSFunctionalCommentSelectorsReachStylesheetCascade verifies comment-aware
 // functional selectors survive style extraction, CSS parsing, matching, and cascade.
 func TestCSSFunctionalCommentSelectorsReachStylesheetCascade(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"li:nth-child(2n/**/ of .active/**/.featured) { color: red; }"+
-		"li:lang(en/**/-US) { background-color: blue; }"+
-		"ul:has(> li/**/.active) { border-color: green; }"+
-		"li:lang(\"en/**/-US\") { outline-color: purple; }"+
-		"</style></head><body><ul id=\"list\">"+
-		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>"+
-		"<li id=\"plain\" lang=\"fr\"></li>"+
-		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"li:nth-child(2n/**/ of .active/**/.featured) { color: red; }" +
+		"li:lang(en/**/-US) { background-color: blue; }" +
+		"ul:has(> li/**/.active) { border-color: green; }" +
+		"li:lang(\"en/**/-US\") { outline-color: purple; }" +
+		"</style></head><body><ul id=\"list\">" +
+		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>" +
+		"<li id=\"plain\" lang=\"fr\"></li>" +
+		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>" +
 		"</ul></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16469,7 +16725,6 @@ func TestCSSFunctionalCommentSelectorsReachStylesheetCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSCommentRemovalPreservesFunctionalSelectorSpecificity verifies
 // comment removal does not alter specificity beyond normal token concatenation.
 func TestCSSCommentRemovalPreservesFunctionalSelectorSpecificity(t *testing.T) {
@@ -16500,14 +16755,14 @@ func TestCSSCommentRemovalPreservesFunctionalSelectorSpecificity(t *testing.T) {
 // TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade verifies
 // comment-bearing functional selectors retain their specificity and source-order behavior.
 func TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		".card/**/.featured { background-color: red; }"+
-		".card.featured { background-color: blue; }"+
-		"#card.featured { color: red; }"+
-		".card:has(> .wrap/**/ > #deep) { color: blue; }"+
-		"</style></head><body>"+
-		"<section id=\"card\" class=\"card featured\">"+
-		"<div class=\"wrap\"><b id=\"deep\"></b></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		".card/**/.featured { background-color: red; }" +
+		".card.featured { background-color: blue; }" +
+		"#card.featured { color: red; }" +
+		".card:has(> .wrap/**/ > #deep) { color: blue; }" +
+		"</style></head><body>" +
+		"<section id=\"card\" class=\"card featured\">" +
+		"<div class=\"wrap\"><b id=\"deep\"></b></div>" +
 		"</section></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16525,18 +16780,17 @@ func TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade(t *testin
 	}
 }
 
-
 // TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations verifies
 // CSS strings inside :lang() decode LF/CRLF continuations and hex escapes.
 func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"li:lang(\"en\\"+"\n"+"-US\") { color: red; }"+
-		"li:lang(\"en\\"+"\r\n"+"-GB\") { background-color: blue; }"+
-		"li:lang(\"en\\2d US\") { border-color: green; }"+
-		"</style></head><body><ul>"+
-		"<li id=\"us\" lang=\"en-US\"></li>"+
-		"<li id=\"gb\" lang=\"en-GB\"></li>"+
-		"<li id=\"fr\" lang=\"fr\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"li:lang(\"en\\" + "\n" + "-US\") { color: red; }" +
+		"li:lang(\"en\\" + "\r\n" + "-GB\") { background-color: blue; }" +
+		"li:lang(\"en\\2d US\") { border-color: green; }" +
+		"</style></head><body><ul>" +
+		"<li id=\"us\" lang=\"en-US\"></li>" +
+		"<li id=\"gb\" lang=\"en-GB\"></li>" +
+		"<li id=\"fr\" lang=\"fr\"></li>" +
 		"</ul></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16545,8 +16799,8 @@ func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T)
 	for _, tc := range []struct {
 		selector, wantID string
 	}{
-		{":lang(\"en\\"+"\n"+"-US\")", "us"},
-		{":lang(\"en\\"+"\r\n"+"-GB\")", "gb"},
+		{":lang(\"en\\" + "\n" + "-US\")", "us"},
+		{":lang(\"en\\" + "\r\n" + "-GB\")", "gb"},
 		{":lang(\"en\\2d US\")", "us"},
 	} {
 		if got := findCSSMatch(doc.root, "li"+tc.selector); got == nil || attribute(got, "id") != tc.wantID {
@@ -16581,18 +16835,17 @@ func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T)
 	}
 }
 
-
 // TestCSSFunctionalPseudoCommentNameBoundaries verifies comments at pseudo
 // name boundaries are removed before functional-selector tokenization.
 func TestCSSFunctionalPseudoCommentNameBoundaries(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"li:/**/lang(en-US) { color: red; }"+
-		"li:nth-child/**/(2n of .active) { background-color: blue; }"+
-		"li:/**/IS(.active) { border-color: green; }"+
-		"ul:/**/HAS(> li/**/.active) { outline-color: purple; }"+
-		"</style></head><body><ul id=\"list\">"+
-		"<li id=\"first\" class=\"active\" lang=\"en-US\"></li>"+
-		"<li id=\"second\" class=\"active\" lang=\"fr\"></li>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"li:/**/lang(en-US) { color: red; }" +
+		"li:nth-child/**/(2n of .active) { background-color: blue; }" +
+		"li:/**/IS(.active) { border-color: green; }" +
+		"ul:/**/HAS(> li/**/.active) { outline-color: purple; }" +
+		"</style></head><body><ul id=\"list\">" +
+		"<li id=\"first\" class=\"active\" lang=\"en-US\"></li>" +
+		"<li id=\"second\" class=\"active\" lang=\"fr\"></li>" +
 		"</ul></body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16638,13 +16891,12 @@ func TestCSSFunctionalPseudoCommentNameBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues verifies
 // comments are removed around attribute-selector tokens without creating
 // whitespace or altering comment-like bytes inside quoted values.
 func TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><body>"+
-		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\" data-note=\"left/*x*/right\"></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><body>" +
+		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\" data-note=\"left/*x*/right\"></div>" +
 		"</body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16687,14 +16939,14 @@ func TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues(t *testing.
 // TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade verifies
 // comment-bearing attribute selectors apply declarations only to matching nodes.
 func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"[data/**/-case=\"mixed\"/**/ i] { color: red; }"+
-		"[data-case=\"MiXeD\"/**/ s] { background-color: blue; }"+
-		"[data-word=al/**/pha] { border-color: green; }"+
-		"[data-case=\"mixed\"/**/i] { outline-color: purple; }"+
-		"</style></head><body>"+
-		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\"></div>"+
-		"<div id=\"other\" data-case=\"other\" data-word=\"beta\"></div>"+
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"[data/**/-case=\"mixed\"/**/ i] { color: red; }" +
+		"[data-case=\"MiXeD\"/**/ s] { background-color: blue; }" +
+		"[data-word=al/**/pha] { border-color: green; }" +
+		"[data-case=\"mixed\"/**/i] { outline-color: purple; }" +
+		"</style></head><body>" +
+		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\"></div>" +
+		"<div id=\"other\" data-case=\"other\" data-word=\"beta\"></div>" +
 		"</body></html>"))
 	if err != nil {
 		t.Fatal(err)
@@ -16725,7 +16977,6 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames verifies
 // comments adjacent to namespace separators do not alter attribute-name parsing.
 func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing.T) {
@@ -16751,10 +17002,10 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 	}
 	style := computeNodeStyle(node, rules)
 	for property, want := range map[string]string{
-		"color": "red",
+		"color":            "red",
 		"background-color": "blue",
-		"border-color": "green",
-		"text-decoration": "underline",
+		"border-color":     "green",
+		"text-decoration":  "underline",
 	} {
 		if got := style[property]; got != want {
 			t.Errorf("computed %s = %q, want %q", property, got, want)
@@ -16764,7 +17015,6 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 		t.Errorf("empty-namespace selector outline-color = %q, want purple", got)
 	}
 }
-
 
 // TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings verifies
 // comment-bearing qualified attributes retain namespace context in nested
@@ -16831,7 +17081,6 @@ func TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings(t *testin
 	}
 }
 
-
 // TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens verifies
 // comments in @namespace preludes preserve token boundaries and quoted URI data.
 func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) {
@@ -16840,40 +17089,40 @@ func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) 
 		want                        bool
 	}{
 		{
-			name: "comment between prefix and quoted URI",
+			name:       "comment between prefix and quoted URI",
 			stylesheet: "@namespace xlink/**/ \"urn:xlink\"; [xlink|href] { color: red; }",
-			namespace: "urn:xlink",
-			want: true,
+			namespace:  "urn:xlink",
+			want:       true,
 		},
 		{
-			name: "quoted URI token remains distinct without whitespace after prefix",
+			name:       "quoted URI token remains distinct without whitespace after prefix",
 			stylesheet: "@namespace xlink/**/\"urn:xlink\"; [xlink|href] { color: red; }",
-			namespace: "urn:xlink",
-			want: true,
+			namespace:  "urn:xlink",
+			want:       true,
 		},
 		{
-			name: "comment between prefix and url function",
+			name:       "comment between prefix and url function",
 			stylesheet: "@namespace xlink /**/url(\"urn:xlink\"); [xlink|href] { color: red; }",
-			namespace: "urn:xlink",
-			want: true,
+			namespace:  "urn:xlink",
+			want:       true,
 		},
 		{
-			name: "comment-like bytes inside quoted URI",
+			name:       "comment-like bytes inside quoted URI",
 			stylesheet: "@namespace xlink \"urn/**/:xlink\"; [xlink|href] { color: red; }",
-			namespace: "urn/**/:xlink",
-			want: true,
+			namespace:  "urn/**/:xlink",
+			want:       true,
 		},
 		{
-			name: "whitespace separates keyword from prefix around comment",
+			name:       "whitespace separates keyword from prefix around comment",
 			stylesheet: "@namespace /**/xlink \"urn:xlink\"; [xlink|href] { color: red; }",
-			namespace: "urn:xlink",
-			want: true,
+			namespace:  "urn:xlink",
+			want:       true,
 		},
 		{
-			name: "comment does not synthesize keyword-prefix whitespace",
+			name:       "comment does not synthesize keyword-prefix whitespace",
 			stylesheet: "@namespace/**/xlink \"urn:xlink\"; [xlink|href] { color: red; }",
-			namespace: "urn:xlink",
-			want: false,
+			namespace:  "urn:xlink",
+			want:       false,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -16891,7 +17140,6 @@ func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) 
 	}
 }
 
-
 // TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization verifies
 // comments do not become CSS escape terminators in namespace prefixes or URLs.
 func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T) {
@@ -16900,28 +17148,28 @@ func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T)
 		want                        bool
 	}{
 		{
-			name: "comment removed inside escaped prefix token",
+			name:       "comment removed inside escaped prefix token",
 			stylesheet: "@namespace s\\76/**/g \"urn:svg\"; s\\76/**/g|rect { color: red; }",
-			namespace: "urn:svg",
-			want: true,
+			namespace:  "urn:svg",
+			want:       true,
 		},
 		{
-			name: "escape terminator whitespace is consumed before following name character",
+			name:       "escape terminator whitespace is consumed before following name character",
 			stylesheet: "@namespace s\\76 /**/g \"urn:svg\"; svg|rect { color: red; }",
-			namespace: "urn:svg",
-			want: true,
+			namespace:  "urn:svg",
+			want:       true,
 		},
 		{
-			name: "comment after hexadecimal URL escape",
+			name:       "comment after hexadecimal URL escape",
 			stylesheet: "@namespace svg url(urn:svg\\20/**/v1); svg|rect { color: blue; }",
-			namespace: "urn:svg v1",
-			want: true,
+			namespace:  "urn:svg v1",
+			want:       true,
 		},
 		{
-			name: "comment after escaped URL parenthesis",
+			name:       "comment after escaped URL parenthesis",
 			stylesheet: "@namespace svg url(urn:svg\\28/**/v1\\29); svg|rect { color: green; }",
-			namespace: "urn:svg(v1)",
-			want: true,
+			namespace:  "urn:svg(v1)",
+			want:       true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -16938,7 +17186,6 @@ func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T)
 	}
 }
 
-
 // TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens verifies
 // comments do not split escaped at-rule or URL-function identifiers.
 func TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens(t *testing.T) {
@@ -16946,19 +17193,19 @@ func TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens(t *testing.T)
 		name, stylesheet, namespace string
 	}{
 		{
-			name: "comment after escaped namespace keyword terminator",
+			name:       "comment after escaped namespace keyword terminator",
 			stylesheet: "@namesp\\61 /**/ce svg \"urn:svg\"; svg|rect { color: red; }",
-			namespace: "urn:svg",
+			namespace:  "urn:svg",
 		},
 		{
-			name: "comment between url function name and opening parenthesis",
+			name:       "comment between url function name and opening parenthesis",
 			stylesheet: "@namespace svg url/**/(urn:svg); svg|rect { color: blue; }",
-			namespace: "urn:svg",
+			namespace:  "urn:svg",
 		},
 		{
-			name: "comment after escaped url function identifier",
+			name:       "comment after escaped url function identifier",
 			stylesheet: "@namespace svg u\\72/**/l(urn:svg); svg|rect { color: green; }",
-			namespace: "urn:svg",
+			namespace:  "urn:svg",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -16974,7 +17221,6 @@ func TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens(t *testing.T)
 	}
 }
 
-
 // TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload verifies URL
 // escapes remain payload characters while quoted comment markers remain literal.
 func TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload(t *testing.T) {
@@ -16982,19 +17228,19 @@ func TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload(t *testing.T) {
 		name, stylesheet, namespace string
 	}{
 		{
-			name: "escaped slash in unquoted URL payload",
+			name:       "escaped slash in unquoted URL payload",
 			stylesheet: "@namespace svg url(urn:svg\\2f/**/v1); svg|rect { color: red; }",
-			namespace: "urn:svg/v1",
+			namespace:  "urn:svg/v1",
 		},
 		{
-			name: "escaped closing parenthesis in URL payload",
+			name:       "escaped closing parenthesis in URL payload",
 			stylesheet: "@namespace svg url(urn:svg\\29/**/v1); svg|rect { color: blue; }",
-			namespace: "urn:svg)v1",
+			namespace:  "urn:svg)v1",
 		},
 		{
-			name: "comment markers remain literal in escaped quoted URI",
+			name:       "comment markers remain literal in escaped quoted URI",
 			stylesheet: "@namespace svg \"urn:svg\\2d/**/v1\"; svg|rect { color: green; }",
-			namespace: "urn:svg-/**/v1",
+			namespace:  "urn:svg-/**/v1",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -17010,7 +17256,6 @@ func TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload(t *testing.T) {
 	}
 }
 
-
 // TestCSSNamespacePreludeOrderingWithComments verifies comments do not alter
 // the stylesheet prelude state transitions around imports and block at-rules.
 func TestCSSNamespacePreludeOrderingWithComments(t *testing.T) {
@@ -17019,14 +17264,14 @@ func TestCSSNamespacePreludeOrderingWithComments(t *testing.T) {
 		wantMatch        bool
 	}{
 		{
-			name: "comment-bearing import permits following namespace declaration",
+			name:       "comment-bearing import permits following namespace declaration",
 			stylesheet: "@import /**/url(\"unused.css\"); @namespace svg \"urn:svg\"; svg|rect { color: red; }",
-			wantMatch: true,
+			wantMatch:  true,
 		},
 		{
-			name: "comment-bearing block at-rule closes namespace prelude",
+			name:       "comment-bearing block at-rule closes namespace prelude",
 			stylesheet: "@media /**/ all { } @namespace svg \"urn:svg\"; svg|rect { color: blue; }",
-			wantMatch: false,
+			wantMatch:  false,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -17041,7 +17286,6 @@ func TestCSSNamespacePreludeOrderingWithComments(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSNamespaceDeclarationRecoveryAndRepeatedBindings verifies malformed
 // namespace declarations are ignored and later valid prefix bindings win.
@@ -17073,7 +17317,6 @@ func TestCSSNamespaceDeclarationRecoveryAndRepeatedBindings(t *testing.T) {
 		}
 	})
 }
-
 
 // TestCSSNamespacePrefixCaseSensitivity verifies namespace prefixes are
 // resolved as case-sensitive identifiers for both type and attribute selectors.
@@ -17136,7 +17379,6 @@ func TestCSSNamespacePrefixCaseSensitivity(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity verifies escaped
 // and plain CSS identifier spellings resolve to the same namespace prefix.
@@ -17201,7 +17443,6 @@ func TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors(t *testing.T) {
 	}
 }
 
-
 // TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters verifies
 // default element namespaces reach nested selectors in nth-child "of" clauses.
 func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T) {
@@ -17246,7 +17487,6 @@ func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T
 		}
 	}
 }
-
 
 // TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors verifies
 // default element namespaces are retained while :has() evaluates relative lists.
@@ -17293,7 +17533,6 @@ func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T)
 		t.Error("attribute-only :has() filter incorrectly inherited the default element namespace")
 	}
 }
-
 
 // TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors verifies
 // explicit prefix bindings survive :has() relative and functional matching.
@@ -17347,7 +17586,6 @@ func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) 
 	}
 }
 
-
 // TestCSSNamespaceAwareHasSiblingCombinators verifies namespace context is
 // preserved while :has() searches adjacent and general following siblings.
 func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
@@ -17393,7 +17631,6 @@ func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSHasMixedSiblingCombinatorChains verifies :has() backtracking across
 // adjacent and general sibling combinators, including mixed leading branches.
@@ -17475,7 +17712,6 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses verifies nested
 // functional compounds retain their meaning across mixed sibling combinators.
 func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
@@ -17548,7 +17784,6 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasMixedRegionSelectorListOrder verifies :has() selector-list
 // branches are independent of whether descendant or sibling regions come first.
 func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
@@ -17602,7 +17837,6 @@ func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasForgivingRelativeSelectorList verifies invalid :has() branches
 // are discarded while valid relative-selector branches remain usable.
 func TestCSSHasUnforgivingRelativeSelectorListRejectsInvalidBranches(t *testing.T) {
@@ -17621,7 +17855,6 @@ func TestCSSHasUnforgivingRelativeSelectorListRejectsInvalidBranches(t *testing.
 	}
 }
 
-
 func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
@@ -17639,7 +17872,6 @@ func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasSpecificityRejectsInvalidRelativeBranches(t *testing.T) {
 	for _, source := range []string{
 		"section:has(> .valid, > #target:unsupported) { color: red; }",
@@ -17651,12 +17883,11 @@ func TestCSSHasSpecificityRejectsInvalidRelativeBranches(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasNestedSpecificityComposition(t *testing.T) {
 	cases := []struct {
-		name       string
-		selector   string
-		want       cssSpecificity
+		name     string
+		selector string
+		want     cssSpecificity
 	}{
 		{
 			name:     "maximum across relative branches",
@@ -17692,7 +17923,6 @@ func TestCSSHasNestedSpecificityComposition(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSHasSpecificityThroughFunctionalWrappers verifies nested :has()
 // specificity propagates through outer functional pseudo-classes.
@@ -17737,7 +17967,6 @@ func TestCSSHasSpecificityThroughFunctionalWrappers(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasSpecificityThroughNthLastChild verifies nested :has() specificity
 // composes through :nth-last-child() and its unforgiving "of" selector list.
 func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
@@ -17776,7 +18005,6 @@ func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasForgivingRecoveryWithNestedNthLastChild verifies an invalid
 // unforgiving nth-last-child "of" list invalidates only its containing :has()
 // relative branch, allowing a separate valid relative branch to survive.
@@ -17792,7 +18020,6 @@ func TestCSSHasUnforgivingRecoveryWithNestedNthLastChild(t *testing.T) {
 	}
 }
 
-
 func TestCSSHasNestedHasIsRejected(t *testing.T) {
 	for _, source := range []string{
 		"section:has(> div:has(+ .nested), > .fallback) { color: red; }",
@@ -17803,7 +18030,6 @@ func TestCSSHasNestedHasIsRejected(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.T) {
 	cases := []struct {
@@ -17845,7 +18071,6 @@ func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.
 		})
 	}
 }
-
 
 // TestCSSHasDetectionIgnoresCommentContents verifies pseudo-like text inside
 // CSS comments cannot be mistaken for nested :has() tokens.
@@ -17890,7 +18115,6 @@ func TestCSSHasDetectionIgnoresCommentContents(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeSelectorCommentBoundaries verifies comments are removed
 // around attribute tokens without changing comment-like quoted string data.
 func TestCSSAttributeSelectorCommentBoundaries(t *testing.T) {
@@ -17927,7 +18151,6 @@ func TestCSSAttributeSelectorCommentBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeCommentEscapeAndMalformedRecovery verifies escaped comment
 // delimiters remain identifier data and unterminated comments fail closed.
 func TestCSSAttributeCommentEscapeAndMalformedRecovery(t *testing.T) {
@@ -17952,7 +18175,6 @@ func TestCSSAttributeCommentEscapeAndMalformedRecovery(t *testing.T) {
 		}
 	})
 }
-
 
 // TestCSSFunctionalPseudoCommentBoundaries verifies comments inside nth and
 // language pseudo arguments do not alter their tokenization or selector match.
@@ -18006,7 +18228,6 @@ func TestCSSFunctionalPseudoCommentBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalSelectorListCommentBoundaries verifies comments cannot
 // create selector-list branches inside :is(), :where(), or :not().
 func TestCSSFunctionalSelectorListCommentBoundaries(t *testing.T) {
@@ -18051,15 +18272,14 @@ func TestCSSFunctionalSelectorListCommentBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalSelectorSpecificityWithComments verifies comments do not
 // alter functional pseudo-class specificity or their matching semantics.
 func TestCSSFunctionalSelectorSpecificityWithComments(t *testing.T) {
 	cases := []struct {
-		name       string
-		selector   string
-		attrs      []xhtml.Attribute
-		want       cssSpecificity
+		name     string
+		selector string
+		attrs    []xhtml.Attribute
+		want     cssSpecificity
 	}{
 		{
 			name:     "is keeps maximum argument specificity",
@@ -18100,7 +18320,6 @@ func TestCSSFunctionalSelectorSpecificityWithComments(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasCommentForgivingRecovery verifies comment contents cannot split
 // relative branches and unterminated comments cannot leave partial selectors.
 func TestCSSHasCommentForgivingRecovery(t *testing.T) {
@@ -18126,7 +18345,6 @@ func TestCSSHasCommentForgivingRecovery(t *testing.T) {
 		}
 	})
 }
-
 
 // TestCSSAttributeNamespaceCommentBoundaries verifies comments adjacent to
 // namespace separators preserve named, escaped, wildcard, and empty namespaces.
@@ -18169,7 +18387,6 @@ func TestCSSAttributeNamespaceCommentBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalNamespaceCommentSpecificity verifies comment-bearing
 // namespace selectors retain specificity through nested functional pseudos.
 func TestCSSFunctionalNamespaceCommentSpecificity(t *testing.T) {
@@ -18199,15 +18416,14 @@ func TestCSSFunctionalNamespaceCommentSpecificity(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeNamespaceNameNormalizationWithComments verifies comment
 // boundaries and escaped local names preserve namespace-specific case rules.
 func TestCSSAttributeNamespaceNameNormalizationWithComments(t *testing.T) {
 	svg := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "use",
+		Type:      xhtml.ElementNode,
+		Data:      "use",
 		Namespace: "urn:svg",
-		Attr: []xhtml.Attribute{{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"}},
+		Attr:      []xhtml.Attribute{{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"}},
 	}
 	html := &xhtml.Node{
 		Type: xhtml.ElementNode,
@@ -18239,7 +18455,6 @@ func TestCSSAttributeNamespaceNameNormalizationWithComments(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSAttributeValueEscapesAndMatchingFlags verifies CSS string escapes
 // decode correctly while comment-like text remains literal under i and s.
@@ -18289,7 +18504,6 @@ func TestCSSAttributeValueEscapesAndMatchingFlags(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSAttributeUnicodeCaseMatching verifies the i flag folds ASCII only
 // and preserves non-ASCII distinctions, including escaped Unicode values.
@@ -18350,7 +18564,6 @@ func TestCSSAttributeUnicodeCaseMatching(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeOperatorsWithUnicodeValues verifies all attribute matching
 // operators preserve Unicode distinctions while applying ASCII-only i folding.
 func TestCSSAttributeOperatorsWithUnicodeValues(t *testing.T) {
@@ -18391,7 +18604,6 @@ func TestCSSAttributeOperatorsWithUnicodeValues(t *testing.T) {
 	}
 }
 
-
 // TestCSSInvalidAttributeSelectorRecovery verifies malformed attribute
 // selectors are rejected without suppressing valid sibling selectors/rules.
 func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
@@ -18411,7 +18623,7 @@ func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
 	t.Run("invalid rule is skipped and later valid rule survives", func(t *testing.T) {
 		rules := parseCSS(
 			`[data-state="ready" bogus] { color: red; }`+
-					`#target { color: blue; }`,
+				`#target { color: blue; }`,
 			0,
 		)
 		if len(rules) != 1 || len(rules[0].selectors) != 1 {
@@ -18449,14 +18661,13 @@ func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
 	})
 }
 
-
 // TestCSSHasInvalidAttributeBranchRecovery verifies malformed attribute
 // branches are discarded while valid relative siblings and later rules survive.
 func TestCSSHasInvalidAttributeBranchRejectsWholeSelector(t *testing.T) {
 	rules := parseCSS(
 		`section:has(> [data-state="ready" bogus], > .target) { color: red; }`+
-				`section:has(> [data-state="ready" bogus]) { color: green; }`+
-					`#after { color: blue; }`,
+			`section:has(> [data-state="ready" bogus]) { color: green; }`+
+			`#after { color: blue; }`,
 		0,
 	)
 	if len(rules) != 1 {
@@ -18466,7 +18677,6 @@ func TestCSSHasInvalidAttributeBranchRejectsWholeSelector(t *testing.T) {
 		t.Errorf("following valid rule selector = %q, want #after", rules[0].selectors[0].parts[0])
 	}
 }
-
 
 func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
 	t.Run("escaped name and quoted value", func(t *testing.T) {
@@ -18516,7 +18726,6 @@ func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
 	})
 }
 
-
 // TestCSSAttributeOperatorRoundTrip verifies operator and flag semantics
 // remain stable after canonical selector serialization and reparsing.
 func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
@@ -18565,7 +18774,6 @@ func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSAttributeSelectorSpecificityMatrix verifies all attribute operators,
 // flags, and namespace prefixes contribute one class-level component only.
@@ -18673,7 +18881,6 @@ func TestCSSNestedAttributeSelectorSpecificity(t *testing.T) {
 	}
 }
 
-
 // TestCSSNestedAttributeSpecificity verifies attribute specificity composes
 // through functional pseudo-classes, nth-child filters, and :has() branches.
 func TestCSSNestedAttributeSpecificity(t *testing.T) {
@@ -18747,7 +18954,6 @@ func TestCSSNestedAttributeSpecificity(t *testing.T) {
 	}
 }
 
-
 // TestCSSNestedAttributeSelectorSpecificityRoundTrip verifies nested
 // attribute-selector specificity and matching survive canonical serialization.
 func TestCSSNestedAttributeSelectorSpecificityRoundTrip(t *testing.T) {
@@ -18764,10 +18970,10 @@ func TestCSSNestedAttributeSelectorSpecificityRoundTrip(t *testing.T) {
 	parent.AppendChild(child)
 
 	cases := []struct {
-		name     string
-		selector string
-		node     *xhtml.Node
-		want     cssSpecificity
+		name      string
+		selector  string
+		node      *xhtml.Node
+		want      cssSpecificity
 		wantMatch bool
 	}{
 		{
@@ -18834,7 +19040,6 @@ func TestCSSNestedAttributeSelectorSpecificityRoundTrip(t *testing.T) {
 	}
 }
 
-
 // TestCSSCompoundAttributeSelectorSpecificity verifies attribute specificity
 // adds exactly one class component to other compound-selector components.
 func TestCSSCompoundAttributeSelectorSpecificity(t *testing.T) {
@@ -18861,7 +19066,6 @@ func TestCSSCompoundAttributeSelectorSpecificity(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSCompoundAttributeSpecificity verifies attribute specificity adds
 // exactly once alongside IDs, classes, and type selectors.
@@ -18897,7 +19101,6 @@ func TestCSSCompoundAttributeSpecificity(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSAttributeSpecificityCascadeAndSourceOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -18936,7 +19139,6 @@ func TestCSSAttributeSpecificityCascadeAndSourceOrder(t *testing.T) {
 	}
 }
 
-
 func TestCSSAttributeSpecificityDoesNotOverrideImportance(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#target { text-decoration-color: blue; }
@@ -18955,7 +19157,6 @@ func TestCSSAttributeSpecificityDoesNotOverrideImportance(t *testing.T) {
 		t.Errorf("important attribute declaration must beat a normal ID declaration; got %q, want red", got)
 	}
 }
-
 
 // TestCSSAttributeSpecificityCascadeOrdering verifies ID > attribute > type,
 // equal-specificity source order, and importance precedence independently.
@@ -18980,18 +19181,17 @@ func TestCSSAttributeSpecificityCascadeOrdering(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"color": "red",
+		"color":            "red",
 		"background-color": "blue",
-		"border-color": "blue",
-		"outline-color": "blue",
-		"font-weight": "bold",
+		"border-color":     "blue",
+		"outline-color":    "blue",
+		"font-weight":      "bold",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present %v), want %q", property, got, ok, want)
 		}
 	}
 }
-
 
 // TestCSSFunctionalAttributeSpecificityCascade verifies :is(), :not(),
 // :where(), and :has() attribute specificity participates in cascade ordering.
@@ -19017,9 +19217,9 @@ func TestCSSFunctionalAttributeSpecificityCascade(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"color": "red",
+		"color":            "red",
 		"background-color": "red",
-		"border-color": "blue",
+		"border-color":     "blue",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("target %s = %q (present %v), want %q", property, got, ok, want)
@@ -19033,7 +19233,6 @@ func TestCSSFunctionalAttributeSpecificityCascade(t *testing.T) {
 		t.Errorf("parent outline-color = %q (present %v), want blue", got, ok)
 	}
 }
-
 
 // TestCSSAttributeNamespaceAndEscapedNameMatching verifies namespace prefixes
 // and escaped attribute names resolve consistently during selector matching.
@@ -19066,11 +19265,11 @@ func TestCSSAttributeNamespaceAndEscapedNameMatching(t *testing.T) {
 	}
 
 	cases := []struct {
-		name      string
-		node      *xhtml.Node
-		selector  string
+		name       string
+		node       *xhtml.Node
+		selector   string
 		namespaces map[string]string
-		want      bool
+		want       bool
 	}{
 		{name: "escaped hyphenated HTML attribute", node: html, selector: `[data\2d state="ready"]`, want: true},
 		{name: "HTML attribute name is ASCII case insensitive", node: html, selector: `[data-state="ready"]`, want: true},
@@ -19094,13 +19293,12 @@ func TestCSSAttributeNamespaceAndEscapedNameMatching(t *testing.T) {
 	}
 }
 
-
 // TestCSSNamespacedAttributeCascade verifies namespaced and escaped attribute
 // selectors retain matching and specificity in the cascade.
 func TestCSSNamespacedAttributeCascade(t *testing.T) {
 	node := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "use",
+		Type:      xhtml.ElementNode,
+		Data:      "use",
 		Namespace: "urn:svg",
 		Attr: []xhtml.Attribute{
 			{Key: "id", Val: "target"},
@@ -19122,9 +19320,9 @@ func TestCSSNamespacedAttributeCascade(t *testing.T) {
 	}
 	style := computeNodeStyle(node, rules)
 	for property, want := range map[string]string{
-		"color": "blue",
+		"color":            "blue",
 		"background-color": "green",
-		"border-color": "purple",
+		"border-color":     "purple",
 	} {
 		if got := style[property]; got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
@@ -19135,7 +19333,6 @@ func TestCSSNamespacedAttributeCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeCaseCascadeAcrossNamespaces verifies HTML attribute names
 // match case-insensitively while SVG/MathML names remain case-sensitive.
 func TestCSSAttributeCaseCascadeAcrossNamespaces(t *testing.T) {
@@ -19145,16 +19342,16 @@ func TestCSSAttributeCaseCascadeAcrossNamespaces(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "DATA-STATE", Val: "active"}},
 	}
 	svg := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "svg",
+		Type:      xhtml.ElementNode,
+		Data:      "svg",
 		Namespace: "svg",
-		Attr: []xhtml.Attribute{{Key: "viewBox", Val: "0 0 10 10"}},
+		Attr:      []xhtml.Attribute{{Key: "viewBox", Val: "0 0 10 10"}},
 	}
 	math := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "mi",
+		Type:      xhtml.ElementNode,
+		Data:      "mi",
 		Namespace: "math",
-		Attr: []xhtml.Attribute{{Key: "definitionURL", Val: "urn:example"}},
+		Attr:      []xhtml.Attribute{{Key: "definitionURL", Val: "urn:example"}},
 	}
 	rules := parseCSS(
 		`[data-state] { color: red; }`+
@@ -19187,7 +19384,6 @@ func TestCSSAttributeCaseCascadeAcrossNamespaces(t *testing.T) {
 		t.Errorf("MathML case-sensitive cascade border-color = %q, want green", got)
 	}
 }
-
 
 // TestCSSHTMLAndForeignAttributeCaseCascade verifies HTML attribute names
 // match ASCII-case-insensitively while SVG/MathML attribute names remain
@@ -19255,7 +19451,6 @@ func TestCSSHTMLAndForeignAttributeCaseCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSWildcardAndEmptyAttributeNamespaceCascade verifies wildcard,
 // empty, and named namespaces match the correct attributes and cascade.
 func TestCSSWildcardAndEmptyAttributeNamespaceCascade(t *testing.T) {
@@ -19304,17 +19499,16 @@ func TestCSSWildcardAndEmptyAttributeNamespaceCascade(t *testing.T) {
 	}
 	style := computeNodeStyle(node, rules)
 	for property, want := range map[string]string{
-		"color": "red",
+		"color":            "red",
 		"background-color": "blue",
-		"border-color": "blue",
-		"outline-color": "purple",
+		"border-color":     "blue",
+		"outline-color":    "purple",
 	} {
 		if got := style[property]; got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
 		}
 	}
 }
-
 
 func TestCSSNamespacedAttributeValueOperators(t *testing.T) {
 	node := &xhtml.Node{
@@ -19355,21 +19549,20 @@ func TestCSSNamespacedAttributeValueOperators(t *testing.T) {
 	}
 	style := computeNodeStyle(node, rules)
 	for property, want := range map[string]string{
-		"color":                  "red",
-		"background-color":       "red",
-		"border-color":            "red",
-		"outline-color":           "red",
-		"text-decoration-color":   "red",
-		"text-decoration-line":    "underline",
-		"font-style":              "italic",
-		"font-weight":             "bold",
+		"color":                 "red",
+		"background-color":      "red",
+		"border-color":          "red",
+		"outline-color":         "red",
+		"text-decoration-color": "red",
+		"text-decoration-line":  "underline",
+		"font-style":            "italic",
+		"font-weight":           "bold",
 	} {
 		if got := style[property]; got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
 		}
 	}
 }
-
 
 // TestCSSNamespacedAttributeOperators verifies attribute operators inspect
 // only the namespace selected by named, wildcard, or empty namespace prefixes.
@@ -19408,7 +19601,6 @@ func TestCSSNamespacedAttributeOperators(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSAttributeValueFlagsWithNamespaces(t *testing.T) {
 	svgNode := &xhtml.Node{
@@ -19474,20 +19666,19 @@ func TestCSSAttributeValueFlagsWithNamespaces(t *testing.T) {
 	}
 	style := computeNodeStyle(svgNode, rules)
 	for property, want := range map[string]string{
-		"color": "red",
-		"background-color": "red",
-		"border-color": "red",
-		"outline-color": "red",
+		"color":                 "red",
+		"background-color":      "red",
+		"border-color":          "red",
+		"outline-color":         "red",
 		"text-decoration-color": "red",
-		"column-rule-color": "red",
-		"opacity": "0.5",
+		"column-rule-color":     "red",
+		"opacity":               "0.5",
 	} {
 		if got := style[property]; got != want {
 			t.Errorf("%s = %q, want %q", property, got, want)
 		}
 	}
 }
-
 
 // TestCSSPrefixedAttributeNamespaceDistinguishesLiteralColon verifies XML
 // namespace-qualified attributes remain distinct from unqualified colon names.
@@ -19518,7 +19709,6 @@ func TestCSSPrefixedAttributeNamespaceDistinguishesLiteralColon(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSPrefixedXMLAttributesAndLiteralColons(t *testing.T) {
 	const xmlURI = "http://www.w3.org/XML/1998/namespace"
@@ -19587,7 +19777,6 @@ func TestCSSPrefixedXMLAttributesAndLiteralColons(t *testing.T) {
 	}
 }
 
-
 func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
 	htmlNode := &xhtml.Node{
 		Type: xhtml.ElementNode,
@@ -19602,10 +19791,10 @@ func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
 		},
 	}
 	svgNode := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "g",
+		Type:      xhtml.ElementNode,
+		Data:      "g",
 		Namespace: "svg",
-		Attr: []xhtml.Attribute{{Key: "dir", Val: "rtl"}},
+		Attr:      []xhtml.Attribute{{Key: "dir", Val: "rtl"}},
 	}
 	rules := parseCSS(
 		`[dir="RTL"] { color: red; }`+
@@ -19639,13 +19828,13 @@ func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
 	}
 	htmlStyle := computeNodeStyle(htmlNode, rules)
 	for property, want := range map[string]string{
-		"color": "red",
-		"background-color": "green",
-		"border-color": "red",
-		"outline-color": "red",
+		"color":                 "red",
+		"background-color":      "green",
+		"border-color":          "red",
+		"outline-color":         "red",
 		"text-decoration-color": "red",
-		"column-rule-color": "red",
-		"font-weight": "bold",
+		"column-rule-color":     "red",
+		"font-weight":           "bold",
 	} {
 		if got := htmlStyle[property]; got != want {
 			t.Errorf("HTML %s = %q, want %q", property, got, want)
@@ -19660,21 +19849,20 @@ func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeSelectorSyntaxValidation verifies malformed attribute
 // selectors fail closed while valid values, escapes, and flags remain accepted.
 func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
 	invalid := []string{
 		`[data-state=]`,
-			`[data-state~=]`,
-			`[data-state^]`,
-			`[data-state="ready" x]`,
-			`[data-state="ready" ii]`,
-			`[data-state="ready" i s]`,
-			`[data-state="ready" i junk]`,
-			`[data-state="unterminated]`,
-			`[data-state="trailing\\]`,
-			`[data\]`,
+		`[data-state~=]`,
+		`[data-state^]`,
+		`[data-state="ready" x]`,
+		`[data-state="ready" ii]`,
+		`[data-state="ready" i s]`,
+		`[data-state="ready" i junk]`,
+		`[data-state="unterminated]`,
+		`[data-state="trailing\\]`,
+		`[data\]`,
 	}
 	for _, source := range invalid {
 		if got := parseSelectorList(source); len(got) != 0 {
@@ -19683,11 +19871,11 @@ func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
 	}
 
 	valid := []string{
-			`[data-state="ready"]`,
-				`[data-state=ready]`,
-				`[data-state="ready" I]`,
-				`[data\2d state=ready]`,
-				`[xml\:lang="en"]`,
+		`[data-state="ready"]`,
+		`[data-state=ready]`,
+		`[data-state="ready" I]`,
+		`[data\2d state=ready]`,
+		`[xml\:lang="en"]`,
 	}
 	for _, source := range valid {
 		if got := parseSelectorList(source); len(got) != 1 {
@@ -19712,7 +19900,6 @@ func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
 		}
 	})
 }
-
 
 func TestCSSWhereInvalidAttributeBranchRecovery(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
@@ -19739,7 +19926,6 @@ func TestCSSWhereInvalidAttributeBranchRecovery(t *testing.T) {
 		t.Errorf("following valid rule selector = %q, want #after", rules[1].selectors[0].parts[0])
 	}
 }
-
 
 func TestCSSAttributeCommentOperatorAndQuotedValueBoundaries(t *testing.T) {
 	node := &xhtml.Node{
@@ -19780,7 +19966,6 @@ func TestCSSAttributeCommentOperatorAndQuotedValueBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeCommentEscapeInteraction verifies comment stripping does
 // not corrupt escaped names or turn malformed attribute tokens into valid ones.
 func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
@@ -19795,8 +19980,8 @@ func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
 	}
 	valid := []string{
 		`[xml\:lang/**/="fr"]`,
-			`[data-state/**/=ready]`,
-				`[data-note="literal /* :has(.fake) */ value" /**/i]`,
+		`[data-state/**/=ready]`,
+		`[data-note="literal /* :has(.fake) */ value" /**/i]`,
 	}
 	for _, source := range valid {
 		selectors := parseSelectorList(source)
@@ -19809,9 +19994,9 @@ func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
 		}
 	}
 	invalid := []string{
-				`[data-state/**/==ready]`,
-					`[data-state/**/="ready" bogus]`,
-					`[data-state=ready\]`,
+		`[data-state/**/==ready]`,
+		`[data-state/**/="ready" bogus]`,
+		`[data-state=ready\]`,
 	}
 	for _, source := range invalid {
 		if got := parseSelectorList(source); len(got) != 0 {
@@ -19819,7 +20004,6 @@ func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSAttributeNamespaceRoundTripMatrix verifies named, wildcard, empty,
 // and literal-colon selectors preserve matching and cascade after serialization.
@@ -19837,10 +20021,10 @@ func TestCSSAttributeNamespaceRoundTripMatrix(t *testing.T) {
 	}
 	source := namespacePrelude +
 		`[xlink|href="shape linked" i] { color: red; }` +
-			`[*|href="plain value"] { background-color: blue; }` +
-				`[|href="plain value"] { border-color: green; }` +
-				`[xml\:lang="fr"] { outline-color: purple; }` +
-					`[xlink/**/|href="shape linked" i] { text-decoration-color: orange; }`
+		`[*|href="plain value"] { background-color: blue; }` +
+		`[|href="plain value"] { border-color: green; }` +
+		`[xml\:lang="fr"] { outline-color: purple; }` +
+		`[xlink/**/|href="shape linked" i] { text-decoration-color: orange; }`
 	rules := parseCSS(source, 0)
 	if len(rules) != 5 {
 		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
@@ -19874,7 +20058,6 @@ func TestCSSAttributeNamespaceRoundTripMatrix(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade verifies
 // namespace bindings survive serialization inside functional and nth-child selectors.
 func TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade(t *testing.T) {
@@ -19893,35 +20076,35 @@ func TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade(t *testing.T) 
 	parent.AppendChild(sibling)
 
 	cases := []struct {
-		name      string
-		selector  string
-		node      *xhtml.Node
-		property  string
-		value     string
-		wantSpec  cssSpecificity
+		name     string
+		selector string
+		node     *xhtml.Node
+		property string
+		value    string
+		wantSpec cssSpecificity
 	}{
 		{
-			name: "is namespace branch",
+			name:     "is namespace branch",
 			selector: `:is([xlink|href="#shape"], [|href="#plain"])`,
-			node: child, property: "color", value: "red",
+			node:     child, property: "color", value: "red",
 			wantSpec: cssSpecificity{classes: 1},
 		},
 		{
-			name: "where namespace branch",
+			name:     "where namespace branch",
 			selector: `:where([xlink|href="#shape"])`,
-			node: child, property: "background-color", value: "blue",
+			node:     child, property: "background-color", value: "blue",
 			wantSpec: cssSpecificity{},
 		},
 		{
-			name: "has nested namespace branch",
+			name:     "has nested namespace branch",
 			selector: `section:has(> :is([xlink|href="#shape"]))`,
-			node: parent, property: "border-color", value: "green",
+			node:     parent, property: "border-color", value: "green",
 			wantSpec: cssSpecificity{classes: 1, types: 1},
 		},
 		{
-			name: "nth-child of namespace filter",
+			name:     "nth-child of namespace filter",
 			selector: `li:nth-child(1 of [xlink|href="#shape"])`,
-			node: child, property: "outline-color", value: "purple",
+			node:     child, property: "outline-color", value: "purple",
 			wantSpec: cssSpecificity{classes: 2, types: 1},
 		},
 	}
@@ -19962,7 +20145,6 @@ func TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade(t *testing.T) 
 	}
 }
 
-
 func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -19997,7 +20179,7 @@ func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
 				t.Fatalf("original selector %q did not match value %q", tc.selector, tc.value)
 			}
 			serialized := serializeCSSSelectorList(original[0].selectors)
-			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
 			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
 				t.Fatalf("round-trip selector %q did not parse", serialized)
 			}
@@ -20017,7 +20199,6 @@ func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
 	}
 }
 
-
 // TestCSSFunctionalAttributeSelectorRoundTrip verifies nested functional
 // selectors preserve attribute matching, specificity, and cascade after serialization.
 func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
@@ -20028,7 +20209,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 		child    *xhtml.Node
 	}{
 		{
-			name: "is with namespaced attribute",
+			name:     "is with namespaced attribute",
 			selector: `section:has(> svg|use:is([xlink/**/|href="#shape"] /* , #fake */, #target))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20036,7 +20217,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "not with namespaced attribute",
+			name:     "not with namespaced attribute",
 			selector: `section:has(> svg|use:not([xlink|href="#missing"], .disabled))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20044,7 +20225,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "where zeroes namespaced attribute",
+			name:     "where zeroes namespaced attribute",
 			selector: `section:has(> svg|use:where([xlink|href="#shape"], #target))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20052,7 +20233,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "nth child of namespaced attribute",
+			name:     "nth child of namespaced attribute",
 			selector: `section:has(> li:nth-child(1 of [xlink|href="#shape"]))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "li",
@@ -20060,7 +20241,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "has relative namespaced attribute",
+			name:     "has relative namespaced attribute",
 			selector: `section:has(> svg|use[xlink|href="#shape"])`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20091,7 +20272,6 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceAliasFunctionalRoundTripCascade(t *testing.T) {
 	const prelude = `@namespace a "urn:shared"; @namespace b "urn:shared";`
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
@@ -20111,27 +20291,27 @@ func TestCSSNamespaceAliasFunctionalRoundTripCascade(t *testing.T) {
 		wantSpec cssSpecificity
 	}{
 		{
-			name: "is aliases with nested where",
+			name:     "is aliases with nested where",
 			selector: `:is([a|href="#shape"], :where([b|href="#shape"]))`,
-			node: child, property: "color", value: "red",
+			node:     child, property: "color", value: "red",
 			wantSpec: cssSpecificity{classes: 1},
 		},
 		{
-			name: "not mixed aliases",
+			name:     "not mixed aliases",
 			selector: `:not([a|href="#missing"], :is([b|href="#other"]))`,
-			node: child, property: "background-color", value: "blue",
+			node:     child, property: "background-color", value: "blue",
 			wantSpec: cssSpecificity{classes: 1},
 		},
 		{
-			name: "has nested alias selector",
+			name:     "has nested alias selector",
 			selector: `section:has(> :is([a|href="#shape"], [b|href="#other"]))`,
-			node: parent, property: "border-color", value: "green",
+			node:     parent, property: "border-color", value: "green",
 			wantSpec: cssSpecificity{classes: 1, types: 1},
 		},
 		{
-			name: "nth child filter aliases",
+			name:     "nth child filter aliases",
 			selector: `li:nth-child(1 of :is([a|href="#shape"], [b|href="#other"]))`,
-			node: child, property: "outline-color", value: "purple",
+			node:     child, property: "outline-color", value: "purple",
 			wantSpec: cssSpecificity{classes: 2, types: 1},
 		},
 	}
@@ -20171,7 +20351,6 @@ func TestCSSNamespaceAliasFunctionalRoundTripCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeNamespaceAliasRoundTrip verifies different prefixes bound
 // to one URI remain equivalent through nested selector serialization.
 func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
@@ -20182,7 +20361,7 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 		child    *xhtml.Node
 	}{
 		{
-			name: "is accepts either namespace alias",
+			name:     "is accepts either namespace alias",
 			selector: `section:has(> svg|use:is([xlink|href="#shape"], [alt|href="#other"]))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20190,7 +20369,7 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "not uses alternate namespace alias",
+			name:     "not uses alternate namespace alias",
 			selector: `section:has(> svg|use:not([alt|href="#missing"], .disabled))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20198,7 +20377,7 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "nth child uses alternate namespace alias",
+			name:     "nth child uses alternate namespace alias",
 			selector: `section:has(> li:nth-child(1 of [alt|href="#shape"]))`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "li",
@@ -20206,7 +20385,7 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 			},
 		},
 		{
-			name: "escaped local name keeps alias binding",
+			name:     "escaped local name keeps alias binding",
 			selector: `section:has(> svg|use[alt|view\42 ox="0 0 10 10"])`,
 			child: &xhtml.Node{
 				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
@@ -20236,7 +20415,6 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSAttributeNamePunctuationRoundTrip verifies canonical encoding
 // escapes digits and punctuation that are invalid in CSS identifier positions.
@@ -20286,7 +20464,6 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSAttributeValueStringRoundTrip verifies quoted CSS attribute values
 // preserve quotes, backslashes, line escapes, replacement characters, and Unicode.
@@ -20351,7 +20528,6 @@ func TestCSSAttributeValueStringRoundTrip(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeSelectorListDelimiterRoundTrip verifies escaped commas in
 // attribute names and commas/parentheses in quoted values survive nested lists.
 func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
@@ -20398,7 +20574,7 @@ func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
 	parent.AppendChild(node)
 	for _, selector := range []string{
 		`section:has(> :is([data\2c part="value, (x) :is(.y)"], .fallback))`,
-			`section:has(> :not([data\2c part="other, (x)"], .disabled))`,
+		`section:has(> :not([data\2c part="other, (x)"], .disabled))`,
 	} {
 		rules := parseCSS(selector+` { color: red; }`, 0)
 		if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
@@ -20412,7 +20588,6 @@ func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
@@ -20432,24 +20607,24 @@ func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
 		target   *xhtml.Node
 	}{
 		{
-			name: "is",
+			name:     "is",
 			selector: `:is([data\,part="left,(middle),:is(.literal),right"], .fallback), #outside`,
-			target: child,
+			target:   child,
 		},
 		{
-			name: "not",
+			name:     "not",
 			selector: `:not([data\,part="missing,(value)"], .other), #outside`,
-			target: child,
+			target:   child,
 		},
 		{
-			name: "where",
+			name:     "where",
 			selector: `:where([data\,part="left,(middle),:is(.literal),right"], .fallback), #outside`,
-			target: child,
+			target:   child,
 		},
 		{
-			name: "has",
+			name:     "has",
 			selector: `section:has(> [data\,part="left,(middle),:is(.literal),right"]), #outside`,
-			target: parent,
+			target:   parent,
 		},
 	}
 
@@ -20471,7 +20646,7 @@ func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
 			}
 
 			serialized := serializeCSSSelectorList(original[0].selectors)
-			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
 			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 2 {
 				t.Fatalf("round-trip selector list %q did not preserve two branches", serialized)
 			}
@@ -20490,7 +20665,6 @@ func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSAttributeUnicodeNameRoundTrip(t *testing.T) {
 	node := &xhtml.Node{
@@ -20530,7 +20704,7 @@ func TestCSSAttributeUnicodeNameRoundTrip(t *testing.T) {
 			}
 
 			serialized := serializeCSSSelectorList(original[0].selectors)
-			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
 			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
 				t.Fatalf("round-trip selector %q did not parse", serialized)
 			}
@@ -20547,7 +20721,6 @@ func TestCSSAttributeUnicodeNameRoundTrip(t *testing.T) {
 	}
 }
 
-
 // TestCSSAttributeEscapedDelimiterRoundTrip verifies escaped delimiters in
 // attribute names and quoted values survive canonical serialization.
 func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
@@ -20563,11 +20736,11 @@ func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
 		},
 	}
 	valid := []string{
-			`[data\5d part="bracket"]`,
-				`[data\29 paren="paren"]`,
-					`[data\22 quote="quote"]`,
-						`[data-state="value with \] and \) and \" quote"]`,
-							`[data-path="path\\to\\file"]`,
+		`[data\5d part="bracket"]`,
+		`[data\29 paren="paren"]`,
+		`[data\22 quote="quote"]`,
+		`[data-state="value with \] and \) and \" quote"]`,
+		`[data-path="path\\to\\file"]`,
 	}
 	for _, source := range valid {
 		parsed := parseSelectorList(source)
@@ -20581,15 +20754,14 @@ func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
 		}
 	}
 	for _, source := range []string{
-				`[data-state="trailing\"]`,
-					`[data\]`,
+		`[data-state="trailing\"]`,
+		`[data\]`,
 	} {
 		if parsed := parseSelectorList(source); len(parsed) != 0 {
 			t.Errorf("malformed selector %q returned %d selectors, want 0", source, len(parsed))
 		}
 	}
 }
-
 
 // TestCSSAttributeControlCharacterRoundTrip verifies escaped control code
 // points decode and serialize safely while raw forbidden controls are rejected.
@@ -20604,9 +20776,9 @@ func TestCSSAttributeControlCharacterRoundTrip(t *testing.T) {
 		},
 	}
 	valid := []string{
-				`[data\9 state="tab\9 value"]`,
-					`[data\c state="form\c feed"]`,
-						`[data\1f state="unit\1f separator"]`,
+		`[data\9 state="tab\9 value"]`,
+		`[data\c state="form\c feed"]`,
+		`[data\1f state="unit\1f separator"]`,
 	}
 	for _, source := range valid {
 		parsed := parseSelectorList(source)
@@ -20631,9 +20803,9 @@ func TestCSSAttributeControlCharacterRoundTrip(t *testing.T) {
 		}
 	}
 	for _, source := range []string{
-				`[data-value="raw
+		`[data-value="raw
 newline"]`,
-					"[data\tstate]",
+		"[data\tstate]",
 		"[data-value=\"raw\rreturn\"]",
 		"[data-value=\"raw\fformfeed\"]",
 	} {
@@ -20642,7 +20814,6 @@ newline"]`,
 		}
 	}
 }
-
 
 // TestCSSAttributeInvalidUTF8Handling verifies malformed UTF-8 is rejected
 // safely while valid replacement-rune escapes remain round-trip compatible.
@@ -20672,7 +20843,6 @@ func TestCSSAttributeInvalidUTF8Handling(t *testing.T) {
 		t.Errorf("replacement-rune round-trip selector %q did not match", serialized)
 	}
 }
-
 
 func TestCSSAttributeInvalidUTF8AndReplacementRoundTrip(t *testing.T) {
 	const replacement = "�"
@@ -20716,7 +20886,6 @@ func TestCSSAttributeInvalidUTF8AndReplacementRoundTrip(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSNamespacedUnicodeAttributeRoundTrip(t *testing.T) {
 	const namespaces = `@namespace u "urn:unicode"; @namespace o "urn:other";`
@@ -20768,7 +20937,6 @@ func TestCSSNamespacedUnicodeAttributeRoundTrip(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNamespacedUnicodeAttributeValueRoundTrip(t *testing.T) {
 	const namespaces = `@namespace u "urn:unicode";`
@@ -20823,16 +20991,15 @@ func TestCSSNamespacedUnicodeAttributeValueRoundTrip(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 	const namespaces = `@namespace u "urn:unicode";`
 	cases := []struct {
-		name     string
-		key      string
+		name             string
+		key              string
 		elementNamespace string
-		value    string
-		selector string
-		want     bool
+		value            string
+		selector         string
+		want             bool
 	}{
 		{name: "ASCII value folds with i flag", key: "data-label", value: "alpha", selector: `[u|data-label="ALPHA" i]`, want: true},
 		{name: "ASCII value remains sensitive with s flag", key: "data-label", value: "alpha", selector: `[u|data-label="ALPHA" s]`, want: false},
@@ -20845,10 +21012,10 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			node := &xhtml.Node{
-				Type: xhtml.ElementNode,
-				Data: "div",
+				Type:      xhtml.ElementNode,
+				Data:      "div",
 				Namespace: tc.elementNamespace,
-				Attr: []xhtml.Attribute{{Namespace: "urn:unicode", Key: tc.key, Val: tc.value}},
+				Attr:      []xhtml.Attribute{{Namespace: "urn:unicode", Key: tc.key, Val: tc.value}},
 			}
 			source := namespaces + tc.selector + ` { color: teal; }`
 			original := parseCSS(source, 0)
@@ -20876,7 +21043,6 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
 	const namespaces = `@namespace u "urn:unicode";`
@@ -20926,7 +21092,6 @@ func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
 	}
 }
 
-
 func TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization(t *testing.T) {
 	invalidQuoted := string(append([]byte(`[data-value="`), append([]byte{0xff}, []byte(`"]`)...)...))
 	invalidEscaped := string(append([]byte(`[data-value="\\`), append([]byte{0xff}, []byte(`"]`)...)...))
@@ -20939,7 +21104,6 @@ func TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization(t *testing.T)
 		}
 	}
 }
-
 
 func TestCSSAttributeSelectorCommentTokenBoundaries(t *testing.T) {
 	const namespace = `@namespace xlink "http://www.w3.org/1999/xlink";`
@@ -20983,7 +21147,6 @@ func TestCSSAttributeSelectorCommentTokenBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSFunctionalEscapedIdentifierRoundTrip(t *testing.T) {
 	const className = `:has(x)#[].,>+~/(*)`
@@ -21147,9 +21310,9 @@ func TestCSSNestedForgivingSelectorListsDiscardInvalidFunctionalBranches(t *test
 	}
 
 	cases := []struct {
-		name        string
-		selector    string
-		wantSpec    cssSpecificity
+		name     string
+		selector string
+		wantSpec cssSpecificity
 	}{
 		{
 			name:     "is discards nested invalid not branch",
@@ -21273,7 +21436,6 @@ func TestCSSNthChildNestedForgivingFilterRoundTrip(t *testing.T) {
 	}
 }
 
-
 func TestCSSSelectorSerializationIdempotence(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{
@@ -21379,7 +21541,6 @@ func TestCSSNamespacedCommentSelectorSerializationIdempotence(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthLastChildNestedForgivingFilterRoundTrip(t *testing.T) {
 	invalid := string([]byte{0xff})
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
@@ -21455,7 +21616,6 @@ func TestCSSNthLastChildWhereFilterKeepsZeroSpecificity(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip(t *testing.T) {
 	const namespaces = `@namespace x "urn:xlink";`
 	list := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
@@ -21526,22 +21686,21 @@ func TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceNthChildFunctionalFiltersRoundTrip(t *testing.T) {
 	const namespaces = `@namespace svg "urn:svg"; @namespace math "urn:math"; @namespace xlink "urn:xlink";`
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
 	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
 	mathRect := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "rect",
+		Type:      xhtml.ElementNode,
+		Data:      "rect",
 		Namespace: "urn:math",
-		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#math"}},
+		Attr:      []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#math"}},
 	}
 	svgCircle := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "circle",
+		Type:      xhtml.ElementNode,
+		Data:      "circle",
 		Namespace: "urn:svg",
-		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#svg"}},
+		Attr:      []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#svg"}},
 	}
 	parent.AppendChild(htmlRect)
 	parent.AppendChild(mathRect)
@@ -21553,24 +21712,24 @@ func TestCSSNamespaceNthChildFunctionalFiltersRoundTrip(t *testing.T) {
 		target   *xhtml.Node
 	}{
 		{
-			name: "nth-child is namespace filter",
+			name:     "nth-child is namespace filter",
 			selector: `svg|circle:nth-child(2 of :is([xlink|href="#math"], [xlink|href="#svg"]))`,
-			target: svgCircle,
+			target:   svgCircle,
 		},
 		{
-			name: "nth-child where namespace filter",
+			name:     "nth-child where namespace filter",
 			selector: `svg|circle:nth-child(2 of :where([xlink|href="#math"], [xlink|href="#svg"]))`,
-			target: svgCircle,
+			target:   svgCircle,
 		},
 		{
-			name: "has nested nth-child is namespace filter",
+			name:     "has nested nth-child is namespace filter",
 			selector: `svg|g:has(> svg|circle:nth-child(2 of :is([xlink|href="#math"], [xlink|href="#svg"])))`,
-			target: parent,
+			target:   parent,
 		},
 		{
-			name: "has nested nth-child where namespace filter",
+			name:     "has nested nth-child where namespace filter",
 			selector: `svg|g:has(> svg|circle:nth-child(2 of :where([xlink|href="#math"], [xlink|href="#svg"])))`,
-			target: parent,
+			target:   parent,
 		},
 	}
 
@@ -21615,17 +21774,17 @@ func TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip(t *testing.T) {
 	const namespaces = `@namespace svg "urn:svg"; @namespace xlink "urn:xlink";`
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
 	first := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "rect",
+		Type:      xhtml.ElementNode,
+		Data:      "rect",
 		Namespace: "urn:svg",
-		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#first"}},
+		Attr:      []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#first"}},
 	}
 	middle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
 	last := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "rect",
+		Type:      xhtml.ElementNode,
+		Data:      "rect",
 		Namespace: "urn:svg",
-		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#last"}},
+		Attr:      []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#last"}},
 	}
 	parent.AppendChild(first)
 	parent.AppendChild(middle)
@@ -21638,15 +21797,15 @@ func TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip(t *testing.T) {
 		wantSpec cssSpecificity
 	}{
 		{
-			name: "where namespace filter",
+			name:     "where namespace filter",
 			selector: `svg|rect:nth-last-child(1 of :where([xlink|href]))`,
-			target: last,
+			target:   last,
 			wantSpec: cssSpecificity{classes: 1, types: 1},
 		},
 		{
-			name: "has nested is namespace filter",
+			name:     "has nested is namespace filter",
 			selector: `svg|g:has(> svg|rect:nth-last-child(1 of :is([xlink|href])))`,
-			target: parent,
+			target:   parent,
 			wantSpec: cssSpecificity{classes: 2, types: 2},
 		},
 	}
@@ -21678,7 +21837,6 @@ func TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSNamespaceNthOfTypeSiblingIndex verifies nth-of-type sibling counting
 // uses the expanded element type (namespace plus local name).
@@ -21755,7 +21913,6 @@ func TestCSSNamespaceNthOfTypeSiblingIndex(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthFilterNamespaceCommentRoundTrip(t *testing.T) {
 	const namespaces = `@namespace xlink "urn:xlink";`
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
@@ -21780,19 +21937,19 @@ func TestCSSNthFilterNamespaceCommentRoundTrip(t *testing.T) {
 		target   *xhtml.Node
 	}{
 		{
-			name: "nth-child is filter with separator comment",
+			name:     "nth-child is filter with separator comment",
 			selector: `li:nth-child(2 of :is([xlink/**/|href="#first"], [xlink/**/|href="#last/*literal*/"]))`,
-			target: last,
+			target:   last,
 		},
 		{
-			name: "nth-last-child where filter with separator comment",
+			name:     "nth-last-child where filter with separator comment",
 			selector: `li:nth-last-child(1 of :where([xlink/**/|href="#last/*literal*/"]))`,
-			target: last,
+			target:   last,
 		},
 		{
-			name: "has nested nth-last-child where filter",
+			name:     "has nested nth-last-child where filter",
 			selector: `ul:has(> li:nth-last-child(1 of :where([xlink/**/|href="#last/*literal*/"])))`,
-			target: parent,
+			target:   parent,
 		},
 	}
 
@@ -21824,7 +21981,6 @@ func TestCSSNthFilterNamespaceCommentRoundTrip(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSDefaultAndWildcardNamespaceNthOfType verifies namespace wildcards and
 // default namespace declarations do not change expanded-type sibling indexing.
@@ -21896,7 +22052,6 @@ func TestCSSDefaultAndWildcardNamespaceNthOfType(t *testing.T) {
 	}
 }
 
-
 // TestCSSNoNamespaceNthOfTypeSiblingIndex verifies explicit no-namespace
 // type selectors count only siblings in the empty namespace.
 func TestCSSNoNamespaceNthOfTypeSiblingIndex(t *testing.T) {
@@ -21963,7 +22118,6 @@ func TestCSSNoNamespaceNthOfTypeSiblingIndex(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip(t *testing.T) {
 	list := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
@@ -22035,7 +22189,6 @@ func TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip(t *testing.T) {
 	}
 }
 
-
 // TestCSSNthAnBIntegerBoundaries exercises overflow-safe An+B arithmetic at
 // the minimum signed int offset for forward and reverse structural indices.
 func TestCSSNthAnBIntegerBoundaries(t *testing.T) {
@@ -22049,11 +22202,11 @@ func TestCSSNthAnBIntegerBoundaries(t *testing.T) {
 	parent.AppendChild(last)
 
 	cases := []struct {
-		name       string
-		selector   string
-		target     *xhtml.Node
-		wantMatch  bool
-		wantColor  string
+		name      string
+		selector  string
+		target    *xhtml.Node
+		wantMatch bool
+		wantColor string
 	}{
 		{
 			name:      "minimum offset forward index",
@@ -22114,7 +22267,6 @@ func TestCSSNthAnBIntegerBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestCSSNthAnBSignWhitespaceNormalization covers valid coefficient and
 // offset spellings and verifies serialization preserves their meaning.
 func TestCSSNthAnBSignWhitespaceNormalization(t *testing.T) {
@@ -22129,7 +22281,7 @@ func TestCSSNthAnBSignWhitespaceNormalization(t *testing.T) {
 		name      string
 		formula   string
 		canonical string
-		position int
+		position  int
 	}{
 		{name: "implicit positive coefficient", formula: "n", canonical: "n", position: 2},
 		{name: "explicit positive coefficient", formula: "+n", canonical: "+n", position: 2},
@@ -22170,7 +22322,6 @@ func TestCSSNthAnBSignWhitespaceNormalization(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNormalizeNthArgumentRejectsMalformedAnB(t *testing.T) {
 	invalid := []string{
@@ -22217,7 +22368,6 @@ func TestCSSNormalizeNthArgumentAcceptsValidAnB(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthOfTypeRejectsOfFilterClause(t *testing.T) {
 	for _, name := range []string{"nth-of-type", "nth-last-of-type"} {
 		t.Run(name, func(t *testing.T) {
@@ -22239,10 +22389,10 @@ func TestCSSNthOfTypeRejectsOfFilterClause(t *testing.T) {
 
 func TestCSSNthChildOfClauseTokenBoundariesAndRoundTrip(t *testing.T) {
 	cases := []struct {
-		name       string
-		argument   string
-		want       string
-		valid      bool
+		name     string
+		argument string
+		want     string
+		valid    bool
 	}{
 		{name: "nested filter with quoted of", argument: `2n of :is([data-label="of"], .active)`, want: `2n of :is([data-label="of"], .active)`, valid: true},
 		{name: "comment whitespace around keyword", argument: `2n/**/ of/**/ .active`, want: `2n of .active`, valid: true},
@@ -22300,7 +22450,6 @@ func TestCSSNthChildOfClauseNestedFilterComputedStyleRoundTrip(t *testing.T) {
 		t.Errorf("computed background-color = %q, want lavender", got)
 	}
 }
-
 
 // TestCSSNthOfFiltersIgnoreNonElementSiblings verifies filtered forward and
 // reverse indices count only matching element siblings, not text or comments.
@@ -22364,7 +22513,6 @@ func TestCSSNthOfFiltersIgnoreNonElementSiblings(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthArgumentNormalizationIsIdempotent(t *testing.T) {
 	for _, source := range []string{
 		"odd",
@@ -22421,7 +22569,6 @@ func FuzzCSSNthArgumentNormalizationIdempotence(f *testing.F) {
 		}
 	})
 }
-
 
 func TestCSSNthOfFilterSupportsNestedHasForwardAndReverse(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -22489,7 +22636,6 @@ func TestCSSNthOfFilterSupportsNestedHasForwardAndReverse(t *testing.T) {
 	}
 }
 
-
 func TestCSSNamespaceNestedHasInsideNthOfFilter(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
 	first := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
@@ -22538,7 +22684,6 @@ func TestCSSNamespaceNestedHasInsideNthOfFilter(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -22604,7 +22749,6 @@ func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
 	}
 }
 
-
 func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.target.active { color: red; }
@@ -22648,7 +22792,6 @@ func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 		t.Errorf("nested :has() maximum-branch specificity produced color %q, want blue", got)
 	}
 }
-
 
 func TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -22730,7 +22873,6 @@ func TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings(t *testin
 	}
 }
 
-
 func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	nodes := []*xhtml.Node{
@@ -22746,12 +22888,12 @@ func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 
 	const namespaceRules = `@namespace html "urn:html"; @namespace svg "urn:svg"; @namespace math "urn:math";`
 	cases := []struct {
-		selector     string
-		target       *xhtml.Node
-		wantMatches  []int
-		wantSpec     cssSpecificity
-		property     string
-		value        string
+		selector    string
+		target      *xhtml.Node
+		wantMatches []int
+		wantSpec    cssSpecificity
+		property    string
+		value       string
 	}{
 		{selector: `rect:first-of-type`, target: nodes[0], wantMatches: []int{0, 1, 2}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "color", value: "red"},
 		{selector: `svg|rect:first-of-type`, target: nodes[1], wantMatches: []int{1}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "outline-color", value: "blue"},
@@ -22797,7 +22939,6 @@ func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 	}
 }
 
-
 func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		li { color: black; outline-color: purple; }
@@ -22816,10 +22957,10 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 	}
 
 	cases := []struct {
-		name       string
-		selector   string
-		wantIDs    []string
-		wantSpec   cssSpecificity
+		name     string
+		selector string
+		wantIDs  []string
+		wantSpec cssSpecificity
 	}{
 		{
 			name:     "where zeroes nested has specificity",
@@ -22890,9 +23031,9 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id       string
-		color    string
-		outline  string
+		id      string
+		color   string
+		outline string
 	}{
 		{id: "a", color: "red", outline: "purple"},
 		{id: "b", color: "red", outline: "purple"},
@@ -22913,7 +23054,6 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSRootPseudoFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23002,7 +23142,6 @@ func TestCSSRootPseudoFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 }
 
-
 func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		div:empty { color: red; }
@@ -23021,7 +23160,7 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 
 	cases := []struct {
-		id       string
+		id        string
 		wantEmpty bool
 	}{
 		{id: "empty", wantEmpty: true},
@@ -23058,11 +23197,11 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id              string
-		color           string
-		outline         string
-		background      string
-		borderTopColor  string
+		id             string
+		color          string
+		outline        string
+		background     string
+		borderTopColor string
 	}{
 		{id: "empty", color: "red", outline: "green", background: "transparent", borderTopColor: "blue"},
 		{id: "comment", color: "red", outline: "green", background: "transparent", borderTopColor: "blue"},
@@ -23075,8 +23214,8 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		for property, want := range map[string]string{
-			"color": tc.color,
-			"outline-color": tc.outline,
+			"color":            tc.color,
+			"outline-color":    tc.outline,
 			"background-color": tc.background,
 			"border-top-color": tc.borderTopColor,
 		} {
@@ -23086,7 +23225,6 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23104,7 +23242,7 @@ func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 
 	cases := []struct {
 		selector string
-		wantIDs []string
+		wantIDs  []string
 		wantSpec cssSpecificity
 	}{
 		{selector: `p:is(:lang(en), #never)`, wantIDs: []string{"inherited"}, wantSpec: cssSpecificity{ids: 1, types: 1}},
@@ -23121,10 +23259,14 @@ func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpec)
 		}
 		want := make(map[string]bool, len(tc.wantIDs))
-		for _, id := range tc.wantIDs { want[id] = true }
+		for _, id := range tc.wantIDs {
+			want[id] = true
+		}
 		for _, id := range []string{"inherited", "empty", "french", "xml"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			if got := selector.matches(node); got != want[id] {
 				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want[id])
 			}
@@ -23142,14 +23284,16 @@ func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 
-	for _, tc := range []struct { id, color, outline, background string }{
+	for _, tc := range []struct{ id, color, outline, background string }{
 		{id: "inherited", color: "red", outline: "green", background: "lavender"},
 		{id: "empty", color: "black", outline: "", background: "lavender"},
 		{id: "french", color: "black", outline: "", background: "transparent"},
 		{id: "xml", color: "black", outline: "", background: "lavender"},
 	} {
-		style, err := doc.ComputedStyle("#"+tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for property, want := range map[string]string{"color": tc.color, "outline-color": tc.outline, "background-color": tc.background} {
 			if got, _ := style.Get(property); got != want {
 				t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want)
@@ -23157,7 +23301,6 @@ func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23174,8 +23317,8 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 
 	cases := []struct {
-		selector string
-		wantID string
+		selector        string
+		wantID          string
 		wantSpecificity cssSpecificity
 	}{
 		{selector: `#required:is(:required, :disabled)`, wantID: "required", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
@@ -23193,7 +23336,9 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 		for _, id := range []string{"required", "optional", "disabled"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			want := id == tc.wantID
 			if got := selector.matches(node); got != want {
 				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
@@ -23213,13 +23358,15 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 
-	for _, tc := range []struct { id, color, outline, background string }{
+	for _, tc := range []struct{ id, color, outline, background string }{
 		{id: "required", color: "red", outline: "", background: "lavender"},
 		{id: "optional", color: "black", outline: "green", background: "lavender"},
 		{id: "disabled", color: "red", outline: "green", background: "transparent"},
 	} {
-		style, err := doc.ComputedStyle("#"+tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for property, want := range map[string]string{"color": tc.color, "outline-color": tc.outline, "background-color": tc.background} {
 			if got, _ := style.Get(property); got != want {
 				t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want)
@@ -23227,7 +23374,6 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23240,25 +23386,37 @@ func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
 			<input id="optional">
 		</div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector string; wantID string; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector        string
+		wantID          string
+		wantSpecificity cssSpecificity
+	}{
 		{selector: `#group:has(> input:is(:required, :disabled))`, wantID: "group", wantSpecificity: cssSpecificity{ids: 1, classes: 1, types: 1}},
 		{selector: `input:nth-child(1 of :required, :disabled)`, wantID: "required", wantSpecificity: cssSpecificity{classes: 2, types: 1}},
 		{selector: `input:nth-child(2 of :is(:required, :disabled))`, wantID: "disabled", wantSpecificity: cssSpecificity{classes: 2, types: 1}},
 	}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
 		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
 			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
 		}
 		for _, id := range []string{"group", "required", "disabled", "optional"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			want := id == tc.wantID
-			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23275,13 +23433,20 @@ func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
 	}
 
 	groupStyle, err := doc.ComputedStyle("#group")
-	if err != nil { t.Fatal(err) }
-	if got, _ := groupStyle.Get("color"); got != "red" { t.Errorf("#group color = %q, want red", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := groupStyle.Get("color"); got != "red" {
+		t.Errorf("#group color = %q, want red", got)
+	}
 	disabledStyle, err := doc.ComputedStyle("#disabled")
-	if err != nil { t.Fatal(err) }
-	if got, _ := disabledStyle.Get("outline-color"); got != "green" { t.Errorf("#disabled outline-color = %q, want green", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := disabledStyle.Get("outline-color"); got != "green" {
+		t.Errorf("#disabled outline-color = %q, want green", got)
+	}
 }
-
 
 func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23293,9 +23458,14 @@ func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
 		<input id="out-range" type="number" min="1" max="10" value="11">
 		<input id="empty-required" type="number" required="">
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector, wantID string
+		wantSpecificity  cssSpecificity
+	}{
 		{selector: `#in-range:is(:valid, :in-range)`, wantID: "in-range", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
 		{selector: `#out-range:is(:invalid, :out-of-range)`, wantID: "out-range", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
 		{selector: `#empty-required:where(:invalid)`, wantID: "empty-required", wantSpecificity: cssSpecificity{ids: 1}},
@@ -23303,14 +23473,22 @@ func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
-		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
 		for _, id := range []string{"in-range", "out-range", "empty-required"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			want := id == tc.wantID
-			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23320,23 +23498,31 @@ func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 		for _, id := range []string{"in-range", "out-range", "empty-required"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, id == tc.wantID) }
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, id == tc.wantID)
+			}
 		}
 	}
 
-	for _, tc := range []struct { id string; want map[string]string }{
+	for _, tc := range []struct {
+		id   string
+		want map[string]string
+	}{
 		{id: "in-range", want: map[string]string{"color": "red", "background-color": "lavender"}},
 		{id: "out-range", want: map[string]string{"outline-color": "green"}},
 		{id: "empty-required", want: map[string]string{}},
 	} {
-		style, err := doc.ComputedStyle("#"+tc.id)
-		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
 		for property, want := range tc.want {
-			if got, _ := style.Get(property); got != want { t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want) }
+			if got, _ := style.Get(property); got != want {
+				t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want)
+			}
 		}
 	}
 }
-
 
 func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23358,9 +23544,14 @@ func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.
 		<progress id="indeterminate-progress"></progress>
 		<progress id="determinate-progress" value="0"></progress>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector, wantID string
+		wantSpecificity  cssSpecificity
+	}{
 		{selector: `#checked-box:is(:checked, :default)`, wantID: "checked-box", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
 		{selector: `#default-option:where(:default)`, wantID: "default-option", wantSpecificity: cssSpecificity{ids: 1}},
 		{selector: `#empty-radio-a:not(:checked):indeterminate`, wantID: "empty-radio-a", wantSpecificity: cssSpecificity{ids: 1, classes: 2}},
@@ -23369,15 +23560,25 @@ func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.
 	}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
-		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
 		for _, id := range []string{"checked-box", "unchecked-box", "checked-radio", "other-radio", "empty-radio-a", "empty-radio-b", "default-option", "other-option", "indeterminate-progress", "determinate-progress", "checked-form"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if id == "checked-form" { node = findCSSMatch(doc.root, "form#checked-form") }
-			if node == nil { t.Fatalf("missing fixture %s", id) }
+			if id == "checked-form" {
+				node = findCSSMatch(doc.root, "form#checked-form")
+			}
+			if node == nil {
+				t.Fatalf("missing fixture %s", id)
+			}
 			want := id == tc.wantID
-			if got := selector.matches(node); got != want { t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23387,12 +23588,16 @@ func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.
 		}
 		for _, id := range []string{"checked-box", "unchecked-box", "checked-radio", "other-radio", "empty-radio-a", "empty-radio-b", "default-option", "other-option", "indeterminate-progress", "determinate-progress", "checked-form"} {
 			node := findCSSMatch(doc.root, "#"+id)
-			if id == "checked-form" { node = findCSSMatch(doc.root, "form#checked-form") }
-			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID) }
+			if id == "checked-form" {
+				node = findCSSMatch(doc.root, "form#checked-form")
+			}
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) {
+				t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID)
+			}
 		}
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#checked-box", property: "color", want: "red"},
 		{selector: "#unchecked-box", property: "background-color", want: "lavender"},
 		{selector: "#default-option", property: "outline-color", want: "green"},
@@ -23400,11 +23605,14 @@ func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.
 		{selector: "#checked-form", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 func TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23423,9 +23631,14 @@ func TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade(t *testing.T) {
 		<textarea id="empty-textarea" placeholder="message"></textarea>
 		<textarea id="readonly-textarea" readonly="" placeholder="message"></textarea>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector, wantID string
+		wantSpecificity  cssSpecificity
+	}{
 		{selector: `#editable-empty:is(:read-write, :placeholder-shown)`, wantID: "editable-empty", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
 		{selector: `#readonly-empty:where(:read-only)`, wantID: "readonly-empty", wantSpecificity: cssSpecificity{ids: 1}},
 		{selector: `#filled:not(:placeholder-shown)`, wantID: "filled", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
@@ -23434,15 +23647,25 @@ func TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade(t *testing.T) {
 	ids := []string{"editable-empty", "readonly-empty", "disabled-empty", "filled", "no-placeholder", "empty-textarea", "readonly-textarea", "editable-form"}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
-		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if id == "editable-form" { node = findCSSMatch(doc.root, "form#editable-form") }
-			if node == nil { t.Fatalf("missing fixture %s", id) }
+			if id == "editable-form" {
+				node = findCSSMatch(doc.root, "form#editable-form")
+			}
+			if node == nil {
+				t.Fatalf("missing fixture %s", id)
+			}
 			want := id == tc.wantID
-			if got := selector.matches(node); got != want { t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23452,23 +23675,30 @@ func TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if id == "editable-form" { node = findCSSMatch(doc.root, "form#editable-form") }
-			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID) }
+			if id == "editable-form" {
+				node = findCSSMatch(doc.root, "form#editable-form")
+			}
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) {
+				t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID)
+			}
 		}
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#editable-empty", property: "color", want: "red"},
 		{selector: "#readonly-empty", property: "outline-color", want: "green"},
 		{selector: "#filled", property: "background-color", want: "lavender"},
 		{selector: "#editable-form", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23484,9 +23714,14 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 		</ul>
 		<ul id="single"><li id="only">Only</li></ul>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector, wantID string
+		wantSpecificity  cssSpecificity
+	}{
 		{selector: `li:is(:first-child, :last-child)`, wantID: "first", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `li:where(:only-child)`, wantID: "only", wantSpecificity: cssSpecificity{types: 1}},
 		{selector: `li:not(:first-child)`, wantID: "middle", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
@@ -23495,20 +23730,28 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 	ids := []string{"first", "middle", "last", "only", "multiple", "single"}
 	wantBySelector := map[string]map[string]bool{
 		`li:is(:first-child, :last-child)`: {"first": true, "last": true, "only": true},
-		`li:where(:only-child)`: {"only": true},
-		`li:not(:first-child)`: {"middle": true, "last": true},
-		`ul:has(> li:last-child)`: {"multiple": true, "single": true},
+		`li:where(:only-child)`:            {"only": true},
+		`li:not(:first-child)`:             {"middle": true, "last": true},
+		`ul:has(> li:last-child)`:          {"multiple": true, "single": true},
 	}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
-		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			want := wantBySelector[tc.selector][id]
-			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23518,11 +23761,13 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if got := roundTrip[0].selectors[0].matches(node); got != wantBySelector[tc.selector][id] { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, wantBySelector[tc.selector][id]) }
+			if got := roundTrip[0].selectors[0].matches(node); got != wantBySelector[tc.selector][id] {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, wantBySelector[tc.selector][id])
+			}
 		}
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#first", property: "color", want: "red"},
 		{selector: "#last", property: "color", want: "red"},
 		{selector: "#only", property: "outline-color", want: "green"},
@@ -23531,11 +23776,14 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 		{selector: "#single", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -23551,9 +23799,15 @@ func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 		</div>
 		<div id="single"><p id="single-p">Single</p></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector        string
+		wantIDs         map[string]bool
+		wantSpecificity cssSpecificity
+	}{
 		{selector: `p:is(:first-of-type, :last-of-type)`, wantIDs: map[string]bool{"first-p": true, "last-p": true, "single-p": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `span:where(:only-of-type)`, wantIDs: map[string]bool{"only-span": true}, wantSpecificity: cssSpecificity{types: 1}},
 		{selector: `p:not(:first-of-type)`, wantIDs: map[string]bool{"last-p": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
@@ -23562,14 +23816,22 @@ func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 	ids := []string{"first-p", "only-span", "last-p", "single-p", "mixed", "single"}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
-		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
 		selector := rules[0].selectors[0]
-		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			want := tc.wantIDs[id]
-			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+			if got := selector.matches(node); got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
 		}
 		serialized := serializeCSSSelectorList(rules[0].selectors)
 		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
@@ -23579,11 +23841,13 @@ func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id]) }
+			if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id])
+			}
 		}
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#first-p", property: "color", want: "red"},
 		{selector: "#last-p", property: "color", want: "red"},
 		{selector: "#single-p", property: "color", want: "red"},
@@ -23593,11 +23857,14 @@ func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 		{selector: "#single", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 // TestCSSNthOfFilteredPositionsInsideFunctionalSelectors verifies forward and
 // reverse filtered An+B indices when the nth pseudos are nested in functional
@@ -23615,27 +23882,33 @@ func TestCSSNthOfFilteredPositionsInsideFunctionalSelectors(t *testing.T) {
 		<li id="featured-last" class="featured"></li>
 		<li id="eligible-last" class="eligible"></li>
 	</ul></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector        string
+		wantIDs         map[string]bool
+		wantSpecificity cssSpecificity
+	}{
 		{
-			selector: `li:is(:nth-child(2 of .eligible), :nth-last-child(1 of .featured))`,
-			wantIDs: map[string]bool{"eligible-second": true, "featured-last": true},
+			selector:        `li:is(:nth-child(2 of .eligible), :nth-last-child(1 of .featured))`,
+			wantIDs:         map[string]bool{"eligible-second": true, "featured-last": true},
 			wantSpecificity: cssSpecificity{classes: 2, types: 1},
 		},
 		{
-			selector: `li:where(li:nth-child(odd of .eligible))`,
-			wantIDs: map[string]bool{"eligible-first": true, "eligible-last": true},
+			selector:        `li:where(li:nth-child(odd of .eligible))`,
+			wantIDs:         map[string]bool{"eligible-first": true, "eligible-last": true},
 			wantSpecificity: cssSpecificity{types: 1},
 		},
 		{
-			selector: `li:not(:nth-last-child(1 of .eligible))`,
-			wantIDs: map[string]bool{"eligible-first": true, "skip": true, "eligible-second": true, "featured-last": true},
+			selector:        `li:not(:nth-last-child(1 of .eligible))`,
+			wantIDs:         map[string]bool{"eligible-first": true, "skip": true, "eligible-second": true, "featured-last": true},
 			wantSpecificity: cssSpecificity{classes: 2, types: 1},
 		},
 		{
-			selector: `ul:has(> li:nth-child(2 of :is(.eligible, .featured)))`,
-			wantIDs: map[string]bool{"items": true},
+			selector:        `ul:has(> li:nth-child(2 of :is(.eligible, .featured)))`,
+			wantIDs:         map[string]bool{"items": true},
 			wantSpecificity: cssSpecificity{classes: 2, types: 2},
 		},
 	}
@@ -23643,27 +23916,41 @@ func TestCSSNthOfFilteredPositionsInsideFunctionalSelectors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			rules := parseCSS(tc.selector+` { color: crimson; }`, 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
 			selector := rules[0].selectors[0]
-			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
 				want := tc.wantIDs[id]
-				if got := selector.matches(node); got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+				if got := selector.matches(node); got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
 			roundTrip := parseCSS(serialized+` { color: crimson; }`, 0)
-			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
-			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id]) }
+				if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id])
+				}
 			}
 		})
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#eligible-second", property: "color", want: "crimson"},
 		{selector: "#featured-last", property: "color", want: "crimson"},
 		{selector: "#eligible-first", property: "outline-color", want: "teal"},
@@ -23672,14 +23959,21 @@ func TestCSSNthOfFilteredPositionsInsideFunctionalSelectors(t *testing.T) {
 		{selector: "#items", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 	lastEligible, err := doc.ComputedStyle("#eligible-last")
-	if err != nil { t.Fatal(err) }
-	if got, _ := lastEligible.Get("background-color"); got == "lavender" { t.Errorf("last eligible sibling unexpectedly matched :not(:nth-last-child(1 of .eligible))") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := lastEligible.Get("background-color"); got == "lavender" {
+		t.Errorf("last eligible sibling unexpectedly matched :not(:nth-last-child(1 of .eligible))")
+	}
 }
-
 
 // TestCSSEnabledDisabledFunctionalSelectorsAndCascade verifies form-control
 // disabledness through functional selectors, including fieldset/legend and
@@ -23706,9 +24000,15 @@ func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
 		</form>
 		<svg xmlns="http://www.w3.org/2000/svg"><input id="svg-input" disabled=""/></svg>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector        string
+		wantIDs         map[string]bool
+		wantSpecificity cssSpecificity
+	}{
 		{selector: `input:is(:enabled, :disabled)`, wantIDs: map[string]bool{"first-legend-input": true, "fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `input:where(:disabled)`, wantIDs: map[string]bool{"fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{types: 1}},
 		{selector: `input:not(:disabled)`, wantIDs: map[string]bool{"first-legend-input": true, "svg-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
@@ -23721,26 +24021,40 @@ func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
 			selector := rules[0].selectors[0]
-			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
-				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
 			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
-			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
-			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+				}
 			}
 		})
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#first-legend-input", property: "color", want: "red"},
 		{selector: "#first-legend-input", property: "background-color", want: "lavender"},
 		{selector: "#fieldset-disabled-input", property: "outline-color", want: "green"},
@@ -23751,14 +24065,19 @@ func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
 		{selector: "#enabled-option", property: "text-decoration-line", want: "underline"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
-	if node := findCSSMatch(doc.root, "#svg-input"); node == nil { t.Fatal("SVG input fixture not found") } else if matchesCSSStructuralPseudo(node, "enabled") || matchesCSSStructuralPseudo(node, "disabled") {
+	if node := findCSSMatch(doc.root, "#svg-input"); node == nil {
+		t.Fatal("SVG input fixture not found")
+	} else if matchesCSSStructuralPseudo(node, "enabled") || matchesCSSStructuralPseudo(node, "disabled") {
 		t.Error("SVG element with an input local name unexpectedly matched an HTML form-state pseudo-class")
 	}
 }
-
 
 // TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade verifies
 // inherited contenteditable states, invalid-value inheritance, explicit false
@@ -23778,9 +24097,15 @@ func TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade(t *testing.T
 		</section>
 		<p id="outside">Outside</p>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+	cases := []struct {
+		selector        string
+		wantIDs         map[string]bool
+		wantSpecificity cssSpecificity
+	}{
 		{selector: `[contenteditable]:is(:read-write, :read-only)`, wantIDs: map[string]bool{"editor": true, "invalid": true, "locked": true, "plaintext": true}, wantSpecificity: cssSpecificity{classes: 2}},
 		{selector: `#editor :where(:read-write)`, wantIDs: map[string]bool{"inherited": true, "invalid": true, "invalid-inherited": true, "plaintext": true, "plaintext-child": true}, wantSpecificity: cssSpecificity{ids: 1}},
 		{selector: `#editor :not(:read-write)`, wantIDs: map[string]bool{"locked": true, "locked-child": true}, wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
@@ -23790,26 +24115,40 @@ func TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade(t *testing.T
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
 			selector := rules[0].selectors[0]
-			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
-				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
 			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
-			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
-			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+				}
 			}
 		})
 	}
 
-	for _, tc := range []struct { selector, property, want string }{
+	for _, tc := range []struct{ selector, property, want string }{
 		{selector: "#editor", property: "color", want: "red"},
 		{selector: "#invalid", property: "color", want: "red"},
 		{selector: "#locked", property: "color", want: "red"},
@@ -23821,11 +24160,14 @@ func TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade(t *testing.T
 		{selector: "#editor", property: "border-top-style", want: "solid"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 // TestCSSReadOnlyReadWriteControlBoundaries covers HTML form-control
 // applicability, readonly/disabled boundaries, and inherited editability.
@@ -23850,11 +24192,13 @@ func TestCSSReadOnlyReadWriteControlBoundaries(t *testing.T) {
 		</section>
 		<p id="ordinary">Ordinary</p>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		wantIDs map[string]bool
+		selector        string
+		wantIDs         map[string]bool
 		wantSpecificity cssSpecificity
 	}{
 		{selector: `input:read-write`, wantIDs: map[string]bool{"text-default": true, "number-default": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
@@ -23868,21 +24212,35 @@ func TestCSSReadOnlyReadWriteControlBoundaries(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
 			selector := rules[0].selectors[0]
-			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
-				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
 			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
-			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
-			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+				}
 			}
 		})
 	}
@@ -23896,11 +24254,14 @@ func TestCSSReadOnlyReadWriteControlBoundaries(t *testing.T) {
 		{"#locked-child", "background-color", "lavender"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 // TestCSSPlaceholderShownApplicability covers placeholder visibility for
 // supported HTML text-entry controls and excludes unsupported control states.
@@ -23933,11 +24294,13 @@ func TestCSSPlaceholderShownApplicability(t *testing.T) {
 		</div>
 		<svg xmlns="http://www.w3.org/2000/svg"><input id="svg-input" placeholder="hint"/></svg>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		wantIDs map[string]bool
+		selector        string
+		wantIDs         map[string]bool
 		wantSpecificity cssSpecificity
 	}{
 		{selector: `input:placeholder-shown`, wantIDs: map[string]bool{
@@ -23953,21 +24316,35 @@ func TestCSSPlaceholderShownApplicability(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
 			selector := rules[0].selectors[0]
-			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
-				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
 			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
-			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
-			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+				}
 			}
 		})
 	}
@@ -23979,11 +24356,14 @@ func TestCSSPlaceholderShownApplicability(t *testing.T) {
 		{"#scoped-filled", "background-color", "lavender"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
-		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
 	}
 }
-
 
 // TestCSSCheckedDefaultFunctionalSelectorBoundaries exercises checked/default
 // form states through functional and relative selectors, including SVG lookalikes.
@@ -24012,11 +24392,13 @@ func TestCSSCheckedDefaultFunctionalSelectorBoundaries(t *testing.T) {
 			<input id="svg-checkbox" type="checkbox" checked="checked"/>
 		</svg>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		wantIDs map[string]bool
+		selector        string
+		wantIDs         map[string]bool
 		wantSpecificity cssSpecificity
 	}{
 		{selector: `input:is(:checked, :default)`, wantIDs: map[string]bool{
@@ -24049,7 +24431,9 @@ func TestCSSCheckedDefaultFunctionalSelectorBoundaries(t *testing.T) {
 			}
 			for _, id := range ids {
 				node := findCSSMatch(doc.root, "#"+id)
-				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if node == nil {
+					t.Fatalf("missing fixture #%s", id)
+				}
 				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
 					t.Errorf("matched #%s = %v, want %v", id, got, want)
 				}
@@ -24079,13 +24463,14 @@ func TestCSSCheckedDefaultFunctionalSelectorBoundaries(t *testing.T) {
 		{"#checked-form", "border-color", "blue"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSIndeterminateRadioGroupOwnershipBoundaries verifies that only radios
 // in the same named group, tree root, and form owner affect indeterminacy.
@@ -24119,22 +24504,24 @@ func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
 			<input id="svg-radio" type="radio" name="shared"/>
 		</svg>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	wantIndeterminate := map[string]bool{
-		"first-checked": false,
-		"separate-unchecked": true,
-		"owned-unchecked": false,
-		"owned-checked": false,
-		"unnamed-radio": false,
-		"empty-name-radio": false,
-		"empty-group-a": true,
-		"empty-group-b": true,
+		"first-checked":          false,
+		"separate-unchecked":     true,
+		"owned-unchecked":        false,
+		"owned-checked":          false,
+		"unnamed-radio":          false,
+		"empty-name-radio":       false,
+		"empty-group-a":          true,
+		"empty-group-b":          true,
 		"missing-value-progress": true,
-		"empty-value-progress": false,
-		"zero-value-progress": false,
-		"svg-progress": false,
-		"svg-radio": false,
+		"empty-value-progress":   false,
+		"zero-value-progress":    false,
+		"svg-progress":           false,
+		"svg-radio":              false,
 	}
 	selectorRules := parseCSS(`:indeterminate { color: red; }`, 0)
 	if len(selectorRules) != 1 || len(selectorRules[0].selectors) != 1 {
@@ -24143,31 +24530,33 @@ func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
 	selector := selectorRules[0].selectors[0]
 	for id, want := range wantIndeterminate {
 		node := findCSSMatch(doc.root, "#"+id)
-		if node == nil { t.Fatalf("missing fixture #%s", id) }
+		if node == nil {
+			t.Fatalf("missing fixture #%s", id)
+		}
 		if got := selector.matches(node); got != want {
 			t.Errorf("#%s :indeterminate = %v, want %v", id, got, want)
 		}
 	}
 
 	for _, tc := range []struct {
-		selector string
+		selector        string
 		wantSpecificity cssSpecificity
-		wantIDs map[string]bool
+		wantIDs         map[string]bool
 	}{
 		{
-			selector: `#separate-unchecked:indeterminate`,
+			selector:        `#separate-unchecked:indeterminate`,
 			wantSpecificity: cssSpecificity{ids: 1, classes: 1},
-			wantIDs: map[string]bool{"separate-unchecked": true},
+			wantIDs:         map[string]bool{"separate-unchecked": true},
 		},
 		{
-			selector: `#owned-unchecked:not(:indeterminate)`,
+			selector:        `#owned-unchecked:not(:indeterminate)`,
 			wantSpecificity: cssSpecificity{ids: 1, classes: 1},
-			wantIDs: map[string]bool{"owned-unchecked": true},
+			wantIDs:         map[string]bool{"owned-unchecked": true},
 		},
 		{
-			selector: `progress:is(:indeterminate)`,
+			selector:        `progress:is(:indeterminate)`,
 			wantSpecificity: cssSpecificity{classes: 1, types: 1},
-			wantIDs: map[string]bool{"missing-value-progress": true},
+			wantIDs:         map[string]bool{"missing-value-progress": true},
 		},
 	} {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
@@ -24180,7 +24569,9 @@ func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
 		}
 		for id := range wantIndeterminate {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			if got, want := parsed.matches(node), tc.wantIDs[id]; got != want {
 				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
 			}
@@ -24202,13 +24593,14 @@ func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
 		{"#missing-value-progress", "border-top-color", "blue"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSFilteredNthChildSelectorLists verifies that the optional selector list
 // filters sibling positions before applying the An+B formula.
@@ -24227,26 +24619,28 @@ func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
 			<li id="skip-two" class="other">skip</li>
 		</ul>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		wantIDs map[string]bool
+		selector        string
+		wantIDs         map[string]bool
 		wantSpecificity cssSpecificity
 	}{
 		{
-			selector: `li:nth-child(2n of .eligible, .special)`,
-			wantIDs: map[string]bool{"two": true, "four": true},
+			selector:        `li:nth-child(2n of .eligible, .special)`,
+			wantIDs:         map[string]bool{"two": true, "four": true},
 			wantSpecificity: cssSpecificity{classes: 2, types: 1},
 		},
 		{
-			selector: `li:nth-last-child(2 of .eligible, .special)`,
-			wantIDs: map[string]bool{"three": true},
+			selector:        `li:nth-last-child(2 of .eligible, .special)`,
+			wantIDs:         map[string]bool{"three": true},
 			wantSpecificity: cssSpecificity{classes: 2, types: 1},
 		},
 		{
-			selector: `#four:nth-child(3 of ul > li.eligible)`,
-			wantIDs: map[string]bool{"four": true},
+			selector:        `#four:nth-child(3 of ul > li.eligible)`,
+			wantIDs:         map[string]bool{"four": true},
 			wantSpecificity: cssSpecificity{ids: 1, classes: 2, types: 2},
 		},
 	}
@@ -24262,7 +24656,9 @@ func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
 		}
 		for _, id := range ids {
 			node := findCSSMatch(doc.root, "#"+id)
-			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if node == nil {
+				t.Fatalf("missing fixture #%s", id)
+			}
 			if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
 				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
 			}
@@ -24301,13 +24697,14 @@ func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
 		{"#four", "background-color", "lavender"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSLangAttributePrecedenceAndNearestInheritance verifies that HTML lang
 // takes precedence over xml:lang on the same element regardless of attribute
@@ -24328,11 +24725,13 @@ func TestCSSLangAttributePrecedenceAndNearestInheritance(t *testing.T) {
 		</section>
 		<p id="xml-only" xml:lang="es">XML only</p>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		wantID string
+		selector        string
+		wantID          string
 		wantSpecificity cssSpecificity
 	}{
 		{selector: `#html-first:lang(en)`, wantID: "html-first", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
@@ -24382,13 +24781,14 @@ func TestCSSLangAttributePrecedenceAndNearestInheritance(t *testing.T) {
 		{"#xml-only", "border-top-color", "blue"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSScopeDocumentRoot verifies :scope against the document element and
 // checks its integration with combinators, functional selectors, and cascade.
@@ -24402,7 +24802,9 @@ func TestCSSScopeDocumentRoot(t *testing.T) {
 	</style></head><body id="document-body">
 		<main id="descendant"><p id="nested"></p></main>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	root := findCSSMatch(doc.root, "#document-root")
 	body := findCSSMatch(doc.root, "#document-body")
@@ -24411,9 +24813,9 @@ func TestCSSScopeDocumentRoot(t *testing.T) {
 		t.Fatal("document scope fixture is incomplete")
 	}
 	for _, tc := range []struct {
-		selector string
-		node *xhtml.Node
-		want bool
+		selector    string
+		node        *xhtml.Node
+		want        bool
 		specificity cssSpecificity
 	}{
 		{selector: `:scope`, node: root, want: true, specificity: cssSpecificity{classes: 1}},
@@ -24462,13 +24864,14 @@ func TestCSSScopeDocumentRoot(t *testing.T) {
 		{"#document-body", "outline-color", "green"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSLinkAndAnyLinkStaticApplicability verifies HTML hyperlink detection
 // from href presence without relying on unavailable browsing-history state.
@@ -24493,12 +24896,14 @@ func TestCSSLinkAndAnyLinkStaticApplicability(t *testing.T) {
 			<a id="svg-link" href="/vector"></a>
 		</svg>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	cases := []struct {
-		selector string
-		id string
-		want bool
+		selector    string
+		id          string
+		want        bool
 		specificity cssSpecificity
 	}{
 		{selector: `:link`, id: "anchor", want: true, specificity: cssSpecificity{classes: 1}},
@@ -24519,7 +24924,9 @@ func TestCSSLinkAndAnyLinkStaticApplicability(t *testing.T) {
 			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
 		}
 		node := findCSSMatch(doc.root, "#"+tc.id)
-		if node == nil { t.Fatalf("missing fixture #%s", tc.id) }
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
 		selector := rules[0].selectors[0]
 		if got := selector.matches(node); got != tc.want {
 			t.Errorf("%q matches #%s = %v, want %v", tc.selector, tc.id, got, tc.want)
@@ -24545,13 +24952,14 @@ func TestCSSLinkAndAnyLinkStaticApplicability(t *testing.T) {
 		{"#plain", "background-color", "lavender"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSScopeHasAnchorContext verifies that :scope inside a :has() relative
 // selector refers to the :has() anchor rather than the document element.
@@ -24567,12 +24975,14 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 		<div id="empty-anchor"></div>
 		<div id="neighbor"><span class="child"></span></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, tc := range []struct {
-		selector string
-		id string
-		want bool
+		selector    string
+		id          string
+		want        bool
 		specificity cssSpecificity
 	}{
 		{selector: `#anchor:has(:scope > .child)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
@@ -24583,7 +24993,9 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 		{selector: `#neighbor:has(:scope > .child)`, id: "neighbor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
 	} {
 		node := findCSSMatch(doc.root, "#"+tc.id)
-		if node == nil { t.Fatalf("missing fixture #%s", tc.id) }
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
 		if len(rules) != 1 || len(rules[0].selectors) != 1 {
 			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
@@ -24611,13 +25023,14 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 		{"#neighbor", "border-top-color", "blue"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
-		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
 		if got, _ := style.Get(tc.property); got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
 		}
 	}
 }
-
 
 // TestCSSScopeHasMixedRelativeBranches verifies that a selector list containing
 // both anchor-relative sibling and child branches searches each candidate
@@ -24695,7 +25108,6 @@ func TestCSSScopeHasMixedRelativeBranches(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches verifies that
 // :has() evaluates descendant and general-sibling :scope branches in their
 // respective candidate regions, including later siblings beyond the first.
@@ -24720,7 +25132,7 @@ func TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches(t *testing.T) {
 	}
 	selector := rules[0].selectors[0]
 	for _, tc := range []struct {
-		id string
+		id   string
 		want bool
 	}{
 		{id: "both", want: true},
@@ -24762,7 +25174,6 @@ func TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasAdjacentAndGeneralSiblingScopeBranches verifies that adjacent
 // sibling branches remain restricted to the first element sibling even when
 // a general-sibling branch causes later sibling regions to be traversed.
@@ -24786,7 +25197,7 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 		t.Fatal("adjacent/general-sibling selector did not parse")
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want bool
 	}{
 		{id: "both", want: true},
@@ -24817,7 +25228,6 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSHasRelativeBranchOrderInvariance verifies reordering mixed relative
 // branches does not change matching or maximum-argument specificity.
@@ -24885,7 +25295,7 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 		t.Errorf("#neither unexpectedly received :has() color %q", got)
 	}
 	for _, tc := range []struct {
-		id string
+		id   string
 		want bool
 	}{
 		{id: "child", want: true},
@@ -24904,7 +25314,6 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSHasNestedIsBranchOrderPreservesCascade verifies that reordering the
 // forgiving :is() alternatives nested inside :has() preserves matching,
@@ -24980,7 +25389,6 @@ func TestCSSHasNestedIsBranchOrderPreservesCascade(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade verifies
 // an invalid nested unforgiving alternative is discarded by :is() without
 // invalidating the enclosing :has() branch or changing its surviving specificity.
@@ -25038,7 +25446,6 @@ func TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade(t *tes
 	}
 }
 
-
 // TestCSSNestedUnforgivingHasBoundaryInsideNot verifies an invalid relative
 // selector list nested under :has() invalidates an enclosing unforgiving
 // :not(), without discarding a following valid rule or a separate forgiving
@@ -25067,7 +25474,6 @@ func TestCSSNestedUnforgivingHasBoundaryInsideNot(t *testing.T) {
 		t.Error("following #after rule unexpectedly matched section anchor")
 	}
 }
-
 
 // TestCSSMultiLayerForgivingSelectorRecoveryPreservesSpecificity verifies
 // recovery across :is() -> :where() -> invalid :not() nesting. The invalid
@@ -25122,7 +25528,6 @@ func TestCSSMultiLayerForgivingSelectorRecoveryPreservesSpecificity(t *testing.T
 	}
 }
 
-
 // TestCSSForgivingRecoveryExcludesDiscardedHighSpecificityBranches verifies
 // invalid nested alternatives do not inflate the maximum specificity of an
 // outer forgiving :is(), including after serialization and cascade sorting.
@@ -25168,7 +25573,6 @@ func TestCSSForgivingRecoveryExcludesDiscardedHighSpecificityBranches(t *testing
 		t.Errorf("color = %q, want red; discarded #never specificity must not override .valid.active", got)
 	}
 }
-
 
 // TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder verifies
 // a discarded high-specificity branch cannot affect :is() regardless of its
@@ -25225,7 +25629,6 @@ func TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder(t *tes
 	}
 }
 
-
 // TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum verifies :is() keeps
 // specificity from a valid but non-matching alternative while excluding an
 // invalid nested alternative with a different high-specificity selector.
@@ -25265,7 +25668,6 @@ func TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum(t *testing.T) {
 	}
 }
 
-
 // TestCSSWhereForgivingRecoveryKeepsZeroSpecificity verifies nested forgiving
 // recovery inside :where() never leaks specificity from valid alternatives,
 // including a valid non-matching ID selector.
@@ -25302,7 +25704,6 @@ func TestCSSWhereForgivingRecoveryKeepsZeroSpecificity(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want zero", got)
 	}
 }
-
 
 // TestCSSIsSpecificityRespectsNestedWhereRecovery verifies a nested :where()
 // remains zero-specificity inside an outer forgiving :is(), even when its
@@ -25355,7 +25756,6 @@ func TestCSSIsSpecificityRespectsNestedWhereRecovery(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSHasSpecificityRespectsNestedWhere verifies :has() uses the
 // specificity of its relative selector argument, while a nested :where()
@@ -25417,7 +25817,6 @@ func TestCSSHasSpecificityRespectsNestedWhere(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder verifies
 // invalid high-specificity alternatives discarded by nested :is() never leak
 // into :has() specificity, regardless of their position among valid branches.
@@ -25455,7 +25854,7 @@ func TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder(t *testing
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `div:has(> span:is(` + tc.args + `))`
-			rules := parseCSS(source+ ` { color: blue; }`, 0)
+			rules := parseCSS(source+` { color: blue; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) did not preserve its valid nested :is() alternatives", source)
 			}
@@ -25468,7 +25867,7 @@ func TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder(t *testing
 			}
 
 			serialized := serializeCSSSelectorList(rules[0].selectors)
-			roundTrip := parseCSS(serialized+ ` { color: blue; }`, 0)
+			roundTrip := parseCSS(serialized+` { color: blue; }`, 0)
 			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
 				t.Fatalf("round-trip selector %q did not parse", serialized)
 			}
@@ -25484,7 +25883,6 @@ func TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder(t *testing
 		})
 	}
 }
-
 
 // TestCSSHasNestedForgivingIsRecoveryAcrossSiblingRelations verifies nested
 // :is() recovery works for both adjacent and subsequent sibling relations in
@@ -25536,7 +25934,7 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossSiblingRelations(t *testing.T) {
 				t.Errorf("selector %q unexpectedly matched a sibling that only satisfies the discarded alternative", source)
 			}
 
-			rules := parseCSS("\n\t#anchor { color: red; }\n\t" + source + " { color: blue; }\n", 0)
+			rules := parseCSS("\n\t#anchor { color: red; }\n\t"+source+" { color: blue; }\n", 0)
 			if len(rules) != 2 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
 			}
@@ -25558,7 +25956,6 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossSiblingRelations(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain verifies nested
 // forgiving recovery in an intermediate sibling compound does not corrupt
@@ -25613,8 +26010,8 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain(t *testing.T) {
 	}
 
 	rules := parseCSS(
-		"#anchor.active.featured { color: red; }\n" +
-			source + " { color: blue; }",
+		"#anchor.active.featured { color: red; }\n"+
+			source+" { color: blue; }",
 		0,
 	)
 	if len(rules) != 2 {
@@ -25636,7 +26033,6 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSHasWhereSpecificityAcrossSiblingRelations verifies :where() keeps
 // every nested alternative at zero specificity inside adjacent and
@@ -25720,7 +26116,6 @@ func TestCSSHasWhereSpecificityAcrossSiblingRelations(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain verifies a nested
 // zero-specificity :where() branch does not distort :is() maximum specificity
 // across a sibling-to-descendant :has() relative selector chain.
@@ -25796,7 +26191,6 @@ func TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasNotWhereSpecificity verifies :not() uses its argument's
 // specificity while a nested :where() argument contributes zero specificity.
 func TestCSSHasNotWhereSpecificity(t *testing.T) {
@@ -25870,7 +26264,6 @@ func TestCSSHasNotWhereSpecificity(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSHasNotWhereSpecificityAcrossSiblingRelations verifies nested
 // :where() alternatives stay zero-specificity under :not() for both sibling
@@ -25953,7 +26346,6 @@ func TestCSSHasNotWhereSpecificityAcrossSiblingRelations(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasRejectsNestedHasPseudo verifies the CSS restriction that :has()
 // cannot be nested inside another :has() argument.
 func TestCSSHasRejectsNestedHasPseudo(t *testing.T) {
@@ -25965,7 +26357,6 @@ func TestCSSHasRejectsNestedHasPseudo(t *testing.T) {
 		t.Errorf("parseCSS(%q) returned %d rules, want nested :has() rule discarded", source, len(rules))
 	}
 }
-
 
 // TestCSSHasNestedHasRecoveryBoundaries verifies invalid nested :has() is
 // discarded as a top-level selector-list branch, but invalidates the entire
@@ -26019,7 +26410,6 @@ func TestCSSHasNestedHasRecoveryBoundaries(t *testing.T) {
 		t.Errorf("computed color = %q, want red because one invalid top-level selector branch invalidates the entire style rule", got)
 	}
 }
-
 
 // TestCSSNotHasRelationalSpecificity verifies :not() can negate a relational
 // :has() selector and adopts the specificity of its relative selector.
@@ -26079,7 +26469,6 @@ func TestCSSNotHasRelationalSpecificity(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSIsForgivesInvalidNestedHasBranch verifies forgiving :is() drops a
 // branch containing forbidden nested :has() while preserving an independent
@@ -26143,7 +26532,6 @@ func TestCSSIsForgivesInvalidNestedHasBranch(t *testing.T) {
 	}
 }
 
-
 // TestCSSWhereForgivesInvalidNestedHasBranch verifies :where() discards an
 // invalid nested relational branch, preserves a valid :has() branch, and
 // contributes zero specificity to the outer selector.
@@ -26205,7 +26593,6 @@ func TestCSSWhereForgivesInvalidNestedHasBranch(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSNotIsForgivingNestedHasRecovery verifies an inner forgiving :is()
 // discards a forbidden nested :has() branch before :not() evaluates and
@@ -26275,7 +26662,6 @@ func TestCSSNotIsForgivingNestedHasRecovery(t *testing.T) {
 	}
 }
 
-
 // TestCSSIsSpecificityWithNotHasAlternative verifies :is() computes the
 // maximum specificity from a relational :not(:has()) alternative and a
 // simpler class fallback, while matching follows the selected branch.
@@ -26336,7 +26722,6 @@ func TestCSSIsSpecificityWithNotHasAlternative(t *testing.T) {
 	}
 }
 
-
 // TestCSSWhereNotHasZeroSpecificity verifies a relational negation nested
 // inside :where() filters matching candidates without contributing any
 // specificity to the outer selector.
@@ -26396,7 +26781,6 @@ func TestCSSWhereNotHasZeroSpecificity(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
-
 
 // TestCSSIsWhereNotHasDeepSpecificityComposition verifies nested :where(),
 // :not(), and :has() composition inside :is(): :where() contributes zero,
@@ -26464,7 +26848,6 @@ func TestCSSIsWhereNotHasDeepSpecificityComposition(t *testing.T) {
 	}
 }
 
-
 // TestCSSNotWhereHasZeroSpecificity verifies :not() adopts the zero
 // specificity of a nested :where(), even when :where() contains :has().
 func TestCSSNotWhereHasZeroSpecificity(t *testing.T) {
@@ -26527,7 +26910,6 @@ func TestCSSNotWhereHasZeroSpecificity(t *testing.T) {
 	}
 }
 
-
 // TestCSSNotWhereIsSpecificitySuppression verifies :where() suppresses the
 // maximum specificity of a nested forgiving :is(), including when wrapped
 // by :not().
@@ -26586,7 +26968,6 @@ func TestCSSNotWhereIsSpecificitySuppression(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
-
 
 // TestCSSHasSiblingNotWhereIsSpecificity verifies a relative sibling
 // compound can nest :not(:where(:is(...))) without leaking the inner
@@ -26654,7 +27035,6 @@ func TestCSSHasSiblingNotWhereIsSpecificity(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
-
 
 // TestCSSHasGeneralSiblingNotWhereIsSpecificity verifies the nested
 // functional sibling condition also searches past intervening siblings
@@ -26724,7 +27104,6 @@ func TestCSSHasGeneralSiblingNotWhereIsSpecificity(t *testing.T) {
 	}
 }
 
-
 // TestCSSIsFallbackAfterWhereNotHasFails verifies :is() continues to its
 // independent fallback alternative when the relational :where(:not(:has()))
 // branch does not match, without changing maximum-specificity semantics.
@@ -26784,7 +27163,6 @@ func TestCSSIsFallbackAfterWhereNotHasFails(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
-
 
 // TestCSSHasMixedSiblingListUsesForgivingIsAlternatives verifies that invalid
 // alternatives are discarded inside :is(), while the surrounding :has()
@@ -26872,7 +27250,6 @@ func TestCSSHasMixedSiblingListUsesForgivingIsAlternatives(t *testing.T) {
 	}
 }
 
-
 // TestCSSHasRelativeListCommentBoundaries verifies comments adjacent to
 // relative combinators, branch commas, and nested forgiving :is() tokens are
 // removed without changing matching or normalized selector serialization.
@@ -26927,7 +27304,6 @@ func TestCSSHasRelativeListCommentBoundaries(t *testing.T) {
 		t.Errorf("normalized selector %q did not round-trip idempotently", commentedSerialized)
 	}
 }
-
 
 // TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives verifies that
 // nested :where() lists discard invalid alternatives while contributing zero
@@ -26994,7 +27370,6 @@ func TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
-
 
 // TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives verifies that
 // valid :not() selector-list alternatives all exclude candidates, while an
@@ -27068,7 +27443,6 @@ func TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives(t *testing.T) {
 	}
 }
 
-
 // TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas verifies
 // that :nth-child(of ...) keeps its outer list unforgiving while nested
 // :is() alternatives remain forgiving and nested :not() lists remain strict.
@@ -27121,7 +27495,6 @@ func TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas(t *testing.T
 		t.Errorf("empty outer nth-child filter branch yielded %d selectors, want enclosing :has() rejected", len(invalidOuterFilter))
 	}
 }
-
 
 // TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors verifies that
 // :scope remains anchored to the document element through functional
@@ -27200,7 +27573,6 @@ func TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors(t *testing.T) {
 	}
 }
 
-
 // TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity
 // verifies foreign-namespace element names remain case-sensitive when
 // structural pseudo-classes compute sibling positions.
@@ -27218,9 +27590,9 @@ func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *tes
 
 	cases := []struct {
 		name, selector string
-		target *xhtml.Node
-		want bool
-		spec cssSpecificity
+		target         *xhtml.Node
+		want           bool
+		spec           cssSpecificity
 	}{
 		{"foreign first-of-type", "svg|Rect:first-of-type", firstRect, true, cssSpecificity{classes: 1, types: 1}},
 		{"foreign last-of-type", "svg|Rect:last-of-type", lastRect, true, cssSpecificity{classes: 1, types: 1}},
@@ -27248,7 +27620,7 @@ func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *tes
 				t.Errorf("computed color = %q, want darkslateblue", got)
 			}
 			serialized := serializeCSSSelectorList(rules[0].selectors)
-			roundTrip := parseCSS(namespaces + serialized + ` { color: darkslateblue; }`, 0)
+			roundTrip := parseCSS(namespaces+serialized+` { color: darkslateblue; }`, 0)
 			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
 				t.Fatalf("round-trip selector %q did not parse", serialized)
 			}
@@ -27283,7 +27655,6 @@ func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *tes
 	}
 }
 
-
 // TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching verifies
 // case-sensitive type names in foreign namespaces and unchanged HTML rules.
 func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
@@ -27296,8 +27667,8 @@ func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
 
 	cases := []struct {
 		name, selector string
-		target *xhtml.Node
-		want bool
+		target         *xhtml.Node
+		want           bool
 	}{
 		{"explicit uppercase", "svg|Rect", upper, true},
 		{"explicit uppercase rejects lowercase", "svg|Rect", lower, false},
@@ -27358,7 +27729,6 @@ func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
 	}
 }
 
-
 // TestCSSLangPrecedenceIgnoresAttributeStorageOrder verifies HTML lang wins
 // over xml:lang independently of how the node stores its attributes.
 func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
@@ -27382,10 +27752,10 @@ func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
 	}
 
 	cases := []struct {
-		name string
-		node *xhtml.Node
+		name     string
+		node     *xhtml.Node
 		selector string
-		want bool
+		want     bool
 	}{
 		{"xml first lang wins", xmlFirst, ":lang(en)", true},
 		{"xml first cannot override lang", xmlFirst, ":lang(fr)", false},
@@ -27409,7 +27779,7 @@ func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
 
 	for _, tc := range []struct {
 		selector string
-		want cssSpecificity
+		want     cssSpecificity
 	}{
 		{":lang(en)", cssSpecificity{classes: 1}},
 		{":is(:lang(en))", cssSpecificity{classes: 1}},
@@ -27435,7 +27805,6 @@ func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
 	}
 }
 
-
 // TestCSSXMLLangLocalNameIsCaseSensitive verifies XML namespace attribute
 // local names are case-sensitive while HTML no-namespace spellings remain
 // ASCII case-insensitive.
@@ -27454,10 +27823,10 @@ func TestCSSXMLLangLocalNameIsCaseSensitive(t *testing.T) {
 	}}
 
 	cases := []struct {
-		name string
-		node *xhtml.Node
+		name     string
+		node     *xhtml.Node
 		selector string
-		want bool
+		want     bool
 	}{
 		{"mis-cased XML attr does not match", misCased, ":lang(fr)", false},
 		{"mis-cased XML attr does not block ancestor", misCased, ":lang(de)", true},
@@ -27491,7 +27860,6 @@ func TestCSSXMLLangLocalNameIsCaseSensitive(t *testing.T) {
 	}
 }
 
-
 // TestCSSLangAttributeNamesRespectElementNamespace verifies no-namespace
 // language attributes use HTML name folding only on HTML/no-namespace nodes.
 func TestCSSLangAttributeNamesRespectElementNamespace(t *testing.T) {
@@ -27521,10 +27889,10 @@ func TestCSSLangAttributeNamesRespectElementNamespace(t *testing.T) {
 	}}
 
 	cases := []struct {
-		name string
-		node *xhtml.Node
+		name     string
+		node     *xhtml.Node
 		selector string
-		want bool
+		want     bool
 	}{
 		{"HTML attr name remains insensitive", htmlUpper, ":lang(en)", true},
 		{"foreign exact attr name matches", svgExact, ":lang(en)", true},
@@ -27564,7 +27932,6 @@ func TestCSSLangAttributeNamesRespectElementNamespace(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangForeignNamespaceInheritanceThroughWhere(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "svg", Namespace: "svg", Attr: []xhtml.Attribute{
 		{Key: "lang", Val: "zh-Hant"},
@@ -27592,22 +27959,21 @@ func TestCSSLangForeignNamespaceInheritanceThroughWhere(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	nodes := map[string]*xhtml.Node{
-		"de-latn-de": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "de-Latn-DE"}}},
-		"fr-ch": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "fr-CH"}}},
-		"en-Cyrl-US": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-Cyrl-US"}}},
+		"de-latn-de":      {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "de-Latn-DE"}}},
+		"fr-ch":           {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "fr-CH"}}},
+		"en-Cyrl-US":      {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-Cyrl-US"}}},
 		"en-singleton-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-a-US"}}},
-		"und": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "und"}}},
-		"empty": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: ""}}},
-		"untagged": {Type: xhtml.ElementNode, Data: "p"},
+		"und":             {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "und"}}},
+		"empty":           {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: ""}}},
+		"untagged":        {Type: xhtml.ElementNode, Data: "p"},
 	}
 	cases := []struct {
-		name string
-		node string
+		name     string
+		node     string
 		selector string
-		want bool
+		want     bool
 	}{
 		{"skip intervening script subtag", "de-latn-de", ":lang(de-DE)", true},
 		{"wildcard first subtag", "fr-ch", `:lang("*-CH")`, true},
@@ -27649,7 +28015,6 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangDoesNotTrimLanguageTagValues(t *testing.T) {
 	for _, value := range []string{" en", "en ", " en "} {
 		node := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: value}}}
@@ -27664,7 +28029,6 @@ func TestCSSLangDoesNotTrimLanguageTagValues(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSLangEmptyRangeSurvivesFunctionalNormalization(t *testing.T) {
 	untagged := &xhtml.Node{Type: xhtml.ElementNode, Data: "p"}
@@ -27692,13 +28056,12 @@ func TestCSSLangEmptyRangeSurvivesFunctionalNormalization(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 	cases := []struct {
-		name string
-		tag string
+		name       string
+		tag        string
 		rangeValue string
-		want bool
+		want       bool
 	}{
 		{"deprecated language alias", "iw", "he", true},
 		{"canonical language range alias", "he", "iw", true},
@@ -27717,7 +28080,6 @@ func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) {
 	tag, tagOK := canonicalizeCSSLanguageValue("en-Cyrl-US")
 	if !tagOK || tag != "en-cyrl-us" {
@@ -27733,7 +28095,6 @@ func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) 
 	}
 }
 
-
 func TestCSSLangCanonicalizationKeepsNonSuppressScript(t *testing.T) {
 	tag, ok := canonicalizeCSSLanguageValue("en-Cyrl-US")
 	if !ok || tag != "en-cyrl-us" {
@@ -27748,7 +28109,6 @@ func TestCSSLangCanonicalizationKeepsNonSuppressScript(t *testing.T) {
 	}
 }
 
-
 func TestCSSLangCanonicalizationPreservesUnknownValidAndRejectsMalformedTags(t *testing.T) {
 	unknown := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-foobar"}}}
 	if !matchesCSSLanguage(unknown, []string{"en-foobar"}) {
@@ -27761,7 +28121,6 @@ func TestCSSLangCanonicalizationPreservesUnknownValidAndRejectsMalformedTags(t *
 		}
 	}
 }
-
 
 func TestCSSLangBCP47CanonicalizationIsStableAcrossTagForms(t *testing.T) {
 	tags := []string{
@@ -27828,7 +28187,6 @@ func TestCSSLangExtendedFilteringRespectsCanonicalExtensionBoundaries(t *testing
 	}
 }
 
-
 // TestCSSNamespacedAttributeOperatorEmptyValueEdges locks down the empty
 // expected-value rules for namespaced attribute operators and namespace
 // selection. Dash-match may match an empty value or a value beginning with
@@ -27883,7 +28241,6 @@ func TestCSSNamespacedAttributeOperatorEmptyValueEdges(t *testing.T) {
 	}
 }
 
-
 // TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues
 // verifies the HTML default value matching behavior across every attribute
 // selector operator without leaking it to ordinary or foreign attributes.
@@ -27904,8 +28261,8 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 		},
 	}
 	svgNode := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "g",
+		Type:      xhtml.ElementNode,
+		Data:      "g",
 		Namespace: "svg",
 		Attr: []xhtml.Attribute{
 			{Key: "dir", Val: "RTL"},
@@ -27950,13 +28307,13 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 	}
 	htmlStyle := computeNodeStyle(htmlNode, rules)
 	for property, want := range map[string]string{
-		"color": "red",
-		"background-color": "red",
-		"border-color": "red",
-		"outline-color": "red",
+		"color":                 "red",
+		"background-color":      "red",
+		"border-color":          "red",
+		"outline-color":         "red",
 		"text-decoration-color": "red",
-		"column-rule-color": "red",
-		"font-weight": "bold",
+		"column-rule-color":     "red",
+		"font-weight":           "bold",
 	} {
 		if got := htmlStyle[property]; got != want {
 			t.Errorf("HTML %s = %q, want %q", property, got, want)
@@ -27976,7 +28333,6 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 		t.Errorf("SVG letter-spacing = %q, want 2px", got)
 	}
 }
-
 
 // TestCSSLangComposesThroughHasAndFilteredNthChild verifies that effective
 // inherited language is evaluated for relational descendants and for each
@@ -28076,7 +28432,6 @@ func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSLangForeignContentComposesThroughHasAndNthFilters verifies language
 // inheritance and attribute-name rules remain namespace-aware when composed
@@ -28196,7 +28551,6 @@ func TestCSSLangForeignContentComposesThroughHasAndNthFilters(t *testing.T) {
 	}
 }
 
-
 // TestCSSLangMultiRangeComposesThroughHasAndNthFilters verifies that
 // comma-separated language ranges and extended wildcard filtering retain
 // their candidate set through relational and structural selector nesting.
@@ -28298,7 +28652,6 @@ func TestCSSLangMultiRangeComposesThroughHasAndNthFilters(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSLangMathMLComposesThroughHasAndNthFilters verifies that MathML
 // foreign-content language inheritance and XML language attributes compose
@@ -28407,7 +28760,6 @@ func TestCSSLangMathMLComposesThroughHasAndNthFilters(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSDirPseudoClassResolvesInheritedAndAutoDirection verifies :dir()
 // matching for inherited explicit direction, first-strong auto direction,
@@ -28721,7 +29073,6 @@ English</pre>
 	}
 }
 
-
 // TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance
 // verifies default LTR, invalid-value inheritance, and namespace-aware
 // attribute-name matching for HTML and foreign-content elements.
@@ -28844,7 +29195,6 @@ func TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance(t *te
 	}
 }
 
-
 // TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists
 // verifies :dir() identifier normalization, invalid syntax rejection, and
 // valid alternatives surviving a forgiving :is() selector list.
@@ -28918,7 +29268,6 @@ func TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists(t *te
 		}
 	}
 }
-
 
 func TestCSSDirPseudoClassArgumentNormalization(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -29002,7 +29351,6 @@ func TestCSSDirPseudoClassArgumentNormalization(t *testing.T) {
 	}
 }
 
-
 // TestCSSDirAutoURLInputState verifies the URL input state participates in
 // value-based automatic directionality and retains normal dir inheritance.
 func TestCSSDirAutoURLInputState(t *testing.T) {
@@ -29042,7 +29390,6 @@ func TestCSSDirAutoURLInputState(t *testing.T) {
 		})
 	}
 }
-
 
 // TestCSSDirAutoFirstStrongTraversalDeepDOM verifies iterative traversal on
 // deeply nested trees while preserving document order and HTML subtree rules.
@@ -29088,7 +29435,6 @@ func TestCSSDirAutoFirstStrongTraversalDeepDOM(t *testing.T) {
 	}
 }
 
-
 // TestCSSDirAutoFirstStrongTraversalWideDOM verifies preorder across a wide
 // sibling list; the first strong character must win after neutral siblings.
 func TestCSSDirAutoFirstStrongTraversalWideDOM(t *testing.T) {
@@ -29109,7 +29455,6 @@ func TestCSSDirAutoFirstStrongTraversalWideDOM(t *testing.T) {
 		t.Errorf("wide first-strong direction = %q, want rtl", got)
 	}
 }
-
 
 func TestCSSFirstStrongInTextUnicodeClasses(t *testing.T) {
 	tests := []struct {
@@ -29136,7 +29481,6 @@ func TestCSSFirstStrongInTextUnicodeClasses(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSDirPseudoClassIgnoresComputedCSSDirection(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
@@ -29188,7 +29532,6 @@ func TestCSSDirPseudoClassIgnoresComputedCSSDirection(t *testing.T) {
 		t.Errorf("markup RTL CSS direction = %q, want ltr", got)
 	}
 }
-
 
 func TestCSSDirAutoInputTypeStateMatrix(t *testing.T) {
 	valueDerived := []string{
@@ -29253,7 +29596,6 @@ func TestCSSDirAutoInputTypeStateMatrix(t *testing.T) {
 	}
 }
 
-
 func TestCSSDirPseudoClassIsIndependentFromLanguageMetadata(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#lang-ar-default:lang(ar):dir(ltr) { color: red; }
@@ -29312,7 +29654,6 @@ func TestCSSDirPseudoClassIsIndependentFromLanguageMetadata(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -29386,7 +29727,6 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 	setAttr(parent, "dir", "ltr")
 	requireDirection(child, "inherit-child", "ltr")
 }
-
 
 func TestCSSDirPseudoClassLiveDescendantBoundaryTransitions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -29919,7 +30259,6 @@ func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
 	require("p:not(:dir(rtl))", "live-first", true)
 }
 
-
 func TestCSSDirPseudoClassAutoLiveChildTreeMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="tree-auto-parent" dir="auto"><span id="tree-auto-child">123 !!!</span></div></body></html>`))
 	if err != nil {
@@ -29967,7 +30306,6 @@ func TestCSSDirPseudoClassAutoLiveChildTreeMutation(t *testing.T) {
 	require(":dir(rtl)", "tree-auto-parent", true)
 	require(":dir(rtl)", "tree-auto-child", true)
 }
-
 
 func TestCSSDirPseudoClassAutoLiveNestedElementMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="nested-tree-auto-parent" dir="auto"><span id="nested-tree-auto-child">123 !!!</span></div></body></html>`))
@@ -30018,7 +30356,6 @@ func TestCSSDirPseudoClassAutoLiveNestedElementMutation(t *testing.T) {
 	require(":dir(ltr)", "nested-tree-auto-parent", true)
 	require(":dir(ltr)", "nested-tree-auto-child", true)
 }
-
 
 func TestCSSDirPseudoClassAutoChildTreeMutationUpdatesComposedSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30074,7 +30411,6 @@ func TestCSSDirPseudoClassAutoChildTreeMutationUpdatesComposedSelectors(t *testi
 	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-second", true)
 	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-first", false)
 }
-
 
 func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30132,7 +30468,6 @@ func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
 	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
 }
 
-
 func TestCSSDirPseudoClassAutoLiveExcludedSubtreeMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="excluded-live-parent" dir="auto">English</div></body></html>`))
 	if err != nil {
@@ -30178,7 +30513,6 @@ func TestCSSDirPseudoClassAutoLiveExcludedSubtreeMutation(t *testing.T) {
 		require(":dir(ltr)", "excluded-live-parent", true)
 	}
 }
-
 
 func TestCSSDirAutoLiveInputValueAndTypeMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30280,7 +30614,6 @@ func TestCSSDirAutoLiveInputValueAndTypeMutation(t *testing.T) {
 	require(":dir(rtl)", false)
 }
 
-
 func TestCSSDirAutoLiveTextareaValueMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="textarea-mutation-scope" dir="auto">
@@ -30339,7 +30672,6 @@ func TestCSSDirAutoLiveTextareaValueMutation(t *testing.T) {
 	require(":dir(ltr)", scope, true)
 	require("section:has(> textarea:dir(rtl))", scope, false)
 }
-
 
 func TestCSSDirAutoLiveContentEditableSubtreeMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30417,7 +30749,6 @@ func TestCSSDirAutoLiveContentEditableSubtreeMutation(t *testing.T) {
 	require(":dir(ltr)", "editable-auto-sibling", true)
 	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", false)
 }
-
 
 func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30499,7 +30830,6 @@ func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
 	outer.RemoveChild(autoBoundary)
 }
 
-
 func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="dir-reorder-scope">
@@ -30579,7 +30909,6 @@ func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
 }
 
-
 func TestCSSDirAutoLiveFirstStrongCandidateTextMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="first-strong-mutation-scope">
@@ -30642,7 +30971,6 @@ func TestCSSDirAutoLiveFirstStrongCandidateTextMutation(t *testing.T) {
 	require("div:not(:dir(rtl))", auto, true)
 	require("section:has(> div#first-strong-mutation-auto:dir(ltr))", scope, true)
 }
-
 
 func TestCSSDirAutoNestedBoundaryCrossDepthFirstStrongOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30740,7 +31068,6 @@ func TestCSSDirAutoNestedBoundaryCrossDepthFirstStrongOrder(t *testing.T) {
 	require("section:has(> div#cross-depth-auto:dir(rtl))", scope, true)
 }
 
-
 func TestCSSDirAutoLiveDeepDescendantFirstStrongMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="deep-mutation-scope">
@@ -30804,7 +31131,6 @@ func TestCSSDirAutoLiveDeepDescendantFirstStrongMutation(t *testing.T) {
 	require(":dir(ltr)", auto, false)
 	require("section:has(> div#deep-mutation-auto:dir(rtl))", scope, true)
 }
-
 
 func TestCSSDirAutoLiveTextNodeStructureMutation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30883,7 +31209,6 @@ func TestCSSDirAutoLiveTextNodeStructureMutation(t *testing.T) {
 	require(":dir(rtl)", auto, false)
 	require("section:has(> div#text-structure-auto:dir(ltr))", scope, true)
 }
-
 
 func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -30964,7 +31289,6 @@ func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
 	require("section:has(> div#comment-boundary-auto:dir(rtl))", scope, true)
 }
 
-
 func TestCSSDirAutoLiveElementReplacementContinuity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="element-replace-scope">
@@ -31040,7 +31364,6 @@ func TestCSSDirAutoLiveElementReplacementContinuity(t *testing.T) {
 	require("div:not(:dir(ltr))", auto, true)
 	require("section:has(> div#element-replace-auto:dir(rtl))", scope, true)
 }
-
 
 func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -31137,7 +31460,6 @@ func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 	require("section:has(> div#special-exclusion-auto:dir(rtl))", scope, true)
 }
 
-
 func TestCSSDirAutoUnicodeFirstStrongScalarPrecedence(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="unicode-first-strong-scope">
@@ -31195,7 +31517,6 @@ func TestCSSDirAutoUnicodeFirstStrongScalarPrecedence(t *testing.T) {
 	assertDirection("rtl")
 }
 
-
 func TestCSSDirAutoSupplementaryPlaneFirstStrongPrecedence(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="supplementary-first-strong-scope">
@@ -31250,7 +31571,6 @@ func TestCSSDirAutoSupplementaryPlaneFirstStrongPrecedence(t *testing.T) {
 	content.Data = "𐐀 𞤀"
 	assertDirection("ltr")
 }
-
 
 func TestCSSDirAutoLiveCaseInsensitiveDirectionKeywords(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
@@ -31334,7 +31654,6 @@ func TestCSSDirAutoLiveCaseInsensitiveDirectionKeywords(t *testing.T) {
 	require(":dir(ltr)", boundary, true)
 }
 
-
 func TestCSSDirAutoBidiMarksAndIsolateControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="bidi-controls-scope">
@@ -31398,14 +31717,17 @@ func TestCSSDirAutoBidiMarksAndIsolateControls(t *testing.T) {
 
 func TestComputedStyleIgnoresTemplateContainedStyles(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><style>p { color: red; }</style></template><p id="outside">outside</p>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	style, err := doc.ComputedStyle("#outside")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if got, _ := style.Get("color"); got != "black" {
 		t.Fatalf("template style leaked into live document: color = %q, want initial black", got)
 	}
 }
-
 
 func TestCSSBackgroundRepeatValueValidation(t *testing.T) {
 	valid := []string{
@@ -31578,16 +31900,15 @@ func TestCSSBackgroundAttachmentValueValidation(t *testing.T) {
 	}
 }
 
-
 func TestCSSBorderShorthandExpandsWidthStyleAndColor(t *testing.T) {
 	tests := []struct {
 		property string
-		value string
-		want map[string]string
+		value    string
+		want     map[string]string
 	}{
 		{
 			property: "border",
-			value: "2px solid red",
+			value:    "2px solid red",
 			want: map[string]string{
 				"border-top-width": "2px", "border-right-width": "2px", "border-bottom-width": "2px", "border-left-width": "2px",
 				"border-top-style": "solid", "border-right-style": "solid", "border-bottom-style": "solid", "border-left-style": "solid",
@@ -31596,8 +31917,8 @@ func TestCSSBorderShorthandExpandsWidthStyleAndColor(t *testing.T) {
 		},
 		{
 			property: "border-top",
-			value: "3px dashed blue",
-			want: map[string]string{"border-top-width": "3px", "border-top-style": "dashed", "border-top-color": "blue"},
+			value:    "3px dashed blue",
+			want:     map[string]string{"border-top-width": "3px", "border-top-style": "dashed", "border-top-color": "blue"},
 		},
 	}
 	for _, test := range tests {
@@ -31613,7 +31934,6 @@ func TestCSSBorderShorthandExpandsWidthStyleAndColor(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches verifies
 // ordinary selector lists remain unforgiving while :is() and :where() keep
@@ -31657,13 +31977,12 @@ func TestCSSStyleRulesAndQueriesRejectInvalidTopLevelSelectorBranches(t *testing
 	}
 }
 
-
 // TestCSSBorderShorthandRejectsDuplicateComponents verifies that the
 // shorthand is retained intact when its grammar repeats a component.
 func TestCSSBorderShorthandRejectsDuplicateComponents(t *testing.T) {
 	for _, test := range []struct {
 		property string
-		value string
+		value    string
 	}{
 		{property: "border", value: "1px solid dashed"},
 		{property: "border", value: "1px red blue"},
@@ -31678,7 +31997,6 @@ func TestCSSBorderShorthandRejectsDuplicateComponents(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSBorderWidthValueValidation(t *testing.T) {
 	valid := []string{
@@ -31707,7 +32025,6 @@ func TestCSSBorderWidthValueValidation(t *testing.T) {
 		}
 	}
 }
-
 
 func TestMutatingStylesheetElementsInvalidatesParsedRules(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head>
@@ -31768,7 +32085,6 @@ func TestMutatingStylesheetElementsInvalidatesParsedRules(t *testing.T) {
 		t.Errorf("color after external stylesheet link mutation = %q, want blue", got)
 	}
 }
-
 
 func TestStylesheetCacheRefreshClearsStaleBaseURL(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/old/theme.css")
@@ -31865,16 +32181,16 @@ func TestParsedStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	defaultNamespace := "urn:original"
 	rules := []cssRule{{
 		selectors: []cssSelector{{
-			parts: []string{"original"},
-			combinators: []byte{'>'},
-			namespaces: map[string]string{"svg": "urn:svg-original"},
+			parts:            []string{"original"},
+			combinators:      []byte{'>'},
+			namespaces:       map[string]string{"svg": "urn:svg-original"},
 			defaultNamespace: &defaultNamespace,
 		}},
-		declarations: map[string]cssDeclaration{"color": {value: "red", important: true, order: 1}},
-		supports: []string{"(display: grid)"},
-		namespaces: map[string]string{"math": "urn:math-original"},
+		declarations:     map[string]cssDeclaration{"color": {value: "red", important: true, order: 1}},
+		supports:         []string{"(display: grid)"},
+		namespaces:       map[string]string{"math": "urn:math-original"},
 		defaultNamespace: &defaultNamespace,
-		sourceURL: sourceURL,
+		sourceURL:        sourceURL,
 	}}
 	doc.setParsedStylesheet(node, rules, nil)
 
@@ -31927,7 +32243,6 @@ func TestParsedStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 		t.Fatalf("cached stylesheet rules changed after snapshot mutation: %#v", again)
 	}
 }
-
 
 func TestCloneCSSRulesDeepCopiesMapsAndNamespacePointers(t *testing.T) {
 	selectorNamespace := "urn:selector"
@@ -32002,16 +32317,16 @@ func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 	defaultNamespace := "urn:original"
 	rules := []cssRule{{
 		selectors: []cssSelector{{
-			parts: []string{"original"},
-			combinators: []byte{'>'},
-			namespaces: map[string]string{"svg": "urn:svg-original"},
+			parts:            []string{"original"},
+			combinators:      []byte{'>'},
+			namespaces:       map[string]string{"svg": "urn:svg-original"},
 			defaultNamespace: &defaultNamespace,
 		}},
-		declarations: map[string]cssDeclaration{"color": {value: "red", important: true, order: 1}},
-		supports: []string{"(display: grid)"},
-		namespaces: map[string]string{"math": "urn:math-original"},
+		declarations:     map[string]cssDeclaration{"color": {value: "red", important: true, order: 1}},
+		supports:         []string{"(display: grid)"},
+		namespaces:       map[string]string{"math": "urn:math-original"},
 		defaultNamespace: &defaultNamespace,
-		sourceURL: sourceURL,
+		sourceURL:        sourceURL,
 	}}
 	doc.setExternalStylesheet(node, "original stylesheet source", rules, nil)
 
@@ -32064,7 +32379,6 @@ func TestExternalStylesheetCacheOwnsRuleSnapshots(t *testing.T) {
 		t.Fatalf("cached stylesheet rules changed after snapshot mutation: %#v", again)
 	}
 }
-
 
 func TestCloneCSSRulesPreservesNilAndEmptySlices(t *testing.T) {
 	rules := []cssRule{
@@ -32177,13 +32491,13 @@ func TestRemovingStylesheetLinkAttributesInvalidatesCachedResources(t *testing.T
 			}
 			doc.setExternalStylesheet(link.node, "#target { color: green; }", parseCSS("#target { color: green; }", 0), &url.URL{Scheme: "https", Host: "example.test", Path: "/theme.css"})
 			doc.resourceMu.RLock()
-	_, baseInitiallyCached := doc.stylesheetBaseURLs[link.node]
-	doc.resourceMu.RUnlock()
-	if !baseInitiallyCached {
-		t.Fatal("external stylesheet base URL was not cached before mutation")
-	}
+			_, baseInitiallyCached := doc.stylesheetBaseURLs[link.node]
+			doc.resourceMu.RUnlock()
+			if !baseInitiallyCached {
+				t.Fatal("external stylesheet base URL was not cached before mutation")
+			}
 
-	style, err := doc.ComputedStyle("#target")
+			style, err := doc.ComputedStyle("#target")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -32251,7 +32565,6 @@ func TestRemovingSubtreeReleasesStylesheetCaches(t *testing.T) {
 	}
 }
 
-
 func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 	for _, operation := range []string{"textContent", "innerHTML"} {
 		t.Run(operation, func(t *testing.T) {
@@ -32300,7 +32613,6 @@ func TestReplacingSubtreeReleasesDescendantStylesheetCaches(t *testing.T) {
 	}
 }
 
-
 func TestReinsertedStylesheetSubtreeUsesCurrentInlineContent(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="container"><style id="inline">#target { color: red; }</style></div><div id="target">target</div></body></html>`))
 	if err != nil {
@@ -32344,7 +32656,6 @@ func TestReinsertedStylesheetSubtreeUsesCurrentInlineContent(t *testing.T) {
 	}
 }
 
-
 func TestReinsertedExternalStylesheetSubtreeDoesNotReuseDetachedResources(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="container"><link id="external" rel="stylesheet" href="theme.css"></div><div id="target">target</div></body></html>`))
 	if err != nil {
@@ -32386,7 +32697,6 @@ func TestReinsertedExternalStylesheetSubtreeDoesNotReuseDetachedResources(t *tes
 		t.Fatalf("reinserted external stylesheet color = %q, want default black after detached resources were cleared", got)
 	}
 }
-
 
 func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="parent"><section id="old"><style id="inline">#target { color: red; }</style><link id="external" rel="stylesheet" href="theme.css"></section></div><div id="target">target</div></body></html>`))
@@ -32430,7 +32740,6 @@ func TestReplaceChildReleasesRemovedStylesheetSubtreeCaches(t *testing.T) {
 	}
 }
 
-
 func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="parent"><section id="child"><style id="inline">#target { color: red; }</style><link id="external" rel="stylesheet" href="theme.css"></section></div><div id="target">target</div></body></html>`))
 	if err != nil {
@@ -32468,7 +32777,6 @@ func TestRemoveChildReleasesStylesheetSubtreeCaches(t *testing.T) {
 		t.Fatalf("RemoveChild left stylesheet resources cached: inline=%v externalParsed=%v externalSource=%v externalBase=%v", inlineCached, externalParsed, externalSource, externalBase)
 	}
 }
-
 
 func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	css := `

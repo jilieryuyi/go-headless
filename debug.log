@@ -6,12 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ad33baaf4..f9ebd5bd7  main       -> origin/main
-Updating ad33baaf4..f9ebd5bd7
+   ef7d68b49..b7c9afd19  main       -> origin/main
+Updating ef7d68b49..b7c9afd19
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 13 +++++++++++++
- font_raster.go                                  |  9 +++++----
- 2 files changed, 18 insertions(+), 4 deletions(-)
+ css.go                                          | 166 +++++++++++++++++++++++-
+ css_test.go                                     |  55 ++++++++
+ development/2027-01-01-browser-sfnt-font-set.md |  24 +++-
+ page_pipeline.go                                |  13 +-
+ 4 files changed, 249 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,10 +21,29 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|TestSFNTFontSet.|TestCSSFontFamilyList.)$' -count=1 -v -timeout=180s =====
-=== RUN   TestWithSFNTFontSetConfiguresMatchedFallbackBackends
---- PASS: TestWithSFNTFontSetConfiguresMatchedFallbackBackends (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.077s
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go page_pipeline.go css_test.go =====
+css.go:6349:62: rune literal not terminated
+css.go:6350:3: expected operand, found 'return'
+css.go:6412:59: rune literal not terminated
+css.go:6413:5: expected operand, found 'if'
+css.go:6428:81: rune literal not terminated
+css.go:6429:6: expected boolean expression, found assignment (missing parentheses around composite literal?)
+css.go:6440:4: expected '}', found 'EOF'
 
-===== exit 0 =====
+===== exit 2 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSStylesheetProcessorExposesFontFaces)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\css.go:6349:62: syntax error: unexpected literal ') || family[len(family)-1] != family[0] {, expected )
+.\css.go:6349:105: newline in rune literal
+.\css.go:6350:3: syntax error: unexpected keyword return, expected expression
+.\css.go:6412:59: syntax error: unexpected literal ') && name[len(name)-1] == name[0] {, expected )
+.\css.go:6412:96: newline in rune literal
+.\css.go:6413:5: syntax error: unexpected keyword if, expected expression
+.\css.go:6428:81: syntax error: unexpected literal ') && formatValue[len(formatValue)-1] == formatValue[0] {, expected )
+.\css.go:6428:139: newline in rune literal
+.\css.go:6429:16: syntax error: cannot use assignment format, _ = decodeCSSString(formatValue[1:len(formatValue) - 1]) as value
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
+
+===== exit 1 =====
