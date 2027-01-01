@@ -80095,6 +80095,36 @@ func TestCSSFontWeightRangeParsingAndMatching(t *testing.T) {
 	}
 }
 
+func TestCSSFontStretchRangeCoordinatesPreserveFractions(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		min   float64
+		max   float64
+		ok    bool
+	}{
+		{"100.25%", 100.25, 100.25, true},
+		{"87.625% 112.875%", 87.625, 112.875, true},
+		{"semi-condensed", 87.5, 87.5, true},
+		{"normal ultra-expanded", 100, 200, true},
+		{"112.5% 87.5%", 0, 0, false},
+		{"0%", 0, 0, false},
+		{"1000.1%", 0, 0, false},
+		{"NaN%", 0, 0, false},
+		{"75% 100% 125%", 0, 0, false},
+	} {
+		minimum, maximum, ok := cssFontStretchRangeCoordinates(tc.value)
+		if minimum != tc.min || maximum != tc.max || ok != tc.ok {
+			t.Errorf("cssFontStretchRangeCoordinates(%q) = (%g, %g, %v), want (%g, %g, %v)", tc.value, minimum, maximum, ok, tc.min, tc.max, tc.ok)
+		}
+	}
+	if got := cssFontStretchRangeDistanceCoordinate(100.25, 87.625, 112.875); got != 0 {
+		t.Fatalf("fractional stretch request inside descriptor range distance = %g, want 0", got)
+	}
+	if got := cssFontStretchRangeDistanceCoordinate(87.5, 87.625, 112.875); got != 10000.125 {
+		t.Fatalf("fractional stretch directional distance = %g, want 10000.125", got)
+	}
+}
+
 func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 	for _, tc := range []struct {
 		value string
