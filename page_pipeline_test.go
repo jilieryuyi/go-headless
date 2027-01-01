@@ -19083,6 +19083,57 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 	}
 }
 
+func TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs(t *testing.T) {
+	firstURL, err := url.Parse("https://example.test/css/main.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondURL, err := url.Parse("https://example.test/css/theme.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	models := []*StylesheetModel{
+		{
+			Href: firstURL,
+			FontFaces: []CSSFontFace{{
+				Family: "Web Sans",
+				Sources: []CSSFontFaceSource{
+					{Local: "Web Sans"},
+					{URL: "../fonts/web-sans.ttf", Format: "truetype"},
+					{URL: "../fonts/web-sans.ttf"},
+					{URL: "../fonts/web-sans.woff2", Format: "woff2"},
+					{URL: "data:font/ttf;base64,AAAA"},
+				},
+			}},
+		},
+		{
+			Href: secondURL,
+			FontFaces: []CSSFontFace{{
+				Family: "Theme",
+				Sources: []CSSFontFaceSource{{URL: "/fonts/theme.otf", Format: "opentype"}},
+			}},
+		},
+	}
+	requests := discoverFontFaceResources(models)
+	if len(requests) != 2 {
+		t.Fatalf("font requests = %#v, want two unique supported HTTP(S) SFNT URLs", requests)
+	}
+	if got, want := requests[0].URL.String(), "https://example.test/fonts/web-sans.ttf"; got != want {
+		t.Errorf("first font URL = %q, want %q", got, want)
+	}
+	if got, want := requests[1].URL.String(), "https://example.test/fonts/theme.otf"; got != want {
+		t.Errorf("second font URL = %q, want %q", got, want)
+	}
+	for i, request := range requests {
+		if request.Kind != ResourceKindFont || request.Initiator != "css-font-face" || request.Method != http.MethodGet {
+			t.Errorf("request[%d] metadata = %#v", i, request)
+		}
+		if request.Header.Get("Accept") == "" {
+			t.Errorf("request[%d] missing font Accept header", i)
+		}
+	}
+}
+
 type recordingStylesheetProcessor struct {
 	delegate      StylesheetProcessor
 	parsedURLs    []string
