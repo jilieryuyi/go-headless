@@ -101,7 +101,8 @@ type FontNames struct {
 }
 
 // Names reads typographic family/subfamily names (name IDs 16/17), falling
-// back to legacy IDs 1/2. It validates all table offsets before decoding.
+// back to legacy IDs 1/2, and the PostScript name (ID 6). It validates all
+// table offsets before decoding.
 func (f *FontContainer) Names() (FontNames, error) {
 	var names FontNames
 	table, ok := f.Table("name")
