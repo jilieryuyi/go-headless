@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1ed4891c4..a54919469  main       -> origin/main
-Updating 1ed4891c4..a54919469
+   17998d0eb..82a85ac70  main       -> origin/main
+Updating 17998d0eb..82a85ac70
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 10 +++++++++
- page_pipeline_test.go                             | 27 ++++++++++++++++++-----
- 2 files changed, 31 insertions(+), 6 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
+ page_pipeline_test.go                             |  6 +++---
+ 2 files changed, 14 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,22 +21,19 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
---- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.01s)
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
 --- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
 === RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
-    page_pipeline_test.go:19263: registration[0] = goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x3bd41fc10e40), Family:" Shared  Sans ", Style:" normal ", Weight:" 400 ", Stretch:" normal", UnicodeRange:" U+0041-005A ", FaceOrder:0}, want descriptor struct { family string; style string; weight string; stretch string; unicodeRange string }{family:" Shared  Sans ", style:"", weight:" 400 ", stretch:" normal", unicodeRange:" U+0041-005A "} with preserved face order
-    page_pipeline_test.go:19263: registration[1] = goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x3bd41fc10e40), Family:"shared sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0061-007A", FaceOrder:2}, want descriptor struct { family string; style string; weight string; stretch string; unicodeRange string }{family:"shared sans", style:"", weight:"400", stretch:"normal", unicodeRange:"U+0061-007A"} with preserved face order
-    page_pipeline_test.go:19263: registration[2] = goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x3bd41fc10e40), Family:"Other Sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0041-005A", FaceOrder:3}, want descriptor struct { family string; style string; weight string; stretch string; unicodeRange string }{family:"Other Sans", style:"", weight:"400", stretch:"normal", unicodeRange:"U+0041-005A"} with preserved face order
---- FAIL: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
+--- PASS: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
 === RUN   TestFontFaceRegistrationsPreserveUnicodeRange
 --- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
 --- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
 === RUN   TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource
---- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.08s)
+--- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.06s)
 === RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
 --- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
 === RUN   TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder
@@ -46,11 +43,10 @@ Fast-forward
 === RUN   TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder
 --- PASS: TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder (0.00s)
 === RUN   TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure (0.01s)
+--- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure (0.00s)
 === RUN   TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure (0.01s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	1.169s
-FAIL
+--- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.656s
 
-===== exit 1 =====
+===== exit 0 =====
