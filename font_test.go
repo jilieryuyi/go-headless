@@ -81741,7 +81741,6 @@ func TestSFNTFontSetHonorsCSSFontFamilyListPriority(t *testing.T) {
 	}
 }
 
-
 func TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend(t *testing.T) {
 	first := "\U0001F1E6"
 	second := "\U0001F1E7"
