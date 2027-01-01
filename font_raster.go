@@ -977,6 +977,9 @@ func cssFontWeightRange(value string) (int, int, bool) {
 	}
 	maximum := minimum
 	if len(parts) == 2 {
+		if parts[0] == "normal" || parts[0] == "bold" || parts[1] == "normal" || parts[1] == "bold" {
+			return 0, 0, false
+		}
 		maximum, ok = parse(parts[1])
 		if !ok || maximum < minimum {
 			return 0, 0, false
