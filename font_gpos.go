@@ -754,6 +754,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 }
 
 func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides map[string]float64, scriptTag, languageTag string) ([]gposPairLookup, error) {
+	return f.parseSelectedGPOSPairLookupsForScriptLanguageWithDisabledFeatures(overrides, scriptTag, languageTag, nil)
+}
+
+func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguageWithDisabledFeatures(overrides map[string]float64, scriptTag, languageTag string, disabledFeatures map[string]bool) ([]gposPairLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GPOS")
 	if err != nil {
 		if _, ok := f.Table("GPOS"); !ok {
@@ -802,6 +806,13 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	// dependencies appended later in this pass.
 	featureSelected := make([]bool, len(layout.LookupOffsets))
 	for _, featureIndex := range featureIndices {
+		if len(disabledFeatures) != 0 {
+			recordOffset := featureListOffset + 2 + featureIndex*6
+			if featureIndex < 0 || recordOffset < featureListOffset+2 || recordOffset > len(data)-6 {
+				return nil, errors.New("goheadless: selected GPOS feature record out of bounds")
+			}
+			if disabledFeatures[string(data[recordOffset:recordOffset+4])] { continue }
+		}
 		feature, featureErr := openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, orderedFeatureOffsets)
 		if featureErr != nil {
 			return nil, featureErr
@@ -3055,7 +3066,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if s.Font == nil {
 		return errors.New("goheadless: GPOS positioning requires a font")
 	}
-	lookups, err := s.Font.parseSelectedGPOSPairLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag)
+	disabledFeatures := map[string]bool(nil)
+	if s.DisableKerning { disabledFeatures = map[string]bool{"kern": true} }
+	lookups, err := s.Font.parseSelectedGPOSPairLookupsForScriptLanguageWithDisabledFeatures(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, disabledFeatures)
 	if err != nil {
 		return err
 	}

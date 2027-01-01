@@ -32,6 +32,8 @@ type SFNTShaper struct {
 	// AlternateFeatureTags requests OpenType alternate features such as aalt, salt, ss01, or cv01.
 	// Alternates are not enabled implicitly; the first encoded alternate is selected for rendering.
 	AlternateFeatureTags []string
+	// DisableKerning disables legacy kern-table adjustments and the GPOS kern feature.
+	DisableKerning bool
 }
 
 func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
@@ -41,6 +43,9 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 	}
 	if err := validateOpenTypeScriptLanguageTags(s.ScriptTag, s.LanguageTag); err != nil {
 		return out, err
+	}
+	if strings.EqualFold(strings.TrimSpace(style.FontKerning), "none") {
+		s.DisableKerning = true
 	}
 	size, ok := layoutLengthValue(style.FontSize)
 	if !ok || size <= 0 || math.IsNaN(size) || math.IsInf(size, 0) {
@@ -115,7 +120,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 		if err != nil {
 			return ShapedText{}, err
 		}
-		if prevCluster >= 0 {
+		if prevCluster >= 0 && !s.DisableKerning {
 			kern, err := s.Font.Kerning(prev, glyph)
 			if err != nil {
 				return ShapedText{}, err
@@ -1125,7 +1130,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			return metricErr
 		}
 		cluster.Advance = float64(advance) * scale
-		if previousCluster >= 0 {
+		if previousCluster >= 0 && !s.DisableKerning {
 			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
 			if kernErr != nil {
 				return kernErr

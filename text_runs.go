@@ -16,6 +16,7 @@ type TextStyle struct {
 	FontStretch           string
 	FontOpticalSizing     string
 	FontVariationSettings string
+	FontKerning           string
 	LineHeight            string
 	Color                 string
 	WhiteSpace            string
@@ -47,6 +48,7 @@ func textStyleFromComputed(style map[string]string) TextStyle {
 		FontStretch:           strings.TrimSpace(style["font-stretch"]),
 		FontOpticalSizing:     strings.TrimSpace(style["font-optical-sizing"]),
 		FontVariationSettings: strings.TrimSpace(style["font-variation-settings"]),
+		FontKerning:           strings.TrimSpace(style["font-kerning"]),
 		LineHeight:            strings.TrimSpace(style["line-height"]),
 		Color:                 strings.TrimSpace(style["color"]),
 		WhiteSpace:            strings.TrimSpace(style["white-space"]),

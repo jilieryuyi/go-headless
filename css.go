@@ -108,7 +108,7 @@ type cssCandidate struct {
 // defaults are modeled by this package. Unknown properties remain absent.
 var initialCSSValues = map[string]string{
 	"display": "inline", "direction": "ltr", "color": "black", "background-color": "transparent", "font-family": "serif",
-	"font-size": "16px", "font-style": "normal", "font-weight": "normal", "font-stretch": "normal", "font-optical-sizing": "auto", "font-variation-settings": "normal",
+	"font-size": "16px", "font-style": "normal", "font-weight": "normal", "font-stretch": "normal", "font-optical-sizing": "auto", "font-variation-settings": "normal", "font-kerning": "auto",
 	"line-height": "normal", "visibility": "visible", "text-align": "start",
 	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
 	"text-indent": "0", "text-transform": "none", "margin": "0", "padding": "0",
@@ -121,7 +121,7 @@ var initialCSSValues = map[string]string{
 
 var inheritedCSSProperties = map[string]bool{
 	"direction": true, "color": true, "font-family": true, "font-size": true, "font-style": true,
-	"font-weight": true, "font-stretch": true, "font-optical-sizing": true, "font-variation-settings": true, "line-height": true, "text-align": true, "text-indent": true,
+	"font-weight": true, "font-stretch": true, "font-optical-sizing": true, "font-variation-settings": true, "font-kerning": true, "line-height": true, "text-align": true, "text-indent": true,
 	"text-transform": true, "visibility": true, "white-space": true,
 	"letter-spacing": true, "word-spacing": true,
 }
@@ -1744,6 +1744,9 @@ func validCSSPropertyValue(property, value string) bool {
 	parts := splitCSSWhitespace(value)
 	if property == "font-optical-sizing" {
 		return len(parts) == 1 && (asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "none")
+	}
+	if property == "font-kerning" {
+		return len(parts) == 1 && (asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "normal" || asciiLower(parts[0]) == "none")
 	}
 	if property == "font-variation-settings" {
 		// A zero-value TextStyle may reach the runtime parser as an empty

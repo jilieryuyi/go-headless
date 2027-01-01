@@ -42,6 +42,20 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 	}
 }
 
+func TestComputedFontKerningInheritanceAndValidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+#parent { font-kerning: none; } #invalid { font-kerning: invalid; }
+</style></head><body><div id="parent"><span id="child">text</span></div><span id="default">text</span><span id="invalid">text</span></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for selector, want := range map[string]string{"#parent":"none", "#child":"none", "#default":"auto", "#invalid":"auto"} {
+		style, styleErr := doc.ComputedStyle(selector)
+		if styleErr != nil { t.Fatalf("ComputedStyle(%q): %v", selector, styleErr) }
+		if got, ok := style.Get("font-kerning"); !ok || got != want { t.Errorf("%s font-kerning = %q (present %v), want %q", selector, got, ok, want) }
+	}
+	runs := doc.TextRuns()
+	if len(runs) == 0 || runs[0].Style.FontKerning != "none" { t.Fatalf("font-kerning was not propagated: %+v", runs) }
+}
+
 func TestComputedFontOpticalSizingInheritanceAndValidation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
 		#parent { font-optical-sizing: none; }
