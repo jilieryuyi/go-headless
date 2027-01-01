@@ -6,15 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   64a65da58..48420ae95  main       -> origin/main
-Updating 64a65da58..48420ae95
+   aa181b4e3..dd715c883  main       -> origin/main
+Updating aa181b4e3..dd715c883
 Fast-forward
- development/2027-01-02-font-stage-4622.md |  6 +++++-
- development/2027-01-02-font-stage-4623.md | 32 +++++++++++++++++++++++++++++++
- font.go                                   |  4 ++--
- font_test.go                              |  2 ++
- 4 files changed, 41 insertions(+), 3 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4623.md
+ development/2027-01-02-font-stage-4623.md | 16 ++++---------
+ development/2027-01-02-font-stage-4624.md | 33 +++++++++++++++++++++++++++
+ development/2027-01-02-font-stage-4625.md | 37 +++++++++++++++++++++++++++++++
+ font.go                                   | 30 ++++++++++++++++++++++++-
+ font_test.go                              | 25 +++++++++++++++++++++
+ 5 files changed, 128 insertions(+), 13 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4624.md
+ create mode 100644 development/2027-01-02-font-stage-4625.md
 
 ===== exit 0 =====
 
@@ -22,7 +24,9 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag|TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired)$' -count=1 -v -timeout=180s =====
+=== RUN   TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag
+--- PASS: TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag (0.00s)
 === RUN   TestFontContainerNamesSelectionIsIndependentOfRecordOrder
 --- PASS: TestFontContainerNamesSelectionIsIndependentOfRecordOrder (0.00s)
 === RUN   TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired
@@ -70,6 +74,10 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.204s
+ok  	github.com/jilieryuyi/go-headless	0.195s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
