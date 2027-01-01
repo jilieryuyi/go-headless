@@ -6,23 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   79d067248..166c8d2f6  main       -> origin/main
-Updating 79d067248..166c8d2f6
+   e6e0abde8..ce625cac4  main       -> origin/main
+Updating e6e0abde8..ce625cac4
 Fast-forward
- font_raster.go | 8 ++++----
- font_test.go   | 2 +-
- 2 files changed, 5 insertions(+), 5 deletions(-)
+ font_shaper.go | 7 ++++---
+ font_test.go   | 1 +
+ 2 files changed, 5 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFamilyListKeepsQuotedCommas|TestCSSFontStyleDescriptorParsingAndAngleMatching|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetMatchesCSSStretchBeforeStyle|TestCSSFontFamilyListKeepsQuotedCommas|TestCSSFontStyleDescriptorParsingAndAngleMatching)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
+=== RUN   TestSFNTFontSetMatchesCSSStretchBeforeStyle
+--- PASS: TestSFNTFontSetMatchesCSSStretchBeforeStyle (0.00s)
 === RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
 --- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
 === RUN   TestCSSFontFamilyListKeepsQuotedCommas
 --- PASS: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.079s
+ok  	github.com/jilieryuyi/go-headless	0.077s
 
 ===== exit 0 =====
