@@ -433,17 +433,17 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		return (SFNTShaper{Font: s.fonts[0]}).ShapeText(text, style)
 	}
 	graphemes := splitSFNTGraphemeClusters(text)
-	orderedFonts := s.fontsForStyle(style)
+	orderedFaces := s.fontsForStyle(style)
 	type fontRun struct {
 		font *FontContainer
 		text strings.Builder
 	}
 	runs := make([]fontRun, 0, len(graphemes))
 	for _, grapheme := range graphemes {
-		candidates := make([]*FontContainer, 0, len(orderedFonts))
-		for _, candidate := range orderedFonts {
-			if s.fontAllowedForGrapheme(candidate, grapheme) {
-				candidates = append(candidates, candidate)
+		candidates := make([]*FontContainer, 0, len(orderedFaces))
+		for _, faceIndex := range orderedFaces {
+			if s.faceAllowedForGrapheme(faceIndex, grapheme) {
+				candidates = append(candidates, s.fonts[faceIndex])
 			}
 		}
 		font, err := SelectSFNTFont(grapheme, candidates)
@@ -611,50 +611,40 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 	return ranges
 }
 
-func (s *SFNTFontSet) fontAllowedForGrapheme(font *FontContainer, grapheme string) bool {
-	if s == nil || font == nil {
+func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) bool {
+	if s == nil || faceIndex < 0 || faceIndex >= len(s.fonts) || s.fonts[faceIndex] == nil {
 		return false
 	}
-	found := false
-	for i, candidate := range s.fonts {
-		if candidate != font {
-			continue
-		}
-		found = true
-		ranges := s.faces[i].unicodeRanges
-		if len(ranges) == 0 {
-			return true
-		}
-		matches := true
-		for _, char := range grapheme {
-			covered := false
-			for _, allowed := range ranges {
-				if char >= allowed.first && char <= allowed.last {
-					covered = true
-					break
-				}
-			}
-			if !covered {
-				matches = false
+	ranges := s.faces[faceIndex].unicodeRanges
+	if len(ranges) == 0 {
+		return true
+	}
+	for _, char := range grapheme {
+		covered := false
+		for _, allowed := range ranges {
+			if char >= allowed.first && char <= allowed.last {
+				covered = true
 				break
 			}
 		}
-		if matches {
-			return true
+		if !covered {
+			return false
 		}
 	}
-	return !found
+	return true
 }
 
-func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
+func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 	if s == nil || len(s.fonts) == 0 {
 		return nil
 	}
 	families := parseCSSFontFamilyList(style.FontFamily)
 	if len(families) == 0 {
-		return s.fonts
+		indices := make([]int, len(s.fonts))
+		for i := range indices { indices[i] = i }
+		return indices
 	}
-	ordered := make([]*FontContainer, 0, len(s.fonts))
+	ordered := make([]int, 0, len(s.fonts))
 	used := make([]bool, len(s.fonts))
 	weight := cssFontWeight(style.FontWeight)
 	requestedStyle := strings.ToLower(strings.TrimSpace(style.FontStyle))
@@ -683,14 +673,14 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
 		})
 		for _, index := range matches {
 			if !used[index] {
-				ordered = append(ordered, s.fonts[index])
+				ordered = append(ordered, index)
 				used[index] = true
 			}
 		}
 	}
 	for i, font := range s.fonts {
 		if !used[i] {
-			ordered = append(ordered, font)
+			ordered = append(ordered, i)
 		}
 	}
 	return ordered
