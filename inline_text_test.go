@@ -482,6 +482,27 @@ func TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMR
 	}
 }
 
+
+func TestFormatTextRunsAppliesFullSizeKanaTextTransform(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-size-kana"}
+	for _, tc := range []struct {
+		name, input, want string
+	}{
+		{"small hiragana", "ぁぃぅぇぉっゃゅょゎゕゖ", "あいうえおつやゆよわかけ"},
+		{"small katakana", "ァィゥェォッャュョヮヵヶ", "アイウエオツヤユヨワカケ"},
+		{"small katakana phonetic extensions", "ㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ", "クシストヌハヒフヘホムラリルレロ"},
+		{"half-width small katakana", "ｧｨｩｪｫｯｬｭｮ", "アイウエオツヤユヨ"},
+		{"preserves full-size kana and unrelated text", "かなカナABC123", "かなカナABC123"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := FormatTextRuns([]TextRun{{Text: tc.input, Style: style}})
+			if len(got) != 1 || got[0].Text != tc.want {
+				t.Fatalf("full-size-kana(%q) = %#v, want %q", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
 	got := FormatTextRuns([]TextRun{{Text: "A", Style: style, SourceNodeID: 17}})

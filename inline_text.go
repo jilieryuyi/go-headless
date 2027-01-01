@@ -260,6 +260,8 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 			return "\u3000"
 		}
 		return width.Widen.String(string(r))
+	case "full-size-kana":
+		return fullSizeKana(r)
 	case "lowercase":
 		if r == '\u03a3' && isFinalGreekSigma(source, offset) {
 			return "\u03c2"
@@ -281,6 +283,59 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 		}
 	}
 	return string(r)
+}
+
+func fullSizeKana(r rune) string {
+	// Widen half-width kana first, then map small forms to full-size kana.
+	if r >= '\uff61' && r <= '\uff9d' {
+		widened := []rune(width.Widen.String(string(r)))
+		if len(widened) == 1 {
+			r = widened[0]
+		}
+	}
+	switch r {
+	case 'ぁ': return "あ"
+	case 'ぃ': return "い"
+	case 'ぅ': return "う"
+	case 'ぇ': return "え"
+	case 'ぉ': return "お"
+	case 'っ': return "つ"
+	case 'ゃ': return "や"
+	case 'ゅ': return "ゆ"
+	case 'ょ': return "よ"
+	case 'ゎ': return "わ"
+	case 'ゕ': return "か"
+	case 'ゖ': return "け"
+	case 'ァ': return "ア"
+	case 'ィ': return "イ"
+	case 'ゥ': return "ウ"
+	case 'ェ': return "エ"
+	case 'ォ': return "オ"
+	case 'ッ': return "ツ"
+	case 'ャ': return "ヤ"
+	case 'ュ': return "ユ"
+	case 'ョ': return "ヨ"
+	case 'ヮ': return "ワ"
+	case 'ヵ': return "カ"
+	case 'ヶ': return "ケ"
+	case 'ㇰ': return "ク"
+	case 'ㇱ': return "シ"
+	case 'ㇲ': return "ス"
+	case 'ㇳ': return "ト"
+	case 'ㇴ': return "ヌ"
+	case 'ㇵ': return "ハ"
+	case 'ㇶ': return "ヒ"
+	case 'ㇷ': return "フ"
+	case 'ㇸ': return "ヘ"
+	case 'ㇹ': return "ホ"
+	case 'ㇺ': return "ム"
+	case 'ㇻ': return "ラ"
+	case 'ㇼ': return "リ"
+	case 'ㇽ': return "ル"
+	case 'ㇾ': return "レ"
+	case 'ㇿ': return "ロ"
+	default: return string(r)
+	}
 }
 
 func isFinalGreekSigma(source string, offset int) bool {
