@@ -1760,7 +1760,26 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 		}
 		ranges = append(ranges, sfntUnicodeRange{first: rune(first), last: rune(last)})
 	}
-	return ranges
+	// Normalize descriptors once so grapheme coverage checks can use a
+	// logarithmic search instead of scanning every declared interval.
+	sort.Slice(ranges, func(i, j int) bool {
+		if ranges[i].first == ranges[j].first {
+			return ranges[i].last < ranges[j].last
+		}
+		return ranges[i].first < ranges[j].first
+	})
+	merged := ranges[:0]
+	for _, current := range ranges {
+		last := len(merged) - 1
+		if last >= 0 && current.first <= merged[last].last+1 {
+			if current.last > merged[last].last {
+				merged[last].last = current.last
+			}
+			continue
+		}
+		merged = append(merged, current)
+	}
+	return merged
 }
 
 func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) bool {
@@ -1778,14 +1797,10 @@ func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) boo
 		if char == '\u200d' || isUnicodeVariationSelector(char) {
 			continue
 		}
-		covered := false
-		for _, allowed := range ranges {
-			if char >= allowed.first && char <= allowed.last {
-				covered = true
-				break
-			}
-		}
-		if !covered {
+		index := sort.Search(len(ranges), func(i int) bool {
+			return ranges[i].last >= char
+		})
+		if index == len(ranges) || ranges[index].first > char {
 			return false
 		}
 	}
