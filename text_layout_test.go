@@ -88,11 +88,11 @@ func TestBuildTextLinesRejectsInvalidLetterSpacing(t *testing.T) {
 	}}
 	_, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "ab",
-		Style:         TextStyle{FontSize: "10px", LetterSpacing: "1em"},
+		Style:         TextStyle{FontSize: "10px", LetterSpacing: "1rem"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err == nil {
-		t.Fatal("invalid unsupported letter-spacing unit unexpectedly succeeded")
+		t.Fatal("unsupported rem letter-spacing unit unexpectedly succeeded")
 	}
 }
 
@@ -156,11 +156,11 @@ func TestBuildTextLinesRejectsInvalidWordSpacing(t *testing.T) {
 	}}
 	_, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b",
-		Style:         TextStyle{FontSize: "10px", WordSpacing: "1em"},
+		Style:         TextStyle{FontSize: "10px", WordSpacing: "1rem"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err == nil {
-		t.Fatal("invalid unsupported word-spacing unit unexpectedly succeeded")
+		t.Fatal("unsupported rem word-spacing unit unexpectedly succeeded")
 	}
 }
 
