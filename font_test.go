@@ -81606,6 +81606,41 @@ func TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	fallback, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(DejaVu Sans): %v", err)
+	}
+	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{
+		{Font: regular, Family: "Range Ordered Family", Weight: "700", UnicodeRange: "U+0041-005A"},
+		{Font: fallback, Family: "Range Ordered Family", Weight: "400", UnicodeRange: "U+0061-007A"},
+	})
+	if err != nil {
+		t.Fatalf("register range-constrained faces: %v", err)
+	}
+
+	style := TextStyle{FontFamily: "Range Ordered Family", FontWeight: "700", FontSize: "16px"}
+	for _, tc := range []struct {
+		text string
+		want *FontContainer
+	}{
+		{text: "A", want: regular},
+		{text: "g", want: fallback},
+	} {
+		shaped, shapeErr := set.ShapeText(tc.text, style)
+		if shapeErr != nil {
+			t.Fatalf("ShapeText(%q): %v", tc.text, shapeErr)
+		}
+		if len(shaped.Clusters) != 1 || shaped.Clusters[0].Font != tc.want {
+			t.Errorf("ShapeText(%q) selected %+v, want font %p", tc.text, shaped.Clusters, tc.want)
+		}
+	}
+}
+
 func TestSFNTFontSetHonorsCSSFontFamilyListPriority(t *testing.T) {
 	fonts := make([]*FontContainer, 0, 3)
 	for _, data := range [][]byte{goregular.TTF, goitalic.TTF, gobold.TTF} {
