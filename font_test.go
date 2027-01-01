@@ -4129,6 +4129,28 @@ func TestSFNTRasterizer(t *testing.T) {
 	if mask.AlphaAt(5, -7).A != 255 {
 		t.Fatalf("interior=%v", mask.AlphaAt(5, -7))
 	}
+	// Font-set shaping records the selected face on each glyph. A caller may
+	// therefore rasterize the shaped run without separately configuring a
+	// primary/default face on SFNTRasterizer.
+	faceOwnedMask, err := (SFNTRasterizer{}).RasterizeShapedText("A", style, ShapedText{
+		Clusters: []ShapedCluster{{Text: "A", Advance: 10, GlyphID: 0, HasGlyph: true, Font: f}},
+	})
+	if err != nil || faceOwnedMask == nil {
+		t.Fatalf("rasterize face-owned shaped glyph without default font: mask=%v err=%v", faceOwnedMask, err)
+	}
+	if !reflect.DeepEqual(faceOwnedMask, mask) {
+		t.Fatalf("face-owned shaped glyph differs from default-font rasterization: got=%#v want=%#v", faceOwnedMask, mask)
+	}
+	if _, err := (SFNTRasterizer{}).RasterizeShapedText("A", style, ShapedText{
+		Clusters: []ShapedCluster{{Text: "A", Advance: 10, GlyphID: 0, HasGlyph: true}},
+	}); err == nil {
+		t.Fatal("accepted a shaped glyph without either a cluster face or a default font")
+	}
+	if emptyMask, err := (SFNTRasterizer{}).RasterizeShapedText("\ufe0f", style, ShapedText{
+		Clusters: []ShapedCluster{{Text: "\ufe0f"}},
+	}); err != nil || emptyMask != nil {
+		t.Fatalf("rasterized a non-glyph cluster without a font: mask=%v err=%v", emptyMask, err)
+	}
 	empty, err := s.RasterizeText("", style)
 	if err != nil || empty != nil {
 		t.Fatalf("empty=%v err=%v", empty, err)

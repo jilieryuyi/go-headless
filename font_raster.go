@@ -69,12 +69,12 @@ func (s SFNTRasterizer) RasterizeShapedText(text string, style TextStyle, shaped
 		}
 		font = shaper.Font
 	}
-	if font == nil {
-		return nil, errors.New("goheadless: SFNT font must not be nil")
-	}
 	if shaper.VariationCoordinates == nil {
 		shaper.VariationCoordinates = s.VariationCoordinates
 	}
+	// A shaped run may carry the exact face on every glyph cluster. In that
+	// case a rasterizer-wide default font is unnecessary; rasterizeShapedText
+	// reports an error only if a glyph cluster has neither face source.
 	return s.rasterizeShapedText(font, text, style, shaper.VariationCoordinates, shaped)
 }
 
@@ -112,9 +112,18 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 		return nil
 	}
 	for _, cl := range shaped.Clusters {
+		// Non-glyph clusters (for example, standalone default-ignorable
+		// controls) consume their shaped advance but need no face metrics.
+		if !cl.HasGlyph {
+			pen += cl.Advance
+			continue
+		}
 		clusterFont := cl.Font
 		if clusterFont == nil {
 			clusterFont = font
+		}
+		if clusterFont == nil {
+			return nil, errors.New("goheadless: shaped glyph cluster has no font")
 		}
 		clusterMetrics, metricsErr := clusterFont.Metrics()
 		if metricsErr != nil {
@@ -124,10 +133,6 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 		// The shaper owns Unicode-to-glyph resolution (including cmap format 14,
 		// substitutions and kerning). Re-resolving source text here could draw a
 		// different glyph from the one whose advance was used for placement.
-		if !cl.HasGlyph {
-			pen += cl.Advance
-			continue
-		}
 		clusterCoordinates := cl.VariationCoordinates
 		// Font-set shaping records the selected face on each cluster. A nil
 		// per-cluster coordinate map is authoritative for that face (for
