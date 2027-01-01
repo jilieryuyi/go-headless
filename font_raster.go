@@ -1280,6 +1280,8 @@ func isSFNTGraphemeControl(r rune) bool {
 
 // graphemeExtendRanges and graphemeSpacingMarkRanges are the exact Unicode
 // 17.0.0 Grapheme_Cluster_Break properties used by UAX #29 GB9 and GB9a.
+// The final ranges include U+E0020..U+E007F TAG characters: Unicode 17 assigns
+// them GCB=Extend (not Control), just like the supplementary variation selectors.
 // They are generated from GraphemeBreakProperty.txt, not Go General_Category.
 var graphemeExtendRanges = [...]sfntUnicodeRange{
 	{0x300, 0x36f}, {0x483, 0x489}, {0x591, 0x5bd}, {0x5bf, 0x5bf},
