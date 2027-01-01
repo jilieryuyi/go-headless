@@ -82217,8 +82217,8 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		return font
 	}
 	for _, tc := range []struct {
-		name string
-		font *FontContainer
+		name                    string
+		font                    *FontContainer
 		normal, italic, oblique bool
 	}{
 		{
@@ -82230,13 +82230,13 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 			font: makeTwoAxisFont("slnt", -20, -15, -10, 1, 1, 1),
 		},
 		{
-			name: "slnt excludes upright so ital-only style is unreachable",
-			font: makeTwoAxisFont("ital", 0, 0, 1, -20, -15, -10),
+			name:    "slnt excludes upright so ital-only style is unreachable",
+			font:    makeTwoAxisFont("ital", 0, 0, 1, -20, -15, -10),
 			oblique: true,
 		},
 		{
-			name: "ital supports upright so slnt-only style remains reachable",
-			font: makeTwoAxisFont("slnt", -20, -15, -10, 0, 0, 1),
+			name:    "ital supports upright so slnt-only style remains reachable",
+			font:    makeTwoAxisFont("slnt", -20, -15, -10, 0, 0, 1),
 			oblique: true,
 		},
 	} {
