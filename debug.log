@@ -5,13 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   96faaf7c9..ccc48e667  main       -> origin/main
-Updating 96faaf7c9..ccc48e667
-Fast-forward
- font_raster.go | 9 +++++----
- font_test.go   | 1 +
- 2 files changed, 6 insertions(+), 4 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -22,6 +16,6 @@ Fast-forward
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFamily.|TestCSSFontStyle.|TestSFNTFontSet.|TestSFNTGraphemeFallback.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.|TestLayoutWithTextShaper.)$' -count=1 -v -timeout=180s =====
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.071s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless	0.063s [no tests to run]
 
 ===== exit 0 =====
