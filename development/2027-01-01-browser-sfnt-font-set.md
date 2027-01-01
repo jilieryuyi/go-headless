@@ -150,3 +150,18 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `441bb6268899f01a1051c331934a25aed5a720ef` — correct the Unicode fallback regression assertion.
 
 **Current main HEAD before this plan update:** `f9fb657a87289bb17879c1c2f1a3764a322dc418`.
+
+
+## CSS unicode-range parser hardening — 2027-01-01
+
+- [x] Enforce the CSS six-hex-digit limit for single values, explicit endpoints, and wildcard forms.
+- [x] Accept valid all-wildcard forms such as `U+????` while retaining the Unicode scalar upper bound.
+- [x] Reject misplaced wildcards, empty range endpoints, and overlong code-point tokens.
+- [x] Add grammar-boundary regressions to the existing `font_test.go`.
+- [ ] Run gofmt and focused unicode-range/font-registration tests locally; correlate the next root debug log with this implementation.
+
+**Status:** IN_PROGRESS — parser hardening committed; local validation pending. The repository's current root `debug.log` predates the unicode-range implementation and is not evidence for this batch. Ignore CI results.
+
+**Implementation commits:**
+- `625d4fc5e700b7e9d613aa5bfdc2d6214b949a7f` — validate CSS unicode-range token lengths and wildcard grammar.
+- `b83048307678ccd23771a9b2b341f226c3ea2c5d` — cover unicode-range grammar boundaries.
