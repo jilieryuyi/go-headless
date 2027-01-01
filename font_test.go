@@ -80452,6 +80452,8 @@ func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 		{"62.5%", 125},
 		{"87.5%", 175},
 		{"150%", 300},
+		{"125", 200}, // Bare numbers are not CSS font-stretch percentages.
+		{"-25%", 200},
 	} {
 		if got := cssFontStretch(tc.value); got != tc.want {
 			t.Errorf("cssFontStretch(%q) = %d, want %d", tc.value, got, tc.want)
@@ -80540,6 +80542,7 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 		{"150%", 150},
 		{"ultra-condensed", 50},
 		{"ultra-expanded", 200},
+		{"125", 100}, // Invalid bare number falls back to normal stretch.
 	} {
 		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: tc.stretch}, nil)
 		if coordinateErr != nil {
