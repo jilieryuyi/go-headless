@@ -274,3 +274,12 @@ func TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak(t *testing.T)
 		t.Fatalf("capitalized preserved lines = %#v, want First, hard break, Second", got)
 	}
 }
+
+func TestTextStyleFromComputedIncludesTextTransform(t *testing.T) {
+	style := textStyleFromComputed(map[string]string{
+		"text-transform": "uppercase",
+	})
+	if style.TextTransform != "uppercase" {
+		t.Fatalf("computed text-transform = %q, want uppercase", style.TextTransform)
+	}
+}
