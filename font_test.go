@@ -82753,7 +82753,7 @@ func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
 	build := func(records []struct {
 		platform, encoding, language uint16
-		value string
+		value                        string
 	}) *FontContainer {
 		const recordSize = 12
 		stringOffset := 6 + len(records)*recordSize
@@ -82768,7 +82768,9 @@ func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
 			binary.BigEndian.PutUint16(record[4:6], item.language)
 			binary.BigEndian.PutUint16(record[6:8], 1)
 			encoded := make([]byte, 0, len(item.value)*2)
-			for _, char := range item.value { encoded = append(encoded, byte(char>>8), byte(char)) }
+			for _, char := range item.value {
+				encoded = append(encoded, byte(char>>8), byte(char))
+			}
 			binary.BigEndian.PutUint16(record[8:10], uint16(len(encoded)))
 			binary.BigEndian.PutUint16(record[10:12], uint16(len(storage)))
 			storage = append(storage, encoded...)
@@ -82782,12 +82784,14 @@ func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
 		binary.BigEndian.PutUint32(data[24:28], uint32(len(table)))
 		copy(data[28:], table)
 		font, err := ParseFontContainer(data)
-		if err != nil { t.Fatalf("ParseFontContainer: %v", err) }
+		if err != nil {
+			t.Fatalf("ParseFontContainer: %v", err)
+		}
 		return font
 	}
 	records := []struct {
 		platform, encoding, language uint16
-		value string
+		value                        string
 	}{
 		{3, 10, 0x0409, "Zulu UCS4"},
 		{3, 1, 0x0409, "Alpha BMP"},
@@ -82797,7 +82801,7 @@ func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
 	for _, reverse := range []bool{false, true} {
 		ordered := append([]struct {
 			platform, encoding, language uint16
-			value string
+			value                        string
 		}(nil), records...)
 		if reverse {
 			for left, right := 0, len(ordered)-1; left < right; left, right = left+1, right-1 {
@@ -82805,7 +82809,9 @@ func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
 			}
 		}
 		names, err := build(ordered).Names()
-		if err != nil { t.Fatalf("Names(reverse=%v): %v", reverse, err) }
+		if err != nil {
+			t.Fatalf("Names(reverse=%v): %v", reverse, err)
+		}
 		if names.Family != "Alpha BMP" {
 			t.Fatalf("Names(reverse=%v).Family = %q, want Alpha BMP", reverse, names.Family)
 		}
