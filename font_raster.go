@@ -368,9 +368,9 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		}
 		face.stretchMinExact = stretchMinExact
 		face.stretchMaxExact = stretchMaxExact
-		face.stretchMin = int(math.Round(stretchMinExact * 2))
-		face.stretchMax = int(math.Round(stretchMaxExact * 2))
-		face.stretch = int(math.Round((stretchMinExact + (stretchMaxExact-stretchMinExact)/2) * 2))
+		face.stretchMin = cssFontStretchCompatibilityValue(stretchMinExact)
+		face.stretchMax = cssFontStretchCompatibilityValue(stretchMaxExact)
+		face.stretch = cssFontStretchCompatibilityValue(stretchMinExact + (stretchMaxExact-stretchMinExact)/2)
 		if descriptor := strings.TrimSpace(registration.UnicodeRange); descriptor != "" {
 			ranges, valid := parseSFNTUnicodeRangesWithValidity(descriptor)
 			if !valid {
@@ -2152,35 +2152,60 @@ func decodeCSSFontFamilyEscapes(value string) string {
 }
 
 func cssFontStretch(value string) int {
+	coordinate := cssFontStretchCoordinate(value)
+	return cssFontStretchCompatibilityValue(coordinate)
+}
+
+// cssFontStretchCoordinate preserves fractional CSS font-stretch percentages
+// for variable OpenType wdth axes. CSS permits any finite non-negative
+// percentage; the selected font's wdth axis supplies the effective bounds.
+func cssFontStretchCoordinate(value string) float64 {
 	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "", "normal", "100%":
-		return 200
 	case "ultra-condensed":
-		return 100
+		return 50
 	case "extra-condensed":
-		return 125
+		return 62.5
 	case "condensed":
-		return 150
+		return 75
 	case "semi-condensed":
-		return 175
+		return 87.5
+	case "", "normal":
+		return 100
 	case "semi-expanded":
-		return 225
+		return 112.5
 	case "expanded":
-		return 250
+		return 125
 	case "extra-expanded":
-		return 300
+		return 150
 	case "ultra-expanded":
-		return 400
+		return 200
 	}
 	value = strings.TrimSpace(value)
 	if strings.HasSuffix(value, "%") {
 		value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
 	}
 	parsed, err := strconv.ParseFloat(value, 64)
-	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
-		return 200
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 {
+		return 100
 	}
-	return int(math.Round(parsed * 2))
+	return parsed
+}
+
+func cssFontStretchCompatibilityValue(coordinate float64) int {
+	maximum := float64(int(^uint(0) >> 1))
+	if math.IsNaN(coordinate) || coordinate < 0 {
+		coordinate = 100
+	}
+	if math.IsInf(coordinate, 0) || coordinate > maximum/2 {
+		return int(^uint(0) >> 1)
+	}
+	value := int(math.Round(coordinate * 2))
+	if value == 0 {
+		// Zero is a valid exact CSS percentage, but the legacy integer
+		// metadata uses zero as its "unset" sentinel.
+		return 1
+	}
+	return value
 }
 
 // cssFontStretchRange parses the @font-face font-stretch descriptor. A
@@ -2262,7 +2287,7 @@ func cssFontStretchRangeCoordinates(value string) (float64, float64, bool) {
 		}
 		number := strings.TrimSpace(strings.TrimSuffix(part, "%"))
 		parsed, err := strconv.ParseFloat(number, 64)
-		return parsed, err == nil && !math.IsNaN(parsed) && !math.IsInf(parsed, 0) && parsed > 0 && parsed <= 1000
+		return parsed, err == nil && !math.IsNaN(parsed) && !math.IsInf(parsed, 0) && parsed >= 0
 	}
 	minimum, ok := parse(parts[0])
 	if !ok {
