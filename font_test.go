@@ -80878,6 +80878,16 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if len(explicitCoordinates) != 1 || explicitCoordinates["wght"] != 500 {
 		t.Fatalf("direct SFNT shaping mutated caller coordinates: %#v", explicitCoordinates)
 	}
+	// Rasterization must use the exact face-local coordinate snapshot from
+	// shaping, not unrelated coordinates configured on a reusable rasterizer.
+	// The deliberately unsupported axis makes accidental fallback observable.
+	rasterizer := SFNTRasterizer{
+		Font: font,
+		VariationCoordinates: map[string]float64{"ABCD": 1},
+	}
+	if _, rasterErr := rasterizer.RasterizeShapedText("A", TextStyle{FontSize: "16px"}, directShaped); rasterErr != nil {
+		t.Fatalf("rasterize direct shaped output using its coordinate snapshot: %v", rasterErr)
+	}
 	if _, err := (SFNTShaper{Font: font}).ShapeText("A", TextStyle{
 		FontSize: "16px", FontVariationSettings: `"wght" NaN`,
 	}); err == nil {
