@@ -252,6 +252,51 @@ func TestFontContainer(t *testing.T) {
 	}
 }
 
+
+func TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings(t *testing.T) {
+	// The first record deliberately uses a Macintosh script encoding that
+	// this parser does not implement. It must not be decoded as Latin-1 or
+	// outrank the supported Macintosh Roman record.
+	nameTable := make([]byte, 30+9)
+	binary.BigEndian.PutUint16(nameTable[0:2], 0)  // format
+	binary.BigEndian.PutUint16(nameTable[2:4], 2)  // name records
+	binary.BigEndian.PutUint16(nameTable[4:6], 30) // string storage
+	records := nameTable[6:30]
+	binary.BigEndian.PutUint16(records[0:2], 1) // Macintosh platform
+	binary.BigEndian.PutUint16(records[2:4], 1) // unsupported script encoding
+	binary.BigEndian.PutUint16(records[4:6], 0)
+	binary.BigEndian.PutUint16(records[6:8], 1) // family name
+	binary.BigEndian.PutUint16(records[8:10], 5)
+	binary.BigEndian.PutUint16(records[10:12], 0)
+	binary.BigEndian.PutUint16(records[12:14], 1) // Macintosh platform
+	binary.BigEndian.PutUint16(records[14:16], 0) // Macintosh Roman
+	binary.BigEndian.PutUint16(records[16:18], 0)
+	binary.BigEndian.PutUint16(records[18:20], 1) // family name
+	binary.BigEndian.PutUint16(records[20:22], 4)
+	binary.BigEndian.PutUint16(records[22:24], 5)
+	copy(nameTable[30:], []byte{'W', 'r', 'o', 'n', 'g', 'c', 'a', 'f', 0x8e})
+
+	fontData := make([]byte, 28+len(nameTable))
+	copy(fontData[:4], "\\x00\\x01\\x00\\x00")
+	binary.BigEndian.PutUint16(fontData[4:6], 1)
+	copy(fontData[12:16], "name")
+	binary.BigEndian.PutUint32(fontData[20:24], 28)
+	binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+	copy(fontData[28:], nameTable)
+
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("ParseFontContainer: %v", err)
+	}
+	names, err := font.Names()
+	if err != nil {
+		t.Fatalf("Names: %v", err)
+	}
+	if names.Family != "café" {
+		t.Fatalf("Macintosh Roman family = %q, want %q", names.Family, "café")
+	}
+}
+
 func TestFontContainerValidatesTableDirectoryCountBoundary(t *testing.T) {
 	makeFont := func(count int) []byte {
 		directoryEnd := 12 + 16*count
