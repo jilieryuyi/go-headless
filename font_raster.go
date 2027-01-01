@@ -2675,8 +2675,7 @@ func cssFontWeightDistance(requested, available int) int {
 func isCSSGenericFontFamily(family string) bool {
 	switch strings.ToLower(strings.TrimSpace(family)) {
 	case "serif", "sans-serif", "monospace", "cursive", "fantasy",
-		"ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded",
-		"math", "emoji", "fangsong":
+		"ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded":
 		return true
 	default:
 		return false
@@ -2688,14 +2687,12 @@ func isCSSGenericFontFamily(family string) bool {
 // deterministic approximation, not platform system-font discovery.
 func cssGenericFontFamilyCategory(family string) string {
 	switch strings.ToLower(strings.TrimSpace(family)) {
-	case "ui-serif", "math", "fangsong":
+	case "ui-serif":
 		return "serif"
 	case "ui-sans-serif", "ui-rounded":
 		return "sans-serif"
 	case "ui-monospace":
 		return "monospace"
-	case "emoji":
-		return "fantasy"
 	default:
 		return strings.ToLower(strings.TrimSpace(family))
 	}
