@@ -80028,6 +80028,12 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 			t.Fatalf("cluster %d variation coordinates = %#v, want independent wght=650 snapshot", i, cluster.VariationCoordinates)
 		}
 	}
+	if extended.shaper.ScriptTag != configured.ScriptTag ||
+		extended.shaper.LanguageTag != configured.LanguageTag ||
+		!reflect.DeepEqual(extended.shaper.AlternateFeatureTags, configured.AlternateFeatureTags) ||
+		!reflect.DeepEqual(extended.shaper.VariationCoordinates, configured.VariationCoordinates) {
+		t.Fatalf("extending font set lost configured shaping options: got %+v, want %+v", extended.shaper, configured)
+	}
 	configured.VariationCoordinates["wght"] = 700
 	if got := shaped.Clusters[0].VariationCoordinates["wght"]; got != 650 {
 		t.Fatalf("shaped cluster followed later shaper-config mutation: wght=%v, want 650", got)
@@ -80035,11 +80041,5 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	shaped.Clusters[0].VariationCoordinates["wght"] = 500
 	if got := shaped.Clusters[1].VariationCoordinates["wght"]; got != 650 {
 		t.Fatalf("clusters share mutable variation-coordinate maps: second wght=%v, want 650", got)
-	}
-	if extended.shaper.ScriptTag != configured.ScriptTag ||
-		extended.shaper.LanguageTag != configured.LanguageTag ||
-		!reflect.DeepEqual(extended.shaper.AlternateFeatureTags, configured.AlternateFeatureTags) ||
-		!reflect.DeepEqual(extended.shaper.VariationCoordinates, configured.VariationCoordinates) {
-		t.Fatalf("extending font set lost configured shaping options: got %+v, want %+v", extended.shaper, configured)
 	}
 }
