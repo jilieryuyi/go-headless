@@ -674,7 +674,75 @@ func cloneSFNTVariationCoordinates(coordinates map[string]float64) map[string]fl
 	return cloned
 }
 
+func parseCSSFontVariationSettings(value string) (map[string]float64, error) {
+	value = trimCSSWhitespace(removeCSSComments(value))
+	if strings.EqualFold(value, "normal") {
+		return nil, nil
+	}
+	if value == "" {
+		return nil, errors.New("goheadless: empty font-variation-settings")
+	}
+	settings := make(map[string]float64)
+	for _, component := range splitCSS(value, ',') {
+		component = trimCSSWhitespace(component)
+		if len(component) < 2 || (component[0] != '\'' && component[0] != '"') {
+			return nil, errors.New("goheadless: font-variation-settings axis tag must be quoted")
+		}
+		quote := component[0]
+		end := -1
+		for i := 1; i < len(component); i++ {
+			if component[i] == '\\\\' {
+				i++
+				continue
+			}
+			if component[i] == quote {
+				end = i
+				break
+			}
+		}
+		if end < 0 {
+			return nil, errors.New("goheadless: unterminated font-variation-settings axis tag")
+		}
+		tag, ok := decodeCSSString(component[1:end])
+		if !ok || len(tag) != 4 {
+			return nil, errors.New("goheadless: font-variation-settings axis tag must contain four characters")
+		}
+		for i := 0; i < len(tag); i++ {
+			if tag[i] < 0x20 || tag[i] > 0x7e {
+				return nil, errors.New("goheadless: invalid font-variation-settings axis tag")
+			}
+		}
+		number := trimCSSWhitespace(component[end+1:])
+		if number == "" {
+			return nil, errors.New("goheadless: missing font-variation-settings coordinate")
+		}
+		coordinate, err := strconv.ParseFloat(number, 64)
+		if err != nil || math.IsNaN(coordinate) || math.IsInf(coordinate, 0) {
+			return nil, errors.New("goheadless: invalid font-variation-settings coordinate")
+		}
+		settings[tag] = coordinate
+	}
+	if len(settings) == 0 {
+		return nil, errors.New("goheadless: no font-variation-settings axes")
+	}
+	return settings, nil
+}
+
 func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coordinates map[string]float64) (map[string]float64, error) {
+	cssSettings, settingsErr := parseCSSFontVariationSettings(style.FontVariationSettings)
+	if settingsErr != nil {
+		return nil, settingsErr
+	}
+	if len(cssSettings) > 0 {
+		merged := cloneSFNTVariationCoordinates(coordinates)
+		if merged == nil { merged = make(map[string]float64, len(cssSettings)) }
+		for tag, coordinate := range cssSettings {
+			if _, explicitlyProvided := merged[tag]; !explicitlyProvided {
+				merged[tag] = coordinate
+			}
+		}
+		coordinates = merged
+	}
 	if font == nil {
 		return coordinates, nil
 	}
