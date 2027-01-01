@@ -79246,10 +79246,10 @@ func TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements(t *testing.T) {
 			wantSupport: false,
 		},
 		{
-			name:        "one supported technology in hint list",
+			name:        "every listed technology is required",
 			src:         `url("variable.ttf") tech(color-COLRv1, variations)`,
 			wantTech:    []string{"color-colrv1", "variations"},
-			wantSupport: true,
+			wantSupport: false,
 		},
 		{
 			name:        "unknown technology is not silently ignored",
