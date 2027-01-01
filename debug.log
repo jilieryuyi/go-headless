@@ -6,18 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   bcc51e9da..84860ed06  main       -> origin/main
-Updating bcc51e9da..84860ed06
+   1cebf57c0..e09c4b8e1  main       -> origin/main
+Updating 1cebf57c0..e09c4b8e1
 Fast-forward
- DEVELOPMENT_PLAN.md                             | 11 +++++++++++
- development/2027-01-01-browser-sfnt-font-set.md | 13 +++++++++++++
- font_raster.go                                  |  8 +++++++-
- font_test.go                                    |  3 +++
- 4 files changed, 34 insertions(+), 1 deletion(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 6 ++++--
+ font_test.go                                    | 5 ++++-
+ 2 files changed, 8 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
@@ -25,6 +23,6 @@ Fast-forward
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.129s
+ok  	github.com/jilieryuyi/go-headless	0.077s
 
 ===== exit 0 =====
