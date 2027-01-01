@@ -79031,6 +79031,40 @@ func TestWithSFNTFontConfiguresMatchedTextBackends(t *testing.T) {
 	}
 }
 
+func TestWithSFNTFontSetConfiguresMatchedFallbackBackends(t *testing.T) {
+	if err := WithSFNTFontSet(nil)(&browserConfig{}); err == nil {
+		t.Fatal("WithSFNTFontSet accepted a nil font set")
+	}
+	empty := &SFNTFontSet{}
+	if err := WithSFNTFontSet(empty)(&browserConfig{}); err == nil {
+		t.Fatal("WithSFNTFontSet accepted an empty font set")
+	}
+	primary, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	fallback, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(DejaVu Sans): %v", err)
+	}
+	fonts, err := NewSFNTFontSet(primary, fallback)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+	cfg := browserConfig{}
+	if err := WithSFNTFontSet(fonts)(&cfg); err != nil {
+		t.Fatalf("WithSFNTFontSet: %v", err)
+	}
+	shaper, ok := cfg.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok || shaper != fonts {
+		t.Fatalf("configured TextShaper = %#v; want supplied SFNTFontSet", cfg.renderConfig.TextShaper)
+	}
+	rasterizer, ok := cfg.renderConfig.TextRasterizer.(*SFNTFontSet)
+	if !ok || rasterizer != fonts {
+		t.Fatalf("configured TextRasterizer = %#v; want the same SFNTFontSet", cfg.renderConfig.TextRasterizer)
+	}
+}
+
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if _, err := NewSFNTFontSet(); err == nil {
 		t.Fatal("NewSFNTFontSet accepted an empty font list")
