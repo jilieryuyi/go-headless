@@ -471,7 +471,7 @@ func parseCSSFontFamilyList(value string) []string {
 		c:=value[i]
 		if escaped { escaped=false; continue }
 		if quote!=0 {
-			if c=='\\\\' { escaped=true } else if c==quote { quote=0 }
+			if c=='\\' { escaped=true } else if c==quote { quote=0 }
 			continue
 		}
 		if c=='\\'' || c=='"' { quote=c; continue }
