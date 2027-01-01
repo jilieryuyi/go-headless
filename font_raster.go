@@ -663,7 +663,11 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 				font = s.fonts[len(s.fonts)-1]
 			}
 		}
-		if len(runs) == 0 || runs[len(runs)-1].font != font || runs[len(runs)-1].forceNotdef != forceNotdef {
+		// Keep each last-resort grapheme isolated. A normal shaping run may
+		// combine adjacent source clusters through GSUB; that is not valid for
+		// a unicode-range exclusion, which must produce a deterministic .notdef
+		// for each excluded grapheme.
+		if forceNotdef || len(runs) == 0 || runs[len(runs)-1].font != font || runs[len(runs)-1].forceNotdef != forceNotdef {
 			runs = append(runs, fontRun{font: font, forceNotdef: forceNotdef})
 		}
 		runs[len(runs)-1].text.WriteString(grapheme)
@@ -699,19 +703,15 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 				return ShapedText{}, metricsErr
 			}
 			advance := float64(notdefAdvance) * size / float64(metrics.UnitsPerEm)
-			for i := range shaped.Clusters {
-				cluster := &shaped.Clusters[i]
-				if !cluster.HasGlyph {
-					continue
-				}
-				cluster.GlyphID = 0
-				cluster.Advance = advance
-				cluster.XOffset = 0
-				cluster.YOffset = 0
-				cluster.YAdvance = 0
-				cluster.LigatureComponents = nil
-				cluster.LigatureSpanContinuation = false
-			}
+			// Discard cmap/GSUB/GPOS output for this excluded grapheme.
+			// Keeping one source cluster with glyph zero prevents ligatures or
+			// mark positioning from changing the last-resort glyph identity.
+			shaped.Clusters = []ShapedCluster{{
+				Text:     run.text.String(),
+				Advance:  advance,
+				GlyphID:  0,
+				HasGlyph: true,
+			}}
 		}
 		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
 		result.Descent = math.Max(result.Descent, shaped.Descent)
