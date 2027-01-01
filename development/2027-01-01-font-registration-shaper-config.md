@@ -33,13 +33,16 @@
 - [x] Pass the configured shaper template through `SFNTFontSet.RasterizeShapedText`.
 - [x] Extend the existing registration regression to assert that a non-default `wght` coordinate survives shaping.
 - [x] Verify every shaped cluster owns an independent coordinate snapshot that is unaffected by later shaper-config or sibling-cluster mutation.
+- [x] Verify cluster-specific coordinates override rasterizer-wide defaults when drawing already-shaped variable-font glyphs.
 - [ ] Run gofmt and focused SFNT font-set / variable-font tests.
 - [ ] Run the full local Go suite.
 - [ ] Ignore CI results and verify the next root `debug*.log` against the exact pulled commit.
 
 **Implementation commits:** `559f543` (cluster model), `f9bb1b2` (raster propagation), `5bd8d55` (regression assertion), `f121750` (per-cluster coordinate snapshot).
 
-**Status:** Implementation and strengthened regression committed; local validation pending. The new regression uses a synthetic `fvar` axis on the existing Go Regular fixture to check a non-default coordinate and per-cluster snapshot isolation. The root `DEVELOPMENT_PLAN.md` remains unchanged because the earlier multi-megabyte update path failed at the transport layer; this stage note is the incremental plan record.
+**Status:** Implementation and strengthened regression committed; local validation pending. The registration regression uses a synthetic `fvar` axis on the existing Go Regular fixture to check a non-default coordinate and per-cluster snapshot isolation. The existing gvar rasterization regression now also checks that cluster coordinates override conflicting rasterizer-wide defaults, producing the same pixels as the shaped variable-font instance. The root `DEVELOPMENT_PLAN.md` remains unchanged because the earlier multi-megabyte update path failed at the transport layer; this stage note is the incremental plan record.
 
 
 **Follow-up implementation commits:** `67061d3` and `fa7ce6d` strengthen the existing registration regression with a synthetic `wght` axis and mutation-isolation checks; no new test file was added.
+
+**Additional regression commit:** `d12ba26` adds the cluster-coordinate-versus-rasterizer-default outline assertion to the existing variable-font rasterization test.
