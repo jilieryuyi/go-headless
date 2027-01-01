@@ -80374,7 +80374,6 @@ func TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend(t *testing.T) {
 	}
 }
 
-
 func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -80416,7 +80415,6 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
 	}
 }
-
 
 func TestSFNTGraphemeControlMatchesUnicode17GCBProperty(t *testing.T) {
 	tests := []struct {
