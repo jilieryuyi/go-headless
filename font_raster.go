@@ -608,8 +608,16 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if italicAxis != nil {
 		if _, explicit := coordinates["ital"]; !explicit {
-			if requestedStyle == "italic" {
+			switch requestedStyle {
+			case "italic":
 				italic = 1
+			case "oblique":
+				// CSS font matching may select an italic-only variable face
+				// when no oblique-capable face is available. Preserve that
+				// fallback in the rendered instance instead of leaving ital=0.
+				if slantAxis == nil {
+					italic = 1
+				}
 			}
 			italic = math.Max(italicAxis.MinValue, math.Min(italicAxis.MaxValue, italic))
 			applyItalic = true
@@ -617,8 +625,15 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if slantAxis != nil {
 		if _, explicit := coordinates["slnt"]; !explicit {
-			if requestedStyle == "oblique" {
+			switch requestedStyle {
+			case "oblique":
 				slant = -(angleMin + angleMax) / 2
+			case "italic":
+				// An slnt-only face is the CSS fallback for italic when no
+				// ital axis exists. Use CSS's default oblique angle (14deg).
+				if italicAxis == nil {
+					slant = -14
+				}
 			}
 			slant = math.Max(slantAxis.MinValue, math.Min(slantAxis.MaxValue, slant))
 			applySlant = true
