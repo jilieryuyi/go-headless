@@ -459,7 +459,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				switch {
 				case selection&0x0200 != 0: // OS/2 fsSelection OBLIQUE.
 					face.style = "oblique"
-					face.styleAngleMin, face.styleAngleMax = 14, 14
+					face.styleAngleMin, face.styleAngleMax = sfntObliqueAngle(font)
 					hasOS2StyleSelection = true
 				case selection&0x0001 != 0: // OS/2 fsSelection ITALIC.
 					face.style = "italic"
@@ -2331,6 +2331,26 @@ func parseCSSFontStyleDescriptor(value string) (style string, angleMin, angleMax
 
 func cssFontStyleDistance(requested, available string) int {
 	return cssFontStyleRangeDistance(requested, available, 14, 14)
+}
+
+// sfntObliqueAngle converts the post table's clockwise italic angle to the
+// positive CSS oblique angle. A missing, zero, or out-of-range value uses the
+// CSS default oblique angle of 14 degrees.
+func sfntObliqueAngle(font *FontContainer) (float64, float64) {
+	const defaultAngle = 14.0
+	if font == nil {
+		return defaultAngle, defaultAngle
+	}
+	post, ok := font.Table("post")
+	if !ok || len(post) < 8 {
+		return defaultAngle, defaultAngle
+	}
+	italicAngle := int32(binary.BigEndian.Uint32(post[4:8]))
+	angle := -float64(italicAngle) / 65536
+	if angle <= -90 || angle >= 90 || angle == 0 {
+		return defaultAngle, defaultAngle
+	}
+	return angle, angle
 }
 
 func cssFontStyleRangeDistance(requested, available string, availableMin, availableMax float64) int {
