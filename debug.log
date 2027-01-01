@@ -6,47 +6,35 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   17998d0eb..82a85ac70  main       -> origin/main
-Updating 17998d0eb..82a85ac70
+   6786c9faf..47dc90513  main       -> origin/main
+Updating 6786c9faf..47dc90513
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
- page_pipeline_test.go                             |  6 +++---
- 2 files changed, 14 insertions(+), 3 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 10 +++++
+ font_test.go                                      | 46 +++++++++++++++++++++++
+ 2 files changed, 56 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page.go page_pipeline_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
---- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
-=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
---- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
-=== RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
---- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
-=== RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
---- PASS: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
-=== RUN   TestFontFaceRegistrationsPreserveUnicodeRange
---- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
-=== RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
---- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
-=== RUN   TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource
---- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.06s)
-=== RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
---- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
-=== RUN   TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder
---- PASS: TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder (0.00s)
-=== RUN   TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration
---- PASS: TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration (0.00s)
-=== RUN   TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder
---- PASS: TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder (0.00s)
-=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure (0.00s)
-=== RUN   TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure
---- PASS: TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSet.|TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback|TestCSSRelativeFontWeightFeedsVariableWghtAxis|TestCSSFontWeight.|TestCSSFontStretch.*)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages
+--- PASS: TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages (0.00s)
+=== RUN   TestCSSFontStretchRangeCoordinatesPreserveFractions
+--- PASS: TestCSSFontStretchRangeCoordinatesPreserveFractions (0.00s)
+=== RUN   TestCSSFontStretchParsingAndDirectionalMatching
+--- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
+=== RUN   TestCSSFontStretchCoordinatePreservesFractionalValues
+--- PASS: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
+=== RUN   TestCSSRelativeFontWeightFeedsVariableWghtAxis
+--- PASS: TestCSSRelativeFontWeightFeedsVariableWghtAxis (0.00s)
+=== RUN   TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback
+--- PASS: TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback (0.00s)
+=== RUN   TestCSSFontStretchValueMatchesNonNegativePercentageDomain
+--- PASS: TestCSSFontStretchValueMatchesNonNegativePercentageDomain (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.656s
+ok  	github.com/jilieryuyi/go-headless	0.529s
 
 ===== exit 0 =====
