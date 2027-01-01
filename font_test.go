@@ -252,7 +252,6 @@ func TestFontContainer(t *testing.T) {
 	}
 }
 
-
 func TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings(t *testing.T) {
 	// The first record deliberately uses a Macintosh script encoding that
 	// this parser does not implement. It must not be decoded as Latin-1 or
