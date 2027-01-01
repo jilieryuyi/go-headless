@@ -79281,3 +79281,20 @@ func TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout(t *testing.T) {
 		t.Fatalf("CSS font matching did not reach source spans: regular=%q bold=%q lines=%#v", regularText.String(), boldText.String(), p.TextLines)
 	}
 }
+
+func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil { t.Fatal(err) }
+	mono, err := ParseFontContainer(gomono.TTF)
+	if err != nil { t.Fatal(err) }
+	if sfntGenericFamily(mono) != "monospace" {
+		t.Fatal("monospaced fixture was not classified from its post table")
+	}
+	set, err := NewSFNTFontSet(regular, mono)
+	if err != nil { t.Fatal(err) }
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily:"monospace", FontSize:"16px"})
+	if err != nil { t.Fatal(err) }
+	if len(shaped.Clusters)==0 || shaped.Clusters[0].Font != mono {
+		t.Fatalf("generic monospace selected wrong face: %+v", shaped.Clusters)
+	}
+}
