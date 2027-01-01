@@ -82866,6 +82866,22 @@ func TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired(t *testing.T) {
 		{3, 1, 0x0409, 2, "US Legacy Subfamily"},
 		{3, 1, 0x0809, 1, "British Legacy Family"},
 	}
+	// A missing US subfamily must not be filled with the British one.
+	mismatched := []struct {
+		platform, encoding, language, nameID uint16
+		value                                string
+	}{
+		{3, 1, 0x0409, 16, "US Family"},
+		{3, 1, 0x0809, 17, "British Subfamily"},
+	}
+	mismatchedNames, err := build(mismatched).Names()
+	if err != nil {
+		t.Fatalf("Names(mismatched locales): %v", err)
+	}
+	if mismatchedNames.Family != "US Family" || mismatchedNames.Subfamily != "" {
+		t.Fatalf("Names(mismatched locales) = %#v, want US Family / empty subfamily", mismatchedNames)
+	}
+
 	for _, reverse := range []bool{false, true} {
 		ordered := append([]struct {
 			platform, encoding, language, nameID uint16
