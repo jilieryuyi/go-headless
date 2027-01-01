@@ -80944,9 +80944,9 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 			want:  []string{"\U00011f02A"},
 		},
 		{
-			name:  "U+11A3A is not a Prepend character",
+			name:  "Zanabazar Square cluster-initial RA",
 			input: "\U00011a3aA",
-			want:  []string{"\U00011a3a", "A"},
+			want:  []string{"\U00011a3aA"},
 		},
 		{
 			name:  "ordinary letter is not prepend",
@@ -80966,6 +80966,9 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 	}
 	if !isSFNTGraphemePrepend('\U00011f02') {
 		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
+	}
+	if !isSFNTGraphemePrepend('\U00011a3a') {
+		t.Fatal("U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA must have GCB=Prepend")
 	}
 }
 
@@ -80995,12 +80998,6 @@ func TestSFNTGraphemeControlMatchesUnicode17GCBProperty(t *testing.T) {
 		if !isSFNTGraphemeControl(current.first) || !isSFNTGraphemeControl(current.last) {
 			t.Fatalf("control range %d endpoints are not searchable: %#v", i, current)
 		}
-	}
-}
-
-func TestSFNTGraphemePrependExcludesU11A3A(t *testing.T) {
-	if isSFNTGraphemePrepend('\U00011a3a') {
-		t.Fatal("U+11A3A has GCB=Other and must not be treated as Prepend")
 	}
 }
 

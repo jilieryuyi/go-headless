@@ -329,3 +329,16 @@ This locks the current atomic-grapheme fallback policy without changing producti
 ```bash
 go test -p 1 . -run '^TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend$' -count=1 -v -timeout=180s
 ```
+
+
+## Unicode 17.0.0 Prepend property correction — 2027-01-01
+
+- [x] Re-read the latest root `debug.log` (blob SHA `6821eacf5bee4b62f488fa381e16c4114b4910ec`). It pulled through `fb0c9040cea68eb53e6d269ed0d5f0ae1f7826fd`, and the focused regional-indicator-after-Extend regression passed. The later `debug test` commit changed only the log and removed one blank line in the test file.
+- [x] Cross-check the Unicode 17 grapheme Prepend property against the published property data: U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA is GCB=Prepend, not Other.
+- [x] Correct `isSFNTGraphemePrepend` to recognize U+11A3A.
+- [x] Update the existing Unicode 17 Prepend regression table to assert U+11A3A joins the following character; remove the contradictory negative test.
+- [ ] Run gofmt and the focused Unicode grapheme/Prepend tests locally against the new implementation commit. Inspect every root `debug*.log` and correlate the result to the exact tested commit. Ignore CI results.
+
+Reference: Unicode grapheme property data lists U+11A3A as Prepend (https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakProperty.txt; corroborating property listing: https://github.com/llvm/llvm-project/blob/llvmorg-20.1.4/libcxx/utils/data/unicode/GraphemeBreakProperty.txt).
+
+**Status:** Production correction and regression committed; local validation pending. No new test file or dependency.
