@@ -892,10 +892,6 @@ func isLetterSpacingIgnorableCluster(text string) bool {
 	return true
 }
 
-// BuildTextLines shapes normalized inline items and greedily constructs lines
-// within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
-// are used; hard breaks always end a line, and items with AllowSoftWrap=false
-// cannot create soft breaks. A single unbreakable segment may overflow.
 // applyTextParagraphSpacing applies spacing across adjacent inline items while
 // keeping hard breaks as paragraph boundaries. The spacing value belongs to
 // the preceding cluster, matching the computed style of the character that
@@ -924,6 +920,10 @@ func applyTextParagraphSpacing(builder *textLineBuilder, clusters []measuredText
 	}
 }
 
+// BuildTextLines shapes normalized inline items and greedily constructs lines
+// within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
+// are used; hard breaks always end a line, and items with AllowSoftWrap=false
+// cannot create soft breaks. A single unbreakable segment may overflow.
 // BuildTextLines shapes normalized inline items and greedily constructs lines
 // within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
 // are used; hard breaks always end a line, and items with AllowSoftWrap=false

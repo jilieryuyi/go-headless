@@ -199,6 +199,28 @@ func TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries(t *testing.T) {
 			t.Fatalf("cross-item word spacing width = %#v, want 14", lines)
 		}
 	})
+
+	t.Run("hard break ends spacing opportunities", func(t *testing.T) {
+		firstStyle := TextStyle{FontSize: "10px", LetterSpacing: "2px"}
+		secondStyle := TextStyle{FontSize: "10px"}
+		shaper := fixtureTextShaper{results: map[string]ShapedText{
+			"a":  {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+			"":   {Ascent: 8, Descent: 2},
+			"b":  {Clusters: []ShapedCluster{{Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+		}}
+		items := []InlineTextItem{
+			{Kind: InlineTextContent, Text: "a", Style: firstStyle, AllowSoftWrap: true},
+			{Kind: InlineTextHardBreak, Style: firstStyle},
+			{Kind: InlineTextContent, Text: "b", Style: secondStyle, AllowSoftWrap: true},
+		}
+		lines, err := BuildTextLines(items, 100, shaper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lines) != 2 || lines[0].Width != 4 || lines[1].Width != 5 {
+			t.Fatalf("hard-break spacing widths = %#v, want 4 and 5", lines)
+		}
+	})
 }
 
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
