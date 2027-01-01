@@ -1592,7 +1592,7 @@ func cssFontFaceRegistrationIdentity(face CSSFontFace) string {
 		return strings.ToLower(strings.Join(strings.Fields(strings.TrimSpace(value)), " "))
 	}
 	return strings.Join([]string{
-		strings.ToLower(strings.TrimSpace(face.Family)),
+		normalize(face.Family),
 		normalize(face.Style),
 		normalize(face.Weight),
 		normalize(face.Stretch),
