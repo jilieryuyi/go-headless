@@ -224,6 +224,39 @@ func TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries(t *testing.T) {
 	})
 }
 
+func TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"last": {Clusters: []ShapedCluster{{Text: "last", Advance: 4}}, Ascent: 8, Descent: 2},
+	}}
+	tests := []struct {
+		name string
+		alignLast string
+		wantOffset float64
+	}{
+		{name: "left", alignLast: "left", wantOffset: 0},
+		{name: "right", alignLast: "right", wantOffset: 6},
+		{name: "center", alignLast: "center", wantOffset: 3},
+		{name: "start", alignLast: "start", wantOffset: 0},
+		{name: "end", alignLast: "end", wantOffset: 6},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			style := TextStyle{FontSize: "10px", TextAlign: "right", TextAlignLast: tt.alignLast}
+			lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "last", Style: style, AllowSoftWrap: true}}, 10, shaper)
+			if err != nil { t.Fatal(err) }
+			if len(lines) != 1 || lines[0].OffsetX != tt.wantOffset {
+				t.Fatalf("final line = %#v, want offset %v", lines, tt.wantOffset)
+			}
+		})
+	}
+}
+
+func TestTextStyleFromComputedIncludesTextAlignLast(t *testing.T) {
+	style := textStyleFromComputed(map[string]string{"text-align": "justify", "text-align-last": "center"})
+	if style.TextAlign != "justify" || style.TextAlignLast != "center" {
+		t.Fatalf("computed text alignment = %#v, want justify/center", style)
+	}
+}
 func TestBuildTextLinesJustifiesSoftWrappedLines(t *testing.T) {
 	style := TextStyle{FontSize: "10px", TextAlign: "justify"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{

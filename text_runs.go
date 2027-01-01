@@ -23,6 +23,7 @@ type TextStyle struct {
 	Color                 string
 	WhiteSpace            string
 	TextAlign             string
+	TextAlignLast         string
 	Direction             string
 	TextTransform         string
 	VerticalAlign         string
@@ -57,6 +58,7 @@ func textStyleFromComputed(style map[string]string) TextStyle {
 		Color:                 strings.TrimSpace(style["color"]),
 		WhiteSpace:            strings.TrimSpace(style["white-space"]),
 		TextAlign:             strings.TrimSpace(style["text-align"]),
+		TextAlignLast:         strings.TrimSpace(style["text-align-last"]),
 		Direction:             strings.TrimSpace(style["direction"]),
 		TextTransform:         strings.TrimSpace(style["text-transform"]),
 		VerticalAlign:         strings.TrimSpace(style["vertical-align"]),

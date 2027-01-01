@@ -749,7 +749,7 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	return result
 }
 
-func (b *textLineBuilder) emit(count int) {
+func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 	if count < 0 || count > len(b.current) {
 		count = len(b.current)
 	}
@@ -820,7 +820,14 @@ func (b *textLineBuilder) emit(count int) {
 	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
 	line.Fragments = reorderTextFragmentsForBidi(line.Fragments)
 	if count > 0 {
-		line.OffsetX = textLineAlignmentOffset(b.current[0].style, line.Width, b.maxWidth)
+		style := b.current[0].style
+		if paragraphFinal {
+			alignLast := strings.ToLower(strings.TrimSpace(style.TextAlignLast))
+			if alignLast != "" && alignLast != "auto" && alignLast != "justify" {
+				style.TextAlign = alignLast
+			}
+		}
+		line.OffsetX = textLineAlignmentOffset(style, line.Width, b.maxWidth)
 	}
 	x := line.OffsetX
 	for i := range line.Fragments {
@@ -840,7 +847,7 @@ func (b *textLineBuilder) flushHardBreak(metrics measuredTextCluster) {
 	if len(b.current) == 0 {
 		b.emptyMetrics = &metrics
 	}
-	b.emit(len(b.current))
+	b.emit(len(b.current), true)
 	b.current = nil
 	b.width = 0
 	b.emptyMetrics = &metrics
@@ -930,7 +937,7 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 				b.width += item.cluster.Advance
 			}
 		}
-		b.emit(len(b.current))
+		b.emit(len(b.current), false)
 		b.current = tail
 		b.width = oldWidth - originalPrefixWidth
 	}
@@ -1070,10 +1077,10 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	}
 	flushParagraph()
 	if len(builder.current) > 0 {
-		builder.emit(len(builder.current))
+		builder.emit(len(builder.current), true)
 	} else if builder.endedWithHardBreak {
 		// A terminal hard break starts a final, empty line.
-		builder.emit(0)
+		builder.emit(0, true)
 	}
 	return builder.lines, nil
 }
