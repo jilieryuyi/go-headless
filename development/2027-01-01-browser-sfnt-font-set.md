@@ -285,3 +285,15 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `cb844e6f0e16ff2719a02b882e04da2215866b86` — variable-axis regression test.
 
 **Status:** IMPLEMENTED; local validation pending. Variable-font `wdth` range matching in the face-ranking stage and range-valued `@font-face` descriptors remain follow-up items.
+
+
+## Variable-font width-axis fixture correction — 2027-01-01
+
+- [x] Read every root `debug*.log` file; only `debug.log` exists (blob `f8baad78b607a0f9dfbd2266e15ee06dd5d62379`).
+- [x] Confirm `go vet ./...` passed, while the full suite and focused variable-axis test both exposed an invalid `fvar` fixture: axis name ID 0 is reserved.
+- [x] Set the fixture's axis name ID to the valid custom-name range (256+) and extend the regression to ensure an explicit non-`wdth` coordinate is preserved while CSS stretch supplies `wdth`.
+- [ ] Run gofmt, focused variable-axis/font-stretch tests, and the full local suite; inspect all root `debug*.log` files and correlate the pulled revision.
+
+**Correction commit:** `80a2b6d4cdb01eca0fccd23347d78c46023b31a3`.
+
+**Status:** Fixture correction committed; local validation pending. Ignore CI results.
