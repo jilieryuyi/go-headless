@@ -82674,6 +82674,55 @@ func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
 	}
 }
 
+func TestFontContainerNamesDecodesWindowsEastAsianEncodings(t *testing.T) {
+	cases := []struct {
+		name     string
+		encoding uint16
+		value    []byte
+		want     string
+	}{
+		{name: "Shift_JIS", encoding: 2, value: []byte{0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea}, want: "日本語"},
+		{name: "GBK", encoding: 3, value: []byte{0xd6, 0xd0, 0xce, 0xc4}, want: "中文"},
+		{name: "Big5", encoding: 4, value: []byte{0xa4, 0xa4, 0xa4, 0xe5}, want: "中文"},
+		{name: "EUC_KR", encoding: 5, value: []byte{0xc7, 0xd1, 0xb1, 0xdb}, want: "한글"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			const recordSize = 12
+			stringOffset := 6 + recordSize
+			nameTable := make([]byte, stringOffset)
+			binary.BigEndian.PutUint16(nameTable[2:4], 1)
+			binary.BigEndian.PutUint16(nameTable[4:6], uint16(stringOffset))
+			record := nameTable[6:18]
+			binary.BigEndian.PutUint16(record[0:2], 3)
+			binary.BigEndian.PutUint16(record[2:4], tc.encoding)
+			binary.BigEndian.PutUint16(record[4:6], 0x0409)
+			binary.BigEndian.PutUint16(record[6:8], 1)
+			binary.BigEndian.PutUint16(record[8:10], uint16(len(tc.value)))
+			nameTable = append(nameTable, tc.value...)
+
+			fontData := make([]byte, 28+len(nameTable))
+			copy(fontData[:4], "\x00\x01\x00\x00")
+			binary.BigEndian.PutUint16(fontData[4:6], 1)
+			copy(fontData[12:16], "name")
+			binary.BigEndian.PutUint32(fontData[20:24], 28)
+			binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+			copy(fontData[28:], nameTable)
+			font, err := ParseFontContainer(fontData)
+			if err != nil {
+				t.Fatalf("ParseFontContainer: %v", err)
+			}
+			names, err := font.Names()
+			if err != nil {
+				t.Fatalf("Names: %v", err)
+			}
+			if names.Family != tc.want {
+				t.Fatalf("family = %q, want %q", names.Family, tc.want)
+			}
+		})
+	}
+}
+
 func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 	makeFont := func(records []struct {
 		encoding uint16
@@ -82711,7 +82760,7 @@ func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 		return font
 	}
 	utf16Name := []byte{0, 'F', 0, 'a', 0, 'm', 0, 'i', 0, 'l', 0, 'y'}
-	for _, encoding := range []uint16{0, 2, 3, 4, 5, 6, 7, 9} {
+	for _, encoding := range []uint16{0, 6, 7, 9} {
 		t.Run(fmt.Sprintf("unsupported_encoding_%d", encoding), func(t *testing.T) {
 			font := makeFont([]struct {
 				encoding uint16
