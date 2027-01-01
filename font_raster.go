@@ -1693,6 +1693,25 @@ type sfntUnicodeRange struct{ first, last rune }
 // parseSFNTUnicodeRanges parses CSS unicode-range tokens (single code points,
 // inclusive ranges, and trailing-question-mark wildcards). An empty or invalid
 // descriptor is treated as unrestricted, matching the CSS initial value.
+func parseSFNTUnicodeHex(value string) (uint64, bool) {
+	if value == "" || len(value) > 6 {
+		return 0, false
+	}
+	var parsed uint64
+	for i := 0; i < len(value); i++ {
+		digit := value[i]
+		switch {
+		case digit >= '0' && digit <= '9':
+			parsed = parsed*16 + uint64(digit-'0')
+		case digit >= 'A' && digit <= 'F':
+			parsed = parsed*16 + uint64(digit-'A'+10)
+		default:
+			return 0, false
+		}
+	}
+	return parsed, true
+}
+
 func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 	value = strings.TrimSpace(value)
 	if value == "" {
@@ -1721,8 +1740,8 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			}
 			low := uint64(0)
 			if prefix != "" {
-				parsed, err := strconv.ParseUint(prefix, 16, 32)
-				if err != nil {
+				parsed, ok := parseSFNTUnicodeHex(prefix)
+				if !ok {
 					return nil
 				}
 				low = parsed
@@ -1735,21 +1754,21 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			if len(bounds) != 2 || len(bounds[0]) == 0 || len(bounds[1]) == 0 || len(bounds[0]) > 6 || len(bounds[1]) > 6 {
 				return nil
 			}
-			var err error
-			first, err = strconv.ParseUint(bounds[0], 16, 32)
-			if err != nil {
+			var ok bool
+			first, ok = parseSFNTUnicodeHex(bounds[0])
+			if !ok {
 				return nil
 			}
-			last, err = strconv.ParseUint(bounds[1], 16, 32)
-			if err != nil {
+			last, ok = parseSFNTUnicodeHex(bounds[1])
+			if !ok {
 				return nil
 			}
 		} else {
 			if len(spec) > 6 {
 				return nil
 			}
-			parsed, err := strconv.ParseUint(spec, 16, 32)
-			if err != nil {
+			parsed, ok := parseSFNTUnicodeHex(spec)
+			if !ok {
 				return nil
 			}
 			first, last = parsed, parsed
