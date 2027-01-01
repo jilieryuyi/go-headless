@@ -5,9 +5,9 @@
 - [x] Resolve `bolder` and `lighter` relative to the inherited computed weight.
 - [x] Store resolved numeric computed values for variable OpenType `wght` axis application.
 - [x] Cover ordinary declarations, nested inheritance, and `var()` substitution in existing `css_test.go`.
-- [ ] Run focused tests locally and inspect root `debug*.log` against the exact source commit. Ignore CI results.
+- [x] User root `debug.log` Blob SHA `894c2b113b2d78bfb00b29593d9a35c36bf93a33` confirms formatting, focused CSS/SFNT tests, and the full local suite command exited 0; the tested source commit was `8260d5adde80202147628b5d5759df9102389279`. Ignore CI results.
 
-**Status:** Implemented; local validation pending.
+**Status:** ACCEPTED; local validation passed.
 
 ```bash
 gofmt -w css.go css_test.go
