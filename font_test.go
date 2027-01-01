@@ -79159,6 +79159,14 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if got := parseSFNTUnicodeRanges("U+110000"); got != nil {
 		t.Fatalf("invalid unicode range was accepted: %#v", got)
 	}
+	if got := parseSFNTUnicodeRanges("U+????"); len(got) != 1 || got[0].first != 0 || got[0].last != 0xffff {
+		t.Fatalf("all-wildcard unicode range = %#v", got)
+	}
+	for _, invalid := range []string{"U+1234567", "U+1?2", "U+-20", "U+20-"} {
+		if got := parseSFNTUnicodeRanges(invalid); got != nil {
+			t.Fatalf("invalid unicode range %q was accepted: %#v", invalid, got)
+		}
+	}
 }
 
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
