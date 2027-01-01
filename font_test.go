@@ -79675,4 +79675,3 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 		t.Fatalf("explicit wght prevented CSS wdth mapping: %#v", weightExplicit)
 	}
 }
-
