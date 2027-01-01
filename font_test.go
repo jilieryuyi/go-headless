@@ -80071,12 +80071,16 @@ func TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder(t *testin
 			set.faces[0].weightMinExact, set.faces[0].weightMaxExact = tc.firstMin, tc.firstMax
 			set.faces[1].weightMinExact, set.faces[1].weightMaxExact = tc.secondMin, tc.secondMax
 
-			order := set.fontsForStyle(TextStyle{
+			shaped, shapeErr := set.ShapeText("Go", TextStyle{
 				FontFamily: "Fractional Directional Weight Match",
+				FontSize:   "16px",
 				FontWeight: "450.5",
 			})
-			if len(order) != 2 || set.fonts[order[0]] != tc.want {
-				t.Fatalf("weight 450.5 face order = %v, want %p first", order, tc.want)
+			if shapeErr != nil {
+				t.Fatalf("ShapeText(font-weight:450.5): %v", shapeErr)
+			}
+			if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != tc.want {
+				t.Fatalf("weight 450.5 selected %+v, want font %p", shaped.Clusters, tc.want)
 			}
 		})
 	}
