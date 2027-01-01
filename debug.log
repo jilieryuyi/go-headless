@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   045837aa2..7274ae093  main       -> origin/main
-Updating 045837aa2..7274ae093
+   bd9ba4352..9cce5e8ff  main       -> origin/main
+Updating bd9ba4352..9cce5e8ff
 Fast-forward
- .../2027-01-01-css-unicode-range-last-resort.md    |  6 +--
- font_raster.go                                     | 45 ++++++++++++++++++----
- 2 files changed, 41 insertions(+), 10 deletions(-)
+ .../2027-01-01-css-unicode-range-last-resort.md    | 14 +++++----
+ font_raster.go                                     | 36 +++++++++++++---------
+ 2 files changed, 29 insertions(+), 21 deletions(-)
 
 ===== exit 0 =====
 
@@ -27,6 +27,6 @@ Fast-forward
 === RUN   TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace
 --- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.075s
+ok  	github.com/jilieryuyi/go-headless	0.077s
 
 ===== exit 0 =====
