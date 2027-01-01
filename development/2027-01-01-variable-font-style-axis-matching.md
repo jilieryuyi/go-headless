@@ -82,3 +82,15 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Inspect every root debug*.log file and correlate results with the exact tested commit.
 
 **Status:** IMPLEMENTED; local validation pending. The latest test log failed to compile at font_raster.go:1983 because the old integer weight local was no longer used after switching to exact weight coordinates. The local is removed in this increment. CI results are ignored.
+
+
+## CSS font-stretch percentage domain and exact face selection
+
+- [x] Align CSS font-stretch parsing with the non-negative percentage domain: accept 0% and finite percentages above 1000%, while rejecting negative and non-finite values.
+- [x] Preserve exact percentages for variable wdth-axis coordinates and descriptor range matching.
+- [x] Saturate legacy integer compatibility metadata safely and avoid using its zero sentinel for a valid 0% descriptor.
+- [x] Add an end-to-end same-family registration test proving fractional descriptor bounds determine the selected face, plus parser-domain tests in the existing font_test.go.
+- [ ] Run gofmt and focused CSS stretch parser, descriptor matching, variable-axis, and fallback tests against the latest main commit.
+- [ ] Inspect all root debug*.log files and verify the tested source revision.
+ 
+**Status:** IMPLEMENTED; local validation pending. CI results are ignored.
