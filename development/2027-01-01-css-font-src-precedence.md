@@ -371,8 +371,18 @@ Reference: Unicode grapheme property data lists U+11A3A as Prepend (https://www.
 - [x] Reconcile the latest root `debug.log` (blob SHA `c59b0fc3ca4614e15efa4b911e1235002e5ec911`): it pulled `e4e3f278b60b6d5827391c20f6c24e`, gofmt succeeded, and all four selected grapheme tests passed. The RI-after-Extend regression was not included in that command and remains a separate validation item.
 - [x] Recheck the authoritative Unicode 17.0.0 GraphemeBreakProperty.txt listing: the Prepend list includes U+113D1 TULU-TIGALARI REPHA, but does not include U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA. The prior local assumption that U+11A3A is Prepend was incorrect; the Unicode 17 file lists 27 Prepend code points and omits U+11A3A.
 - [x] Remove U+11A3A from `isSFNTGraphemePrepend` and invert the existing regression so U+11A3A followed by a letter forms separate clusters.
-- [ ] Run gofmt and focused Unicode 17 Prepend, CR/LF, ZWJ, and RI-after-Extend regressions against this correction. Ignore CI results.
+- [x] Inspect root `debug.log` (blob SHA `900b4dd67080b85bb7573e2ee9d76426ba88e4dd`): it pulled through `b63a1a55fab59dde054f27898c32f0205c37b95d`; gofmt and the four logged CR/LF, ZWJ, and Unicode 17 Prepend tests passed. The logged command did not include the RI-after-Extend test, so that regression remains unverified.
 
 Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21–37; U+11A3A is absent): https://git.suckless.org/libgrapheme/file/data/GraphemeBreakProperty.txt.html
 
 **Status:** Corrective production change and regression committed; local validation pending. This supersedes the earlier U+11A3A Prepend assumption above.
+
+
+## Exhaustive Unicode 17 Prepend membership regression — 2027-01-01
+
+- [x] Verify the latest root test log against current `main`: only `debug.log` exists (blob SHA `900b4dd67080b85bb7573e2ee9d76426ba88e4dd`); it pulled implementation commit `b63a1a55fab59dde054f27898c32f0205c37b95d`. The focused CR/LF, ZWJ, and Prepend tests passed after gofmt.
+- [x] Preserve the explicit outstanding validation note: the log command did not run `TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend`.
+- [x] Expand the existing Unicode 17 Prepend test to assert every one of the 27 code points in the property, plus representative adjacent/non-member values including U+11A3A.
+- [ ] Run gofmt and focused Unicode 17 Prepend, CR/LF, ZWJ, and RI-after-Extend tests against this test-only enhancement. Ignore CI results.
+
+**Status:** Exhaustive property-membership regression committed; local validation pending. No new test file or dependency.

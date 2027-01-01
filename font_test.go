@@ -80991,14 +80991,24 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 			}
 		})
 	}
-	if !isSFNTGraphemePrepend('\U000113d1') {
-		t.Fatal("U+113D1 TULU-TIGALARI REPHA must have GCB=Prepend")
+	// Keep this list synchronized with the complete Unicode 17.0.0
+	// GraphemeBreakProperty.txt Prepend property (27 code points).
+	prependRunes := []rune{
+		0x0600, 0x0601, 0x0602, 0x0603, 0x0604, 0x0605,
+		0x06dd, 0x070f, 0x0890, 0x0891, 0x08e2, 0x0d4e,
+		0x110bd, 0x110cd, 0x111c2, 0x111c3, 0x113d1,
+		0x1193f, 0x11941, 0x11a84, 0x11a85, 0x11a86,
+		0x11a87, 0x11a88, 0x11a89, 0x11d46, 0x11f02,
 	}
-	if !isSFNTGraphemePrepend('\U00011f02') {
-		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
+	for _, r := range prependRunes {
+		if !isSFNTGraphemePrepend(r) {
+			t.Errorf("U+%04X must have GCB=Prepend in Unicode 17", r)
+		}
 	}
-	if isSFNTGraphemePrepend('\U00011a3a') {
-		t.Fatal("U+11A3A ZANABAZAR SQUARE CLUSTER-INITIAL LETTER RA must not have GCB=Prepend in Unicode 17")
+	for _, r := range []rune{0x05ff, 0x0606, 0x06dc, 0x070e, 0x0892, 0x11a3a, 'A'} {
+		if isSFNTGraphemePrepend(r) {
+			t.Errorf("U+%04X must not have GCB=Prepend in Unicode 17", r)
+		}
 	}
 }
 
