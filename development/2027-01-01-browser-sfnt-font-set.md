@@ -247,3 +247,24 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [ ] Run gofmt and the two focused regressions, then the full suite; correlate the next root debug log with the exact source commit.
 
 **Status:** Stale test expectations corrected; validation pending. Ignore CI results.
+
+
+## CSS font-stretch matching — 2027-01-01
+
+- [x] Read the root `debug.log`; the previous regression run passed `go vet ./...`, `go test ./... -timeout=300s`, and both targeted test cases at pulled revision `7cd34ee63`.
+- [x] Carry computed `font-stretch` through `TextStyle`, including the CSS initial value and inherited-property model.
+- [x] Derive each SFNT face's default stretch from the OpenType OS/2 `usWidthClass` field.
+- [x] Apply CSS `@font-face` stretch descriptors to registered faces and include stretch in registration identity.
+- [x] Rank matching family faces using CSS directional stretch matching before weight matching.
+- [x] Add focused tests to the existing `font_test.go`; no new test file.
+- [ ] Run gofmt, focused font matching tests, and the complete local test suite; inspect the next root `debug*.log` and correlate it to the exact source revision.
+
+**Implementation commits:**
+- `57418776b6cbac0460fbeb5d74656414dd47a5d9` — SFNT face stretch metadata and directional matching.
+- `cecb0c3ff77d8fe5cbd9d1edd350c72bccaa6e86` — propagate computed font-stretch into TextStyle.
+- `900bd47324aba11c72f6c1b7b1ca6f749375b35f` — register @font-face stretch descriptors.
+- `c3be3ea31c61f460576d764085d4a2a7ae20de03` — matching/parser regression tests.
+- `cb1f22267ef8eac310721279b68e05032cd5b88d` — initial/inherited CSS property.
+- `8d1e92b98f33be098a3e164ee389d91f573a413d` — computed-style propagation regression.
+
+**Status:** IMPLEMENTED; local validation pending. CSS variable-font `wdth` axis coordination and range-valued `@font-face` stretch descriptors remain follow-up work. Ignore CI results.
