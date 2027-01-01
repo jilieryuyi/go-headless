@@ -6,30 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c9427035f..7b59c304f  main       -> origin/main
-Updating c9427035f..7b59c304f
+   6deb6d559..87b49b2c5  main       -> origin/main
+Updating 6deb6d559..87b49b2c5
 Fast-forward
- development/2027-01-02-font-stage-4618.md |  4 +--
- development/2027-01-02-font-stage-4619.md | 34 +++++++++++++++++++++
- font.go                                   | 30 ++++++++++++------
- font_test.go                              | 51 +++++++++++++++++++++++++++++++
- 4 files changed, 108 insertions(+), 11 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4619.md
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
---- FAIL: TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings (0.00s)
-    font_test.go:295: Macintosh Roman family = "Wrong", want "café"
---- FAIL: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
-    font_test.go:80209: parseCSSFontFamilyList("Arial, Broken") = []string{"Arial", "Broken"}, want []string{"Arial"}
-FAIL
-exit status 1
-FAIL	github.com/jilieryuyi/go-headless	37.421s
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+ development/2027-01-02-font-stage-4619.md | 14 ++++++++++---
+ development/2027-01-02-font-stage-4620.md | 35 +++++++++++++++++++++++++++++++
+ font.go                                   |  2 ++
+ font_test.go                              | 12 ++++++++---
+ 4 files changed, 57 insertions(+), 6 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4620.md
 
 ===== exit 0 =====
 
@@ -37,7 +22,11 @@ FAIL	github.com/jilieryuyi/go-headless	37.421s
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesDecodesMacintoshEastAsianEncodings|TestFontContainerNamesDecodesWindowsEastAsianEncodings|TestFontContainerNamesSkipsUnsupportedWindowsEncodings|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired|TestFontNameLanguagePreferenceRecognizesEnglishLocales)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesDecodesMacintoshScriptEncodings|TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings|TestFontContainerNamesDecodesWindowsEastAsianEncodings|TestFontContainerNamesSkipsUnsupportedWindowsEncodings|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired|TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestCSSFontFamilyListKeepsQuotedCommas)$' -count=1 -v -timeout=180s =====
+=== RUN   TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings
+--- PASS: TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings (0.00s)
+=== RUN   TestCSSFontFamilyListKeepsQuotedCommas
+--- PASS: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
 === RUN   TestFontContainerNamesDecodesWindowsEastAsianEncodings
 === RUN   TestFontContainerNamesDecodesWindowsEastAsianEncodings/Shift_JIS
 === RUN   TestFontContainerNamesDecodesWindowsEastAsianEncodings/GBK
@@ -90,17 +79,19 @@ FAIL	github.com/jilieryuyi/go-headless	37.421s
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
-=== RUN   TestFontContainerNamesDecodesMacintoshEastAsianEncodings
-=== RUN   TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Japanese
-=== RUN   TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Traditional_Chinese
-=== RUN   TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Korean
-=== RUN   TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Simplified_Chinese
---- PASS: TestFontContainerNamesDecodesMacintoshEastAsianEncodings (0.00s)
-    --- PASS: TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Japanese (0.00s)
-    --- PASS: TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Traditional_Chinese (0.00s)
-    --- PASS: TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Korean (0.00s)
-    --- PASS: TestFontContainerNamesDecodesMacintoshEastAsianEncodings/Simplified_Chinese (0.00s)
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings/Japanese
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings/Traditional_Chinese
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings/Korean
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings/Cyrillic
+=== RUN   TestFontContainerNamesDecodesMacintoshScriptEncodings/Simplified_Chinese
+--- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings (0.00s)
+    --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Japanese (0.00s)
+    --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Traditional_Chinese (0.00s)
+    --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Korean (0.00s)
+    --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Cyrillic (0.00s)
+    --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Simplified_Chinese (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.291s
+ok  	github.com/jilieryuyi/go-headless	0.660s
 
 ===== exit 0 =====
