@@ -323,17 +323,8 @@ func (f *FontContainer) Names() (FontNames, error) {
 				return candidate.value
 			}
 		}
-		for _, nameID := range []uint16{primaryID, legacyID} {
-			var selected nameCandidate
-			for _, candidate := range candidates[nameID] {
-				if candidate.rank > selected.rank || (candidate.rank == selected.rank && (selected.value == "" || candidate.value < selected.value)) {
-					selected = candidate
-				}
-			}
-			if selected.value != "" {
-				return selected.value
-			}
-		}
+		// Do not fall back across locale/platform groups: doing so can
+		// silently pair a family with an unrelated localized subfamily.
 		return ""
 	}
 	names.Family = selectPairName(16, 1)
