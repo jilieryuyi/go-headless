@@ -415,3 +415,23 @@ Reference: Unicode 17.0.0 GraphemeBreakProperty.txt, Prepend section (lines 21â€
 - [ ] Run gofmt and focused InCB / grapheme tests locally against the correction commit, including the RI-after-Extend regression.
 
 **Status:** Test compile defect corrected; local validation pending. No production behavior changed and no new test file was added.
+
+
+## Complete Hangul grapheme boundary coverage â€” 2027-01-01
+
+- [x] Inspect every root `debug*.log`: only `debug.log` exists (blob SHA `a8761fb50508977aafeb03ee13bbf775957f99a9`). It pulled through `c10836ef0de33364b6272a061971073f4e637526`; gofmt and the focused Indic / Unicode 17 Grapheme / CR-LF / ZWJ / RI-after-Extend suite all passed. Current HEAD at inspection was `745cd6823034299b8ebbc046da2232f54e3c0734`, a log-only commit after the tested implementation.
+- [x] Review the GB6-GB8 implementation and existing test coverage; the prior single L+V+T example did not exercise each allowed transition or meaningful forbidden transitions.
+- [x] Extend the existing `font_test.go` with a table covering all ten permitted GB6-GB8 transitions, five forbidden transitions, and endpoints / adjacent non-members of all six Hangul Jamo class ranges.
+- [ ] Run gofmt and the focused Hangul / grapheme regression tests locally against the implementation commit. Ignore CI results.
+
+**Status:** Regression coverage committed; local validation pending. No production behavior changed and no new test file or dependency was added.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font_test.go
+```
+
+```bash
+go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags|TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences|TestSFNTGraphemeFallbackBreaksAroundControls|TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic|TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ|TestSFNTGraphemeFallbackPairsRegionalIndicatorsAndSeparatesNextPair|TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend)$' -count=1 -v -timeout=180s
+```
