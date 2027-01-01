@@ -598,3 +598,24 @@ go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfigured
 gofmt -w page_pipeline.go page.go page_pipeline_test.go
 go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure)$' -count=1 -v -timeout=180s
 ```
+
+
+### Validation and source-order follow-up — 2027-01-01
+
+- [x] Read the latest root log: only `debug.log` exists; Blob SHA `ae7d808fcdbda3613b19a03e83d3f1fa49b212d0`. It pulled `main` through `73f9ae8863461597af5629e00b54c6c69dcfcd10`; gofmt exited 0 and all five focused local/remote font-face tests passed (exit 0).
+- [x] Record unrelated broad test failures: `TestSFNTShaperVariationSequences`, `TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph`, and `TestCSSFontStretchCoordinatePreservesFractionalValues` failed under `go test -timeout=60s`. Full-suite success is not claimed.
+- [x] Preserve CSS `src` order: a configured `local()` face no longer bypasses an earlier supported remote URL; after each failed URL attempt, the resolver advances to a later matching local source.
+- [x] Add navigation coverage for URL-first success (downloaded font wins) and URL-first failure (configured local font is selected).
+- [x] Correct registration handoff so newly resolved local faces are appended once and entered in the shared resolved-face set.
+- [ ] Run gofmt and focused navigation tests against current `main` HEAD `1c00bb1430936a17bc0b38f21fd9ca97118b186b`; inspect the next root debug log and correlate its Blob SHA to this exact commit.
+
+**Commits:** implementation and regression `642527610e307415642a1113e5881948c81cff7b`; registration handoff correction `4e1103731912b09b369778c882124b641a6b8da0`; comment correction `1c00bb1430936a17bc0b38f21fd9ca97118b186b`.
+
+**Status:** Source-order implementation and regression committed; local validation pending. Ignore CI results.
+
+**Next focused command:**
+
+```bash
+gofmt -w page_pipeline.go page.go page_pipeline_test.go
+go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure)$' -count=1 -v -timeout=180s
+```
