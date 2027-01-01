@@ -448,7 +448,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
 			a,b := s.faces[matches[i]], s.faces[matches[j]]
 			sa,sb := cssFontStyleDistance(requestedStyle,a.style),cssFontStyleDistance(requestedStyle,b.style)
 			if sa != sb { return sa < sb }
-			da,db := absInt(a.weight-weight),absInt(b.weight-weight)
+			da,db := cssFontWeightDistance(weight,a.weight),cssFontWeightDistance(weight,b.weight)
 			if da != db { return da < db }
 			return matches[i] < matches[j]
 		})
@@ -521,4 +521,16 @@ func cssFontStyleDistance(requested, available string) int {
 	}
 }
 
-func absInt(value int) int { if value<0 { return -value }; return value }
+func cssFontWeightDistance(requested, available int) int {
+	if requested >= 400 && requested <= 500 {
+		if available >= requested && available <= 500 { return available-requested }
+		if available < requested { return 1000 + requested-available }
+		return 2000 + available-500
+	}
+	if requested < 400 {
+		if available <= requested { return requested-available }
+		return 1000 + available-requested
+	}
+	if available >= requested { return available-requested }
+	return 1000 + requested-available
+}
