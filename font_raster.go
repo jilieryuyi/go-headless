@@ -129,9 +129,16 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 			pen += cl.Advance
 			continue
 		}
+		clusterCoordinates := coordinates
+		if clusterCoordinates == nil {
+			clusterCoordinates, err = sfntVariationCoordinatesForStyle(clusterFont, style, nil)
+			if err != nil {
+				return nil, err
+			}
+		}
 		var outline GlyphOutline
-		if coordinates != nil {
-			outline, err = clusterFont.GlyphOutlineAtVariation(cl.GlyphID, coordinates)
+		if clusterCoordinates != nil {
+			outline, err = clusterFont.GlyphOutlineAtVariation(cl.GlyphID, clusterCoordinates)
 		} else {
 			outline, err = clusterFont.GlyphOutline(cl.GlyphID)
 		}
@@ -596,11 +603,7 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 	if s == nil || len(s.fonts) == 0 {
 		return nil, errors.New("goheadless: SFNT font set is not initialized")
 	}
-	coordinates, err := sfntVariationCoordinatesForStyle(s.fonts[0], style, nil)
-	if err != nil {
-		return nil, err
-	}
-	return (SFNTRasterizer{Font: s.fonts[0], VariationCoordinates: coordinates}).RasterizeShapedText(text, style, shaped)
+	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
 }
 
 // fontsForStyle applies the CSS font-family list first, then prefers the
