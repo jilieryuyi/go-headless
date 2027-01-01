@@ -6,13 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3f7cb4715..9e7d1528c  main       -> origin/main
-Updating 3f7cb4715..9e7d1528c
+   ea5badb5f..8294db401  main       -> origin/main
+Updating ea5badb5f..8294db401
 Fast-forward
- development/2027-01-02-font-stage-4609.md | 28 ++++++++++++++++++++++++++++
- inline_text.go                            |  5 +++++
- 2 files changed, 33 insertions(+)
- create mode 100644 development/2027-01-02-font-stage-4609.md
+ development/2027-01-02-font-stage-4610.md | 32 +++++++++++++++++++++++++++++++
+ inline_text.go                            |  6 ++++--
+ inline_text_test.go                       | 20 +++++++++++++++++++
+ 3 files changed, 56 insertions(+), 2 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4610.md
 
 ===== exit 0 =====
 
@@ -102,12 +103,14 @@ Fast-forward
 === RUN   TestFormatTextRunsTextTransformKeepsApostrophesInsideWords
 --- PASS: TestFormatTextRunsTextTransformKeepsApostrophesInsideWords (0.00s)
 === RUN   TestFormatTextRunsAppliesFullWidthTextTransform
-    inline_text_test.go:448: full-width "Go 123!" = []goheadless.InlineTextItem{goheadless.InlineTextItem{Kind:0x0, Text:"Ｇｏ １２３！", Style:goheadless.TextStyle{FontFamily:"", FontSize:"", FontWeight:"", FontStyle:"", FontStretch:"", FontOpticalSizing:"", FontVariationSettings:"", FontKerning:"", LetterSpacing:"", WordSpacing:"", TextIndent:"", LineHeight:"", Color:"", WhiteSpace:"normal", TextAlign:"", TextAlignLast:"", Direction:"", TextTransform:"full-width", VerticalAlign:"", Visibility:""}, AllowSoftWrap:true, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}}, want "Ｇｏ\u3000１２３！"
---- FAIL: TestFormatTextRunsAppliesFullWidthTextTransform (0.00s)
+--- PASS: TestFormatTextRunsAppliesFullWidthTextTransform (0.00s)
+=== RUN   TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMRuns
+    inline_text_test.go:464: source ranges = []goheadless.InlineTextSourceRange{goheadless.InlineTextSourceRange{SourceNodeID:1, SourceStartByte:0, SourceEndByte:1, TextStartByte:0, TextEndByte:3}, goheadless.InlineTextSourceRange{SourceNodeID:1, SourceStartByte:1, SourceEndByte:2, TextStartByte:3, TextEndByte:6}, goheadless.InlineTextSourceRange{SourceNodeID:1, SourceStartByte:2, SourceEndByte:3, TextStartByte:6, TextEndByte:9}, goheadless.InlineTextSourceRange{SourceNodeID:2, SourceStartByte:0, SourceEndByte:1, TextStartByte:6, TextEndByte:9}, goheadless.InlineTextSourceRange{SourceNodeID:3, SourceStartByte:0, SourceEndByte:1, TextStartByte:9, TextEndByte:12}, goheadless.InlineTextSourceRange{SourceNodeID:3, SourceStartByte:1, SourceEndByte:2, TextStartByte:12, TextEndByte:15}, goheadless.InlineTextSourceRange{SourceNodeID:3, SourceStartByte:2, SourceEndByte:3, TextStartByte:15, TextEndByte:18}, goheadless.InlineTextSourceRange{SourceNodeID:3, SourceStartByte:3, SourceEndByte:4, TextStartByte:18, TextEndByte:21}}, want all three DOM sources
+--- FAIL: TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMRuns (0.00s)
 === RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
 --- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.192s
+FAIL	github.com/jilieryuyi/go-headless	0.309s
 FAIL
 
 ===== exit 1 =====
