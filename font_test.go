@@ -80162,7 +80162,6 @@ func TestSFNTVariationCoordinateFilteringPreservesSupportedSubset(t *testing.T) 
 	}
 }
 
-
 func TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact(t *testing.T) {
 	cases := []struct {
 		name string
