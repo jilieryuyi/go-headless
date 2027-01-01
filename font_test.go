@@ -79493,3 +79493,75 @@ func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
 		t.Fatalf("generic monospace selected wrong face: %+v", shaped.Clusters)
 	}
 }
+
+
+func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	condensed, err := ParseFontContainer(gomono.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(regular, condensed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.faces[0].family = "Stretch Match"
+	set.faces[0].stretch = 200
+	set.faces[1].family = "Stretch Match"
+	set.faces[1].stretch = 150
+
+	for _, tc := range []struct {
+		request string
+		want    *FontContainer
+	}{
+		{request: "75%", want: condensed},
+		{request: "normal", want: regular},
+		{request: "125%", want: regular},
+	} {
+		shaped, shapeErr := set.ShapeText("Go", TextStyle{
+			FontFamily: "Stretch Match", FontSize: "16px", FontStretch: tc.request,
+		})
+		if shapeErr != nil {
+			t.Fatalf("ShapeText(font-stretch:%s): %v", tc.request, shapeErr)
+		}
+		if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != tc.want {
+			t.Fatalf("font-stretch:%s selected %+v, want font %p", tc.request, shaped.Clusters, tc.want)
+		}
+	}
+}
+
+func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want  int
+	}{
+		{"ultra-condensed", 100},
+		{"extra-condensed", 125},
+		{"condensed", 150},
+		{"semi-condensed", 175},
+		{"normal", 200},
+		{"semi-expanded", 225},
+		{"expanded", 250},
+		{"extra-expanded", 300},
+		{"ultra-expanded", 400},
+		{"62.5%", 125},
+		{"87.5%", 175},
+		{"150%", 300},
+	} {
+		if got := cssFontStretch(tc.value); got != tc.want {
+			t.Errorf("cssFontStretch(%q) = %d, want %d", tc.value, got, tc.want)
+		}
+	}
+	if got := cssFontStretchDistance(150, 150); got != 0 {
+		t.Fatalf("exact stretch distance = %d, want 0", got)
+	}
+	if got := cssFontStretchDistance(150, 200); got <= cssFontStretchDistance(150, 125) {
+		t.Fatalf("75%% request should prefer narrower fallback: wider=%d narrower=%d", got, cssFontStretchDistance(150, 125))
+	}
+	if got := cssFontStretchDistance(250, 200); got <= cssFontStretchDistance(250, 300) {
+		t.Fatalf("expanded request should prefer wider fallback: narrower=%d wider=%d", got, cssFontStretchDistance(250, 300))
+	}
+}
