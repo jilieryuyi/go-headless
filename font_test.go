@@ -80060,7 +80060,6 @@ func TestSFNTFontRegistrationPreservesConfiguredShaper(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 	primary, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
