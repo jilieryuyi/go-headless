@@ -8216,14 +8216,14 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse base-only cmap fixture: %v", err)
 	}
-	selected, err := SelectSFNTFont("B\\ufe0f", []*FontContainer{baseOnlyFont, font})
+	selected, err := SelectSFNTFont("B\ufe0f", []*FontContainer{baseOnlyFont, font})
 	if err != nil {
 		t.Fatalf("select face for supported non-default UVS: %v", err)
 	}
 	if selected != font {
 		t.Fatal("base-only face incorrectly won fallback for a non-default variation sequence")
 	}
-	if _, err := SelectSFNTFont("C\\ufe0f", []*FontContainer{baseOnlyFont, font}); !errors.Is(err, errNoSFNTFontCoversText) {
+	if _, err := SelectSFNTFont("C\ufe0f", []*FontContainer{baseOnlyFont, font}); !errors.Is(err, errNoSFNTFontCoversText) {
 		t.Fatalf("unsupported variation sequence selection error = %v, want no covering font", err)
 	}
 
