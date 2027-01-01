@@ -1841,7 +1841,6 @@ func fontFaceLocalRegistrations(
 					Font: matched, Family: face.Family, Style: face.Style, Weight: face.Weight,
 					Stretch: face.Stretch, UnicodeRange: face.UnicodeRange, FaceOrder: currentFaceOrder,
 				})
-				registered[currentFaceOrder] = struct{}{}
 				newlyRegistered[currentFaceOrder] = struct{}{}
 				break
 			}
