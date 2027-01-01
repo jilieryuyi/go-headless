@@ -79565,3 +79565,18 @@ func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 		t.Fatalf("expanded request should prefer wider fallback: narrower=%d wider=%d", got, cssFontStretchDistance(250, 300))
 	}
 }
+
+
+func TestTextRunsPreserveComputedFontStretch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<!doctype html><html><body><p style='font-stretch: 75%'>Go</p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := doc.TextRuns()
+	if len(runs) != 1 {
+		t.Fatalf("TextRuns() returned %d runs, want 1: %+v", len(runs), runs)
+	}
+	if runs[0].Style.FontStretch != "75%" {
+		t.Fatalf("computed font-stretch = %q, want 75%%", runs[0].Style.FontStretch)
+	}
+}
