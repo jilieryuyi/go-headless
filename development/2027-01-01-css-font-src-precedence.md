@@ -4,25 +4,69 @@ Date: 2027-01-01
 
 ## Plan and status
 
+- [x] Read the latest root `debug.log` (blob `7a119c9fa4b82c70d11a13ac3c200f4e357f8443`). It records the preceding `ui-monospace` focused test passing after pulling commit `483076aaf4d7f6451eeb18a6d86a904b98801a05`.
+- [x] Enumerate root `debug*.log` files: only `debug.log` is present.
 - [x] Preserve each @font-face rule's source-order identity on registrations.
 - [x] Keep the first successfully decoded SFNT URL candidate for each rule; a failed earlier candidate leaves later candidates eligible.
-- [x] Load font URLs sequentially and skip alternatives once all referencing active faces have succeeded.
-- [x] Preserve shared URLs when another unresolved face still needs them.
-- [x] Add unit and navigation-level request-count regression tests in the existing `page_pipeline_test.go`.
-- [x] Review root `debug.log`: it pulled through `deb344c758f3f16d0fff9865f8f00ea8ca211443`; gofmt and focused font-face tests passed. The command did not include `TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource`, so that integration test remains unvalidated by that log.
-- [ ] Run the expanded local tests below against the current `main` commit.
+- [x] Add regression coverage to the existing `page_pipeline_test.go`.
+- [ ] Run gofmt and the focused tests locally; correlate the next root debug log with the exact source commit.
 
 ## Implementation
 
-The navigation pipeline fetches supported SFNT `@font-face` candidates in stylesheet/source order through the existing bounded `fetchResource` boundary. A successful parse registers the font for its owning face; failed fetches, non-success HTTP statuses, and invalid font containers remain non-fatal and leave later candidates eligible. A later URL shared by multiple faces is retained while any active referencing face remains unresolved.
+Commits on `main`:
+- `efbb97b2a0af0721408919888306aba9ab0f428a` — preserve first successful source registration per face.
+- `0dbb79b0128f916d94c8e59ae52d6c0e32fb95b3` — cover fallback after an earlier candidate fails.
+- `bc793c8a08983b1529f37f072f1cfa0d500324e5` — use the existing Go Regular fixture in the regression.
 
-## Follow-up coverage
+Files changed: `font_raster.go`, `page_pipeline.go`, `page.go`, and the existing `page_pipeline_test.go`.
 
-- `TestFontFaceResourceNeededSkipsResolvedSourceAlternatives` covers shared URL eligibility and skipping resolved alternatives.
-- `TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource` covers suppressing the later network request after the first candidate succeeds.
-- `TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure` covers fetching and accepting the next source after an earlier HTTP-successful response contains invalid font data.
+The current bounded batch loader still fetches all supported SFNT URL alternatives. This change fixes deterministic source precedence at registration time; avoiding redundant requests after an earlier successful candidate remains future work.
 
-`DEVELOPMENT_PLAN.md` is 4.1 MB; focused status is tracked here to avoid rewriting the historical plan through the GitHub file update path.
+## Validation command
+
+```bash
+gofmt -w font_raster.go page_pipeline.go page.go page_pipeline_test.go
+go test -p 1 . -run '^(TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s
+```
+
+`DEVELOPMENT_PLAN.md` is 4.1 MB; attempts to append the status entry through the GitHub file/blob update path failed with a connection-body error. This focused development note records the same status without rewriting or truncating the historical plan.
+
+## Follow-up validation feedback and correction — 2027-01-01
+
+- [x] Read the user's root `debug.log` (fetched blob SHA `88d2fd59169ee00afe788ada8f03840b3a4afe20`). It reports `gofmt` exit 2 and the focused test build exit 1 because the `fontFaceRegistrationsForResource` function was missing its final return and closing brace.
+- [x] Reproduce the reported source location against the committed `page_pipeline.go`; confirmed the outer function closure was missing.
+- [x] Fix the function ending and return the collected registrations.
+- [ ] Re-run gofmt and the focused CSS font-face tests against the correction commit; pending user-local feedback.
+
+Correction commit: `18d22670c9b1fbcfd4fcb0c51dab17e85bc1c1de`.
+
+**Status:** Syntax correction committed; validation pending. The fetched root log is available directly, but the Git tree does not track root debug logs, so an exhaustive listing of ignored/untracked `debug*.log` files cannot be established from the repository tree.
+
+
+
+## Sequential @font-face source loading — 2027-01-01
+
+- [x] Replace eager batch fetching of every font source URL with ordered, sequential fetches.
+- [x] Skip a later URL when all active @font-face rules referencing it already have a successfully decoded source.
+- [x] Preserve a shared URL when it is still needed by another unresolved face.
+- [x] Add focused coverage to the existing `page_pipeline_test.go`.
+- [x] Review helper documentation placement and remove an unused loop index before local validation.
+- [x] Read root `debug.log` (blob `ccae211b387e7eadf3dcdd15e1ae67969baab21f`); it confirms `git pull` to `49757a5`, gofmt exit 0, all focused font-face tests pass, and `go test` exit 0.
+- [ ] Add an end-to-end navigation test proving the later src URL is not requested after the first valid font is decoded; pending.
+
+Implementation detail: font requests remain in stylesheet/source order and are still recorded in navigation discovery. The loader now calls the existing bounded `fetchResource` boundary one candidate at a time, retaining existing per-resource and aggregate budget enforcement, cancellation checks, observer notifications, and non-fatal fetch/parse errors.
+
+
+## End-to-end request suppression regression — 2027-01-01
+
+- [x] Add a navigation-level test using an HTTP server and the existing Go Regular SFNT fixture. It asserts the first source is fetched exactly once and the later alternative is never requested after successful decoding.
+- [ ] Run gofmt and focused font-face tests locally; pending user feedback.
+
+## Navigation integration coverage follow-up — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `b29c67348e85533a9fcdd0e60e605ba277b30235`). It pulled through `deb344c758f3f16d0fff9865f8f00ea8ca211443`; gofmt and the focused font-face tests passed. The test selector did not include `TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource`, so that integration test remains unvalidated by this log.
+- [x] Add `TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure` to the existing `page_pipeline_test.go`. It verifies that an HTTP-successful but invalid first font container does not suppress the next valid source request.
+- [ ] Run the navigation integration tests and focused font-face tests locally against the current `main` commit.
 
 ## Next local validation
 
