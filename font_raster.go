@@ -1977,14 +1977,6 @@ func decodeCSSFontFamilyEscapes(value string) string {
 	return result.String()
 }
 
-func isCSSHexDigit(value byte) bool {
-	return value >= '0' && value <= '9' || value >= 'a' && value <= 'f' || value >= 'A' && value <= 'F'
-}
-
-func isCSSWhitespace(value byte) bool {
-	return value == ' ' || value == '\t' || value == '\n' || value == '\r' || value == '\f'
-}
-
 func cssFontStretch(value string) int {
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "", "normal", "100%":
