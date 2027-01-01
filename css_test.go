@@ -32822,6 +32822,24 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	}
 }
 
+func TestCSSConditionsApplySharesMediaAndSupportsFiltering(t *testing.T) {
+	if !cssConditionsApply("screen and (min-width: 800px)", []string{"selector(body)"}, 1024, 768) {
+		t.Fatal("supported media and supports conditions should apply")
+	}
+	if cssConditionsApply("screen and (min-width: 800px)", nil, 640, 768) {
+		t.Fatal("non-matching media condition unexpectedly applied")
+	}
+	if cssConditionsApply("screen", []string{"not selector(body)"}, 1024, 768) {
+		t.Fatal("negated supported selector condition unexpectedly applied")
+	}
+	if cssConditionsApply("screen", []string{"not-a-valid-condition("}, 1024, 768) {
+		t.Fatal("malformed supports condition unexpectedly applied")
+	}
+	if cssConditionsApply("screen", nil, 0, 0) != false {
+		t.Fatal("media-qualified condition applied without a viewport")
+	}
+}
+
 func TestCSSFontFaceExtractionAcceptsSingleQuotedStrings(t *testing.T) {
 	faces := parseCSSFontFaces(`@font-face {
 		font-family: 'Single Quote';
