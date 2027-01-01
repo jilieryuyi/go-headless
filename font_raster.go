@@ -263,6 +263,59 @@ type sfntFaceInfo struct {
 	style         string
 }
 
+type sfntFontRegistration struct {
+	Font   *FontContainer
+	Family string
+	Style  string
+	Weight string
+}
+
+// extendSFNTFontSet creates a page-owned font set without mutating the
+// browser's configured fallback set. Downloaded CSS faces are appended in
+// stylesheet/source order and receive their @font-face descriptors as aliases.
+func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) (*SFNTFontSet, error) {
+	if len(registrations) == 0 {
+		return base, nil
+	}
+	fonts := make([]*FontContainer, 0, len(registrations))
+	if base != nil {
+		fonts = append(fonts, base.fonts...)
+	}
+	for i, registration := range registrations {
+		if registration.Font == nil {
+			return nil, fmt.Errorf("goheadless: CSS font registration %d has no font", i)
+		}
+		fonts = append(fonts, registration.Font)
+	}
+	set, err := NewSFNTFontSet(fonts...)
+	if err != nil {
+		return nil, err
+	}
+	baseCount := 0
+	if base != nil {
+		baseCount = len(base.fonts)
+		copy(set.faces, base.faces)
+	}
+	for i, registration := range registrations {
+		face := &set.faces[baseCount+i]
+		if family := strings.TrimSpace(registration.Family); family != "" {
+			face.family = family
+		}
+		if style := strings.ToLower(strings.TrimSpace(registration.Style)); style == "normal" || style == "italic" || style == "oblique" {
+			face.style = style
+		}
+		weight := strings.ToLower(strings.TrimSpace(registration.Weight))
+		if weight == "normal" {
+			face.weight = 400
+		} else if weight == "bold" {
+			face.weight = 700
+		} else if value, parseErr := strconv.Atoi(weight); parseErr == nil && value >= 1 && value <= 1000 {
+			face.weight = value
+		}
+	}
+	return set, nil
+}
+
 type SFNTFontSet struct {
 	fonts []*FontContainer
 	faces []sfntFaceInfo
