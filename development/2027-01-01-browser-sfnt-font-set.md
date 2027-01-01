@@ -224,3 +224,14 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Status:** Additional parser boundary coverage committed; local validation pending. Ignore CI results.
 
 **Commit:** `f1cba991e6630328f7f5f0888b4da7e84579755f`.
+
+
+## CSS unicode-range supplementary and malformed-boundary validation — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `f313997296faa1da5e363359c63bae7986bdb2d1`); it pulled through `a40dbad21984c0a1a9666b836e317fb54c9bc13a`, which contains the `f1cba991` boundary-regression commit.
+- [x] Confirm `gofmt -w font_test.go` exited 0.
+- [x] Confirm `TestSFNTFontSetHonorsCSSUnicodeRange` passed and the test process exited 0.
+- [x] Confirm current `main` is `3de9ad5c7903f95ba5711858102835872c7ffc82`; its only change relative to the logged source is the debug-log update, so the source under test includes the latest unicode-range boundary assertions.
+- [ ] Continue with the next CSS font-face matching gap; local validation must be correlated to that implementation commit.
+
+**Status:** Supplementary-plane wildcard and malformed-boundary parser regressions validated. Ignore CI results.
