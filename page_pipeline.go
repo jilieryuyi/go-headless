@@ -1653,6 +1653,8 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 			}
 		}
 	}
+	return registrations
+}
 
 // appendFirstSuccessfulFontFaceRegistrations preserves the order of CSS src
 // alternatives. Requests are consumed in source order, so the first candidate
