@@ -2209,9 +2209,13 @@ func cssFontStretchCoordinate(value string) float64 {
 		return 200
 	}
 	value = strings.TrimSpace(value)
-	if strings.HasSuffix(value, "%") {
-		value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
+	if !strings.HasSuffix(value, "%") {
+		// CSS font-stretch numeric values are percentages. Treat a bare
+		// number as an invalid declaration instead of silently accepting it
+		// as a computed width-axis coordinate.
+		return 100
 	}
+	value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
 	parsed, err := strconv.ParseFloat(value, 64)
 	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 {
 		return 100
