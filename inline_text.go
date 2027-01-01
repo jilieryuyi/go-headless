@@ -22,7 +22,7 @@ const (
 // text node. Multiple ranges may map to the same normalized bytes after CSS
 // whitespace collapsing (for example, a run of spaces becoming one space).
 type InlineTextSourceRange struct {
-	SourceNodeID   int
+	SourceNodeID    int
 	SourceStartByte int
 	SourceEndByte   int
 	TextStartByte   int
@@ -60,15 +60,15 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		}
 		if n := len(items); n > 0 && items[n-1].Kind == InlineTextContent &&
 			items[n-1].Style == style && items[n-1].AllowSoftWrap == allowWrap {
-				item := &items[n-1]
-				base := len(item.Text)
-				item.Text += text
-				for _, source := range sources {
-					source.TextStartByte += base
-					source.TextEndByte += base
-					item.SourceRanges = append(item.SourceRanges, source)
-				}
-				return
+			item := &items[n-1]
+			base := len(item.Text)
+			item.Text += text
+			for _, source := range sources {
+				source.TextStartByte += base
+				source.TextEndByte += base
+				item.SourceRanges = append(item.SourceRanges, source)
+			}
+			return
 		}
 		items = append(items, InlineTextItem{
 			Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: allowWrap,
@@ -133,9 +133,9 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			var source InlineTextSourceRange
 			if trackSource {
 				source = InlineTextSourceRange{
-					SourceNodeID: sourceNodeID,
+					SourceNodeID:    sourceNodeID,
 					SourceStartByte: run.SourceStartByte + offset,
-					SourceEndByte: run.SourceStartByte + offset + runeBytes,
+					SourceEndByte:   run.SourceStartByte + offset + runeBytes,
 				}
 			}
 			isSegmentBreak := r == '\n' || r == '\r' || r == '\f'

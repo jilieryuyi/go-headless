@@ -101,7 +101,6 @@ func TestFormatTextRunsEmptyInput(t *testing.T) {
 	}
 }
 
-
 func TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries(t *testing.T) {
 	style := textStyle("pre-line", "black")
 	got := FormatTextRuns([]TextRun{
@@ -118,7 +117,6 @@ func TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries(t *t
 		t.Fatalf("pre-line edge whitespace across DOM boundaries = %#v, want %#v", got, want)
 	}
 }
-
 
 func TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks(t *testing.T) {
 	style := textStyle("pre-line", "black")
@@ -178,7 +176,6 @@ func TestFormatTextRunsKeepsDifferentStylesAsSeparateItems(t *testing.T) {
 	}
 }
 
-
 func TestFormatTextRunsPreservesSourceRangesAcrossCollapsedDOMWhitespace(t *testing.T) {
 	style := textStyle("normal", "black")
 	got := FormatTextRuns([]TextRun{
@@ -215,7 +212,6 @@ func TestFormatTextRunsMapsPreservedCRLFToOneHardBreak(t *testing.T) {
 		t.Fatalf("CRLF source range = %#v, want %#v", got[1].SourceRanges, want)
 	}
 }
-
 
 func TestFormatTextRunsAppliesUnicodeTextTransform(t *testing.T) {
 	tests := []struct {
@@ -262,7 +258,6 @@ func TestFormatTextRunsTextTransformContinuesAcrossAdjacentDOMRuns(t *testing.T)
 		t.Fatalf("capitalized adjacent runs = %#v, want Hello-World", got)
 	}
 }
-
 
 func TestFormatTextRunsTextTransformCapitalizesAfterWhitespace(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "capitalize"}

@@ -5,98 +5,66 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   f36099912..63193a650  main       -> origin/main
-Updating f36099912..63193a650
-Fast-forward
- development/2027-01-02-font-stage-4603.md |  6 +++++-
- inline_text_test.go                       | 17 +++++++++++++++++
- 2 files changed, 22 insertions(+), 1 deletion(-)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w text_layout.go text_layout_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w inline_text.go inline_text_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBuildTextLinesAppliesTextIndentToFirstLineOnly|TestBuildTextLinesSupportsNegativeAndPercentageTextIndent|TestBuildTextLinesRestartsTextIndentAfterHardBreak|TestBuildTextLinesRejectsUnsupportedTextIndent|TestTextStyleFromComputedIncludesTextIndent|TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine|TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested|TestTextStyleFromComputedIncludesTextAlignLast|TestBuildTextLinesJustifiesSoftWrappedLines|TestBuildTextLinesJustifiesCJKWithoutWhitespace|TestBuildTextLinesWrapsAtProviderBreakOpportunity|TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters|TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing|TestBuildTextLinesRejectsInvalidLetterSpacing|TestBuildTextLinesAppliesWordSpacingBetweenWords|TestBuildTextLinesSupportsNegativeAndNormalWordSpacing|TestBuildTextLinesRejectsInvalidWordSpacing|TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries)$' -count=1 -v -timeout=180s =====
-=== RUN   TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters
---- PASS: TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters (0.00s)
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/negative
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/normal
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/initial
---- PASS: TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/negative (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/normal (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing/initial (0.00s)
-=== RUN   TestBuildTextLinesRejectsInvalidLetterSpacing
---- PASS: TestBuildTextLinesRejectsInvalidLetterSpacing (0.00s)
-=== RUN   TestBuildTextLinesAppliesWordSpacingBetweenWords
---- PASS: TestBuildTextLinesAppliesWordSpacingBetweenWords (0.00s)
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalWordSpacing
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/negative
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/normal
-=== RUN   TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/initial
---- PASS: TestBuildTextLinesSupportsNegativeAndNormalWordSpacing (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/negative (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/normal (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndNormalWordSpacing/initial (0.00s)
-=== RUN   TestBuildTextLinesRejectsInvalidWordSpacing
---- PASS: TestBuildTextLinesRejectsInvalidWordSpacing (0.00s)
-=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries
-=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/letter-spacing_uses_preceding_inline_style
-=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style
-=== RUN   TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities
---- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries (0.00s)
-    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/letter-spacing_uses_preceding_inline_style (0.00s)
-    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style (0.00s)
-    --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities (0.00s)
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/left
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/right
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/center
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/start
-=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/end
---- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine (0.00s)
-    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/left (0.00s)
-    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/right (0.00s)
-    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/center (0.00s)
-    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/start (0.00s)
-    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/end (0.00s)
-=== RUN   TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested
---- PASS: TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested (0.00s)
-=== RUN   TestBuildTextLinesAppliesTextIndentToFirstLineOnly
---- PASS: TestBuildTextLinesAppliesTextIndentToFirstLineOnly (0.00s)
-=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent
-=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_length
-=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/percentage
-=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/em_length
-=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_em_length
---- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_length (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/percentage (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/em_length (0.00s)
-    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_em_length (0.00s)
-=== RUN   TestBuildTextLinesRestartsTextIndentAfterHardBreak
---- PASS: TestBuildTextLinesRestartsTextIndentAfterHardBreak (0.00s)
-=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent
-=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent/rem_remains_unsupported
-=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent/em_requires_resolved_pixel_font_size
---- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent (0.00s)
-    --- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent/rem_remains_unsupported (0.00s)
-    --- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent/em_requires_resolved_pixel_font_size (0.00s)
-=== RUN   TestTextStyleFromComputedIncludesTextIndent
---- PASS: TestTextStyleFromComputedIncludesTextIndent (0.00s)
-=== RUN   TestTextStyleFromComputedIncludesTextAlignLast
---- PASS: TestTextStyleFromComputedIncludesTextAlignLast (0.00s)
-=== RUN   TestBuildTextLinesJustifiesSoftWrappedLines
---- PASS: TestBuildTextLinesJustifiesSoftWrappedLines (0.00s)
-=== RUN   TestBuildTextLinesJustifiesCJKWithoutWhitespace
---- PASS: TestBuildTextLinesJustifiesCJKWithoutWhitespace (0.00s)
-=== RUN   TestBuildTextLinesWrapsAtProviderBreakOpportunity
---- PASS: TestBuildTextLinesWrapsAtProviderBreakOpportunity (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestFormatTextRuns' -count=1 -v -timeout=120s =====
+=== RUN   TestFormatTextRunsCollapsesWhitespaceAcrossDOMBoundaries
+--- PASS: TestFormatTextRunsCollapsesWhitespaceAcrossDOMBoundaries (0.00s)
+=== RUN   TestFormatTextRunsPreservesPreWhitespaceAndBreaks
+--- PASS: TestFormatTextRunsPreservesPreWhitespaceAndBreaks (0.00s)
+=== RUN   TestFormatTextRunsPreLineKeepsBreaksButCollapsesSpaces
+--- PASS: TestFormatTextRunsPreLineKeepsBreaksButCollapsesSpaces (0.00s)
+=== RUN   TestFormatTextRunsNoWrapDisablesSoftWrap
+--- PASS: TestFormatTextRunsNoWrapDisablesSoftWrap (0.00s)
+=== RUN   TestFormatTextRunsDoesNotCollapseNonBreakingSpace
+--- PASS: TestFormatTextRunsDoesNotCollapseNonBreakingSpace (0.00s)
+=== RUN   TestFormatTextRunsPreDisablesSoftWrap
+--- PASS: TestFormatTextRunsPreDisablesSoftWrap (0.00s)
+=== RUN   TestFormatTextRunsUnknownWhiteSpaceFallsBackToNormal
+--- PASS: TestFormatTextRunsUnknownWhiteSpaceFallsBackToNormal (0.00s)
+=== RUN   TestFormatTextRunsKeepsExplicitBRHardBreak
+--- PASS: TestFormatTextRunsKeepsExplicitBRHardBreak (0.00s)
+=== RUN   TestFormatTextRunsEmptyInput
+--- PASS: TestFormatTextRunsEmptyInput (0.00s)
+=== RUN   TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries
+--- PASS: TestFormatTextRunsPreLineTrimsWhitespaceAtLineEdgesAcrossDOMBoundaries (0.00s)
+=== RUN   TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks
+--- PASS: TestFormatTextRunsPreLinePreservesConsecutiveSegmentBreaks (0.00s)
+=== RUN   TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks
+--- PASS: TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks (0.00s)
+=== RUN   TestFormatTextRunsCoalescesAdjacentCompatibleDOMRuns
+--- PASS: TestFormatTextRunsCoalescesAdjacentCompatibleDOMRuns (0.00s)
+=== RUN   TestFormatTextRunsKeepsDifferentStylesAsSeparateItems
+--- PASS: TestFormatTextRunsKeepsDifferentStylesAsSeparateItems (0.00s)
+=== RUN   TestFormatTextRunsPreservesSourceRangesAcrossCollapsedDOMWhitespace
+--- PASS: TestFormatTextRunsPreservesSourceRangesAcrossCollapsedDOMWhitespace (0.00s)
+=== RUN   TestFormatTextRunsMapsPreservedCRLFToOneHardBreak
+--- PASS: TestFormatTextRunsMapsPreservedCRLFToOneHardBreak (0.00s)
+=== RUN   TestFormatTextRunsAppliesUnicodeTextTransform
+=== RUN   TestFormatTextRunsAppliesUnicodeTextTransform/uppercase_expands_sharp_s
+=== RUN   TestFormatTextRunsAppliesUnicodeTextTransform/lowercase
+=== RUN   TestFormatTextRunsAppliesUnicodeTextTransform/capitalize_words
+=== RUN   TestFormatTextRunsAppliesUnicodeTextTransform/none_preserves_source
+--- PASS: TestFormatTextRunsAppliesUnicodeTextTransform (0.00s)
+    --- PASS: TestFormatTextRunsAppliesUnicodeTextTransform/uppercase_expands_sharp_s (0.00s)
+    --- PASS: TestFormatTextRunsAppliesUnicodeTextTransform/lowercase (0.00s)
+    --- PASS: TestFormatTextRunsAppliesUnicodeTextTransform/capitalize_words (0.00s)
+    --- PASS: TestFormatTextRunsAppliesUnicodeTextTransform/none_preserves_source (0.00s)
+=== RUN   TestFormatTextRunsTextTransformPreservesExpandedSourceMapping
+--- PASS: TestFormatTextRunsTextTransformPreservesExpandedSourceMapping (0.00s)
+=== RUN   TestFormatTextRunsTextTransformContinuesAcrossAdjacentDOMRuns
+--- PASS: TestFormatTextRunsTextTransformContinuesAcrossAdjacentDOMRuns (0.00s)
+=== RUN   TestFormatTextRunsTextTransformCapitalizesAfterWhitespace
+--- PASS: TestFormatTextRunsTextTransformCapitalizesAfterWhitespace (0.00s)
+=== RUN   TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak
+--- PASS: TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.132s
+ok  	github.com/jilieryuyi/go-headless	0.171s
 
 ===== exit 0 =====
