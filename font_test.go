@@ -79509,8 +79509,10 @@ func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	}
 	set.faces[0].family = "Stretch Match"
 	set.faces[0].stretch = 200
+	set.faces[0].stretchMin, set.faces[0].stretchMax = 175, 250
 	set.faces[1].family = "Stretch Match"
 	set.faces[1].stretch = 150
+	set.faces[1].stretchMin, set.faces[1].stretchMax = 150, 150
 
 	for _, tc := range []struct {
 		request string
@@ -79518,6 +79520,7 @@ func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	}{
 		{request: "75%", want: condensed},
 		{request: "normal", want: regular},
+		{request: "112.5%", want: regular},
 		{request: "125%", want: regular},
 	} {
 		shaped, shapeErr := set.ShapeText("Go", TextStyle{
@@ -79562,6 +79565,30 @@ func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 	}
 	if got := cssFontStretchDistance(250, 200); got <= cssFontStretchDistance(250, 300) {
 		t.Fatalf("expanded request should prefer wider fallback: narrower=%d wider=%d", got, cssFontStretchDistance(250, 300))
+	}
+	for _, tc := range []struct {
+		value string
+		min   int
+		max   int
+		ok    bool
+	}{
+		{"75%", 150, 150, true},
+		{"condensed expanded", 150, 250, true},
+		{"87.5% 125%", 175, 250, true},
+		{"expanded condensed", 0, 0, false},
+		{"75% 125% 150%", 0, 0, false},
+		{"bogus", 0, 0, false},
+	} {
+		minimum, maximum, ok := cssFontStretchRange(tc.value)
+		if minimum != tc.min || maximum != tc.max || ok != tc.ok {
+			t.Errorf("cssFontStretchRange(%q) = (%d, %d, %v), want (%d, %d, %v)", tc.value, minimum, maximum, ok, tc.min, tc.max, tc.ok)
+		}
+	}
+	if got := cssFontStretchRangeDistance(225, 175, 250); got != 0 {
+		t.Fatalf("stretch request inside descriptor range distance = %d, want 0", got)
+	}
+	if got := cssFontStretchRangeDistance(150, 175, 250); got != cssFontStretchDistance(150, 175) {
+		t.Fatalf("stretch request below descriptor range distance = %d, want %d", got, cssFontStretchDistance(150, 175))
 	}
 }
 
