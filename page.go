@@ -3471,6 +3471,69 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		return embeddedStyleErr
 	}
 
+	// CSS @font-face URLs join the same bounded navigation resource pipeline
+	// after every active stylesheet (including inline styles and imports) has
+	// been parsed. Font decoding is isolated per resource: a bad font is a
+	// non-fatal resource error and cannot invalidate the document candidate.
+	fontRequests := discoverFontFaceResources(candidate.stylesheets)
+	if len(fontRequests) > 0 {
+		candidate.resources.Resources = append(candidate.resources.Resources, fontRequests...)
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 {
+			limit = defaultMaxResourceBytes
+		}
+		fontURLs := make([]*url.URL, len(fontRequests))
+		for i := range fontRequests {
+			fontURLs[i] = cloneURL(fontRequests[i].URL)
+		}
+		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, fontRequests, limit, candidate.budget)
+		defer closeResourceFetchResults(results)
+		for i, result := range results {
+			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				return err
+			}
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			fontURL := fontURLs[i]
+			if result.err != nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: %w", fontURL.Redacted(), result.err))
+				continue
+			}
+			loaded := result.response
+			if loaded == nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: resource loader returned an empty response", fontURL.Redacted()))
+				continue
+			}
+			candidate.loadedResources = append(candidate.loadedResources, loaded)
+			results[i].response = nil
+			request := &http.Request{Method: http.MethodGet, URL: cloneURL(fontURL), Header: fontRequests[i].Header.Clone()}
+			response := resourceHTTPResponseSnapshot(loaded)
+			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
+			response.Request = request
+			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			p.navigation.mu.Lock()
+			fontRequestSuperseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if fontRequestSuperseded {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+			}
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
+			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: unexpected HTTP status %d", fontURL.Redacted(), loaded.StatusCode))
+				continue
+			}
+			font, parseErr := ParseFontContainer(loaded.Body)
+			if parseErr != nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
+				continue
+			}
+			candidate.fonts = append(candidate.fonts, font)
+		}
+	}
+
 	// Discover CSS background images only after external, imported, and embedded
 	// stylesheets have been prepared, so computed styles reflect the final cascade.
 	for _, request := range doc.DiscoverBackgroundImageResources(finalURL) {
