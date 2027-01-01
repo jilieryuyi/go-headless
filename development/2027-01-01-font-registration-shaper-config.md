@@ -46,3 +46,19 @@
 **Follow-up implementation commits:** `67061d3` and `fa7ce6d` strengthen the existing registration regression with a synthetic `wght` axis and mutation-isolation checks; no new test file was added.
 
 **Additional regression commit:** `d12ba26` adds the cluster-coordinate-versus-rasterizer-default outline assertion to the existing variable-font rasterization test.
+
+
+## Follow-up — tolerate per-face variation-axis differences in fallback stacks (2027-01-01)
+
+- [x] Recheck root `debug.log`: `go vet ./...`, the focused SFNT font-set / variation tests, and `go test ./... -timeout=300s` passed after pulling `93178bd7`.
+- [x] Identify a mixed-stack compatibility gap: explicit variation coordinates configured on the primary shaper were forwarded unchanged to every fallback face, so a static fallback (or a variable face without that axis) could reject an otherwise valid fallback run.
+- [x] Filter configured coordinates against the selected face's actual `fvar` axes before shaping; retain supported coordinates and discard unsupported tags for that face only.
+- [x] Preserve the static-face path by returning nil when no configured axes apply, avoiding an unnecessary variable-outline call.
+- [x] Add a regression to the existing `font_test.go` using a variable primary face and a static fallback face; verify shaping selects the fallback, drops its unsupported `wght` setting, and rasterizes successfully.
+- [ ] Run gofmt and the focused fallback / variable-font tests.
+- [ ] Run the full local Go suite.
+- [ ] Ignore CI results; inspect every root `debug*.log` and correlate it with the exact pulled commit.
+
+**Implementation commits:** `a82a045` (per-face axis filtering), `05ec925` (static-face nil semantics), `85ae5c4` (fallback regression).
+
+**Status:** Implementation and regression committed to `main`; local validation pending. The existing direct `SFNTShaper` behavior remains unchanged: only `SFNTFontSet` filters settings for individual fallback faces, since axis availability differs legitimately across a font stack.
