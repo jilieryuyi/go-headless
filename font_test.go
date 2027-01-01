@@ -79883,9 +79883,17 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 		t.Fatalf("cached local() names = family %q, full %q, PostScript %q; want normalized SFNT names",
 			face.localFamilyName, face.localFullName, face.localPostScriptName)
 	}
-	for _, alias := range []string{face.localFamilyName, face.localFullName, face.localPostScriptName} {
-		if got := set.localFont(alias); got != regular {
-			t.Errorf("localFont(%q) = %p, want first matching regular font %p", alias, got, regular)
+	for _, tc := range []struct {
+		alias string
+		want  *FontContainer
+	}{
+		// The family alias collides: the first configured face (bold) wins.
+		{face.localFamilyName, bold},
+		{face.localFullName, regular},
+		{face.localPostScriptName, regular},
+	} {
+		if got := set.localFont(tc.alias); got != tc.want {
+			t.Errorf("localFont(%q) = %p, want first matching font %p", tc.alias, got, tc.want)
 		}
 	}
 	if got := set.localFont("missing-font-name"); got != nil {

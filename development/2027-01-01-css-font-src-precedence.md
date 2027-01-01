@@ -665,3 +665,13 @@ The alias index is immutable after construction. The first configured font remai
 
 
 - [x] Preserve Go's full Unicode `strings.EqualFold` behavior for uncommon simple-fold pairs: use the lowercase alias index as the fast path, then fall back to the prior ordered comparison only when the indexed candidate does not match. This prevents the optimization from narrowing accepted local font names.
+
+
+## Validate indexed configured local() alias precedence — 2027-01-01
+
+- [x] Inspect root `debug.log` (Blob SHA `a24bbf94ad6a78fd840b6eec5fe4248d85def542`): it pulled source commit `b8440910646ec44ffdfb9c51e9b58d372aa4193e`; gofmt exited 0; the navigation local-source test passed.
+- [x] Identify the focused SFNT test failure: the test incorrectly expected the second configured face for a family alias shared by both fixtures, while the documented and separately asserted contract is first-configured-face precedence. The lookup result was correct; the test expectation was inconsistent.
+- [x] Correct the existing test to expect the first configured bold face for the colliding family alias, and the regular face for its unique full-name and PostScript aliases.
+- [ ] Re-run gofmt and focused local alias/navigation tests against this commit; inspect root `debug*.log` and correlate the pulled source SHA. Ignore CI.
+
+**Status:** Validation exposed a regression-test expectation error, not a production lookup defect. The test correction is committed; local validation is pending.
