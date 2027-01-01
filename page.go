@@ -3531,7 +3531,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
 				continue
 			}
-			candidate.fonts = append(candidate.fonts, font)
+			candidate.fonts = append(candidate.fonts, fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font)...)
 		}
 	}
 
@@ -3778,6 +3778,13 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil {
 		return err
 	}
+	nextRenderConfig := p.baseRenderConfig
+	if len(candidate.fonts) > 0 {
+		if err := applySFNTFontRegistrations(&nextRenderConfig, candidate.fonts); err != nil {
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: register CSS web fonts: %w", err))
+			nextRenderConfig = p.baseRenderConfig
+		}
+	}
 	p.navigation.mu.Lock()
 	if navigationSeq != p.navigation.sequence {
 		p.navigation.mu.Unlock()
@@ -3797,6 +3804,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
+	p.renderConfig = nextRenderConfig
 	p.ownerMu.Lock()
 	previousOwner := p.jsOwner
 	p.jsOwner = owner
