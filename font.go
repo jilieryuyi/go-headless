@@ -260,22 +260,33 @@ func (f *FontContainer) Names() (FontNames, error) {
 		if decoded == "" {
 			continue
 		}
-		rank := 0
-		if platform == 3 {
-			rank = 2
-		} else if platform == 0 {
-			rank = 1
-		}
 		language := binary.BigEndian.Uint16(record[4:6])
-		// Language preference must outrank platform preference. Prefer US
-		// English when available, but retain other English locales as a
-		// fallback instead of treating them as unrelated languages.
+		// Compare preference dimensions lexicographically: locale must
+		// outrank platform, and platform must outrank encoding details.
 		languageRank, err := fontNameLanguagePreference(platform, language, format, languageTags)
 		if err != nil {
 			return names, err
 		}
-		rank += languageRank
-		if rank > best[nameID] {
+		platformRank := 0
+		if platform == 3 {
+			platformRank = 3
+		} else if platform == 0 {
+			platformRank = 2
+		} else if platform == 1 {
+			platformRank = 1
+		}
+		encodingRank := 0
+		if platform == 3 && encodingID == 1 {
+			encodingRank = 2
+		} else if platform == 3 && encodingID == 10 {
+			encodingRank = 1
+		} else if platform == 0 {
+			encodingRank = 6 - int(encodingID)
+		}
+		rank := languageRank*100 + platformRank*10 + encodingRank
+		// Name tables need not store records in a stable order. Resolve
+		// otherwise equal candidates lexically so selection is repeatable.
+		if rank > best[nameID] || (rank == best[nameID] && (values[nameID] == "" || decoded < values[nameID])) {
 			best[nameID] = rank
 			values[nameID] = decoded
 		}
