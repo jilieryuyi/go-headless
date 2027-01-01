@@ -223,3 +223,20 @@ Implementation commits:
 Correction commit: `0adbb98358642273669bbda98c81336929d4eadf`.
 
 **Status:** Compile defect corrected on `main`; local validation pending.
+
+
+## Escaped whitespace in unquoted font family names — 2027-01-01
+
+- [x] Read the only root `debug*.log` file (`debug.log`, blob `d242528744c78cf03d0937889531a7ba0f93fdae)). It pulled through `bd23d8d7c1876dc17c4123ceccc9fa62d9739914`; gofmt succeeded and all six explicitly selected @font-face parser/descriptor tests passed, including `TestCSSFontFaceAcceptsUnquotedFamilyNames`.
+- [x] Identify that splitting unquoted family names with `strings.Fields` incorrectly rejects escaped whitespace within a single CSS identifier.
+- [x] Scan unquoted identifier tokens while honoring CSS escapes (including the optional whitespace terminator after hexadecimal escapes), validate their source spelling, and decode each token before joining the family name.
+- [x] Extend the existing `TestCSSFontFaceAcceptsUnquotedFamilyNames` table with literal-space and hexadecimal-space escape cases; no new test file.
+- [ ] Run gofmt and the focused @font-face parser/descriptor tests against the current main commit.
+- [ ] Inspect all root `debug*.log` files after local validation and correlate them to the exact tested source commit. Ignore CI results.
+
+Implementation commits:
+- `1976b7d06022fc9f09913e790c71c6e7956931e2` — scan escaped CSS family identifiers.
+- `ad9cd5dc85fcf6ed26bc8a265efb78150ebf05f1` — add escaped-space test cases.
+- `bf1648bc755d88bbf6873aab7ef76f7a53c2ba46` — correct test fixture escaping to represent one CSS escape.
+
+**Status:** Implemented; local validation pending.
