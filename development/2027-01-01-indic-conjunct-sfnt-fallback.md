@@ -41,7 +41,7 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFN
 - [x] Audit the broad script-block + Unicode-letter approximation against Unicode 17.0.0 DerivedCoreProperties.txt.
 - [x] Replace the approximation with sorted, binary-searched InCB=Consonant ranges (911 code points, 76 ranges).
 - [x] Restrict InCB=Linker to the 20 code points assigned Linker in Unicode 17.0.0; Tamil and Gurmukhi viramas are not Linker in this property version.
-- [x] Add regression coverage for independent vowels, combining marks, script representatives, newly assigned scripts, and non-Linker viramas.
+- [x] Add regression coverage for independent vowels, combining marks, script representatives, newly assigned scripts, non-Linker viramas, and the Tamil GB9c boundary.
 - [ ] Run formatting, focused grapheme/font-set tests, and the full local Go suite.
 - [ ] Inspect the next root debug*.log and record its exact blob SHA and tested revision.
 
