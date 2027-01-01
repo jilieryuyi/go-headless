@@ -79065,6 +79065,52 @@ func TestWithSFNTFontSetConfiguresMatchedFallbackBackends(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
+	baseFont, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	webFont, err := ParseFontContainer(gobold.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := NewSFNTFontSet(baseFont)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registrations := []sfntFontRegistration{{
+		Font: webFont, Family: "Remote Face", Style: "normal", Weight: "700",
+	}}
+	set, err := extendSFNTFontSet(base, registrations)
+	if err != nil {
+		t.Fatalf("extend SFNT font set: %v", err)
+	}
+	if len(base.fonts) != 1 || len(set.fonts) != 2 {
+		t.Fatalf("base/extended font counts = %d/%d, want 1/2", len(base.fonts), len(set.fonts))
+	}
+	shaped, err := set.ShapeText("Go", TextStyle{
+		FontFamily: "Remote Face", FontSize: "16px", FontWeight: "700",
+	})
+	if err != nil {
+		t.Fatalf("shape with registered CSS family: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != webFont {
+		t.Fatalf("CSS family did not select downloaded font: %+v", shaped.Clusters)
+	}
+	config := RenderConfig{TextShaper: base, TextRasterizer: base}
+	if err := applySFNTFontRegistrations(&config, registrations); err != nil {
+		t.Fatalf("apply CSS registrations: %v", err)
+	}
+	shaper, ok := config.TextShaper.(*SFNTFontSet)
+	if !ok || shaper != config.TextRasterizer {
+		t.Fatalf("registered renderer backends are not the same SFNTFontSet: %#v / %#v", config.TextShaper, config.TextRasterizer)
+	}
+	selected, err := shaper.ShapeText("Go", TextStyle{FontFamily: "Remote Face", FontSize: "16px", FontWeight: "700"})
+	if err != nil || len(selected.Clusters) == 0 || selected.Clusters[0].Font != webFont {
+		t.Fatalf("render config did not expose CSS face: clusters=%+v err=%v", selected.Clusters, err)
+	}
+}
+
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if _, err := NewSFNTFontSet(); err == nil {
 		t.Fatal("NewSFNTFontSet accepted an empty font list")
