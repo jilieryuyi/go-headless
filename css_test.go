@@ -32793,6 +32793,7 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 			@font-face {
 				font-family: "Example CJK";
 				src: url("cjk.woff2") format("woff2");
+				font-stretch: 75% 125%;
 			}
 		}
 		@supports (font-tech(color-COLRv1)) {
@@ -32814,7 +32815,7 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 		first.Sources[2].URL != "fallback.ttf" || first.Sources[2].Format != "truetype" {
 		t.Fatalf("first font face sources = %#v", first.Sources)
 	}
-	if faces[1].Family != "Example CJK" || faces[2].Family != "Color" {
+	if faces[1].Family != "Example CJK" || faces[1].Stretch != "75% 125%" || faces[2].Family != "Color" {
 		t.Fatalf("nested font faces = %#v", faces[1:])
 	}
 }
