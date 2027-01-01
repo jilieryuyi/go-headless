@@ -32819,6 +32819,20 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	}
 }
 
+func TestCSSFontFaceExtractionAcceptsSingleQuotedStrings(t *testing.T) {
+	faces := parseCSSFontFaces(`@font-face {
+		font-family: 'Single Quote';
+		src: local('Single Quote'), url('single.woff2') format('woff2');
+	}`)
+	if len(faces) != 1 || faces[0].Family != "Single Quote" {
+		t.Fatalf("single-quoted font face = %#v", faces)
+	}
+	if len(faces[0].Sources) != 2 || faces[0].Sources[0].Local != "Single Quote" ||
+		faces[0].Sources[1].URL != "single.woff2" || faces[0].Sources[1].Format != "woff2" {
+		t.Fatalf("single-quoted sources = %#v", faces[0].Sources)
+	}
+}
+
 func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
 	model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(),
 		`@font-face { font-family: "Processor Face"; src: url("face.woff2") format("woff2"); }`, nil)
