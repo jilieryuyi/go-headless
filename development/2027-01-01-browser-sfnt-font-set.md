@@ -310,3 +310,14 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Implementation:** `47a79780938bbdfe4801a22c7a105bb53515943b`.
 **Regression:** `1a3b97a733c1742da2ad0fa574f4570c864debd1`.
 **Status:** Implemented; local validation pending. The only root log fetched in this session is `debug.log` (blob `f8baad78b607a0f9dfbd2266e15ee06dd5d62379`), whose run predates these commits and contains a failure in the earlier invalid fvar test fixture. It is not validation evidence for this change.
+
+
+## CSS variable-font weight-axis validation — 2027-01-01
+
+- [x] Inspect the only repository-root debug log, `debug.log` (blob `82ba1e99013e44157e4475a59a9d27e5fdb57fd1`); the root directory listing confirms there are no other `debug*.log` files.
+- [x] Correlate the log's pull target `3208930d` with the implementation, regression, and plan commits for CSS `font-weight` → OpenType `wght`.
+- [x] Confirm `gofmt -w font_raster.go font_test.go` exited 0.
+- [x] Confirm `go test -p 1 . -run '^TestSFNTFontStretchDrivesVariableWidthAxis$' -count=1 -v -timeout=180s` passed; process exit code 0.
+- [ ] Continue with range-valued CSS `@font-face font-stretch` descriptors and variable-axis face matching.
+
+**Status:** CSS-derived `wdth` and `wght` coordinate mapping is locally validated by the focused test. Ignore CI results.
