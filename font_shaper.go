@@ -1339,6 +1339,7 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 		return nil, errors.New("goheadless: invalid UTF-8 text")
 	}
 	runes := []rune(text)
+	var baseFallback *FontContainer
 	for _, font := range fonts {
 		if font == nil {
 			return nil, errors.New("goheadless: nil font candidate")
@@ -1347,11 +1348,11 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 			return nil, err
 		}
 		covered := true
+		usedBaseFallback := false
 		for i := 0; i < len(runes); i++ {
 			r := runes[i]
-			// Join controls and variation selectors affect shaping but do not
-			// require standalone cmap glyphs during font fallback selection.
-			// A selector following a base is consumed with that base.
+			// Join controls and standalone variation selectors do not require
+			// independent cmap glyphs. A selector after a base is consumed below.
 			if isSFNTDefaultIgnorableControl(r) || isUnicodeVariationSelector(r) {
 				continue
 			}
@@ -1364,16 +1365,13 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 				if variationErr != nil {
 					return nil, variationErr
 				}
-				// A missing format-14 mapping means the sequence is unsupported,
-				// but Unicode shaping falls back to the base character when that
-				// character has a cmap glyph. Only reject the face when neither
-				// the variation mapping nor the base character is available.
-				if variationGlyph == 0 && glyph == 0 {
-					covered = false
-					break
-				}
 				if variationGlyph != 0 {
 					glyph = variationGlyph
+				} else if glyph != 0 {
+					// Unsupported sequences may use the base glyph, but defer
+					// that fallback until every candidate has had a chance to
+					// provide an explicit format-14 mapping.
+					usedBaseFallback = true
 				}
 				i++
 			}
@@ -1382,9 +1380,18 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 				break
 			}
 		}
-		if covered {
+		if !covered {
+			continue
+		}
+		if !usedBaseFallback {
 			return font, nil
 		}
+		if baseFallback == nil {
+			baseFallback = font
+		}
+	}
+	if baseFallback != nil {
+		return baseFallback, nil
 	}
 	return nil, errNoSFNTFontCoversText
 }
