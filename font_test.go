@@ -80161,3 +80161,33 @@ func TestSFNTVariationCoordinateFilteringPreservesSupportedSubset(t *testing.T) 
 		t.Fatalf("filtered coordinates = %#v, want %#v", got, want)
 	}
 }
+
+
+func TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact(t *testing.T) {
+	cases := []struct {
+		name string
+		text string
+	}{
+		{name: "Devanagari consonant linker consonant", text: "\\u0915\\u094d\\u0937"},
+		{name: "Devanagari linker with intervening combining mark", text: "\\u0915\\u094d\\u093c\\u0937"},
+		{name: "Bengali consonant linker consonant", text: "\\u0995\\u09cd\\u09b7"},
+		{name: "Tamil consonant linker consonant", text: "\\u0b95\\u0bcd\\u0bb7"},
+		{name: "multiple linkers before consonant", text: "\\u0915\\u094d\\u094d\\u0937"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitSFNTGraphemeClusters(tc.text)
+			if len(got) != 1 || got[0] != tc.text {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want one intact Indic conjunct", tc.text, got)
+			}
+		})
+	}
+}
+
+func TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter(t *testing.T) {
+	input := "\\u0915\\u094dA"
+	want := []string{"\\u0915\\u094d", "A"}
+	if got := splitSFNTGraphemeClusters(input); !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
+	}
+}
