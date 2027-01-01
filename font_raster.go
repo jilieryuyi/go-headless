@@ -467,7 +467,31 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				}
 			}
 		}
-		face.weightMin, face.weightMax = face.weight, face.weight
+		axes, err := font.VariationAxes()
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
+		}
+		for _, axis := range axes {
+			switch axis.Tag {
+			case "wght":
+				minimum := int(math.Round(axis.MinValue))
+				maximum := int(math.Round(axis.MaxValue))
+				if minimum >= 1 && maximum <= 1000 && maximum >= minimum {
+					face.weightMin, face.weightMax = minimum, maximum
+					face.weight = int(math.Round(axis.DefaultValue))
+				}
+			case "wdth":
+				minimum := int(math.Round(axis.MinValue * 2))
+				maximum := int(math.Round(axis.MaxValue * 2))
+				if minimum >= 1 && maximum <= 2000 && maximum >= minimum {
+					face.stretchMin, face.stretchMax = minimum, maximum
+					face.stretch = int(math.Round(axis.DefaultValue * 2))
+				}
+			}
+		}
+		if face.weightMin == 0 && face.weightMax == 0 {
+			face.weightMin, face.weightMax = face.weight, face.weight
+		}
 		face.genericFamily = sfntGenericFamily(font)
 		if !hasOS2StyleSelection {
 			subfamily := strings.ToLower(face.subfamily)

@@ -80943,3 +80943,59 @@ func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
 		t.Fatalf("post-derived oblique angle match distance = %d, want exact match", got)
 	}
 }
+
+
+func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
+	variable, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	static, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Expose both the variable weight and width axes. Matching must use the
+	// full supported ranges, not only the OS/2 default instance metadata.
+	fvar := make([]byte, 56)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 2)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	copy(fvar[36:40], "wdth")
+	binary.BigEndian.PutUint32(fvar[40:44], 75<<16)
+	binary.BigEndian.PutUint32(fvar[44:48], 100<<16)
+	binary.BigEndian.PutUint32(fvar[48:52], 125<<16)
+	binary.BigEndian.PutUint16(fvar[54:56], 256)
+	variable.data = append(variable.data, fvar...)
+	variable.tables["fvar"] = FontTable{
+		Offset: uint32(len(variable.data) - len(fvar)),
+		Length: uint32(len(fvar)),
+	}
+
+	set, err := NewSFNTFontSet(static, variable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	face := set.faces[1]
+	if face.weightMin != 100 || face.weight != 400 || face.weightMax != 900 {
+		t.Fatalf("variable weight metadata = %d/%d/%d; want 100/400/900", face.weightMin, face.weight, face.weightMax)
+	}
+	if face.stretchMin != 150 || face.stretch != 200 || face.stretchMax != 250 {
+		t.Fatalf("variable stretch metadata = %d/%d/%d; want 150/200/250", face.stretchMin, face.stretch, face.stretchMax)
+	}
+
+	order := set.fontsForStyle(TextStyle{
+		FontFamily:  set.faces[0].family,
+		FontWeight:  "650",
+		FontStretch: "115%",
+	})
+	if len(order) != 2 || order[0] != 1 {
+		t.Fatalf("face order for variable-axis request = %v; want variable face first", order)
+	}
+}
