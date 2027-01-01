@@ -6,14 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3935f088a..916e017d7  main       -> origin/main
-Updating 3935f088a..916e017d7
+   4fba4e59d..62913b362  main       -> origin/main
+Updating 4fba4e59d..62913b362
 Fast-forward
- development/2027-01-01-font-stage-4587.md | 39 +++++++++++++++++++++++++++++++
- font_raster.go                            | 20 +++++++---------
- font_shaper.go                            | 12 ++++------
- 3 files changed, 53 insertions(+), 18 deletions(-)
- create mode 100644 development/2027-01-01-font-stage-4587.md
+ development/2027-01-01-font-stage-4587.md | 22 ++++++++++++++++++++++
+ font_raster.go                            | 26 +++++++++++++++++---------
+ font_shaper.go                            | 13 ++++++++++---
+ 3 files changed, 49 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,21 +21,12 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
---- FAIL: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences (0.00s)
-    font_test.go:8224: base-only face incorrectly won fallback for a non-default variation sequence
---- FAIL: TestCSSFontFamilyNamesNormalizeWhitespaceForMatching (0.00s)
-    font_test.go:80158: CSS family matching order = []int{1}, want matching face 1 first
---- FAIL: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
-    font_test.go:80642: cssFontStretch("125") = 250, want 200
---- FAIL: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
-    font_test.go:80735: font-stretch "125" produced wdth=125, want 100
---- FAIL: TestSFNTFontSetHonorsCSSFontFamilyListPriority (0.00s)
-    --- FAIL: TestSFNTFontSetHonorsCSSFontFamilyListPriority/later_family_beats_earlier_registered_fallback (0.00s)
-        font_test.go:82117: fontsForStyle("'Missing Family', 'Preferred, Serif', 'Fallback Sans'") = [1 0], want face 1 first
-    --- FAIL: TestSFNTFontSetHonorsCSSFontFamilyListPriority/first_available_family_wins (0.00s)
-        font_test.go:82117: fontsForStyle("'Fallback Sans', 'Preferred, Serif'") = [0 1], want face 0 first
+--- FAIL: TestSFNTShaperVariationSequences (0.00s)
+    font_test.go:10120: SelectSFNTFont("B️") = 0x0, err=goheadless: no font covers text; want variation-capable font
+--- FAIL: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
+    font_test.go:81655: cssFontStretchCoordinate("100.125") = 100; want 100.125
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	38.222s
+FAIL	github.com/jilieryuyi/go-headless	39.136s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
