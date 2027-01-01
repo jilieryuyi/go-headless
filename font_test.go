@@ -79164,6 +79164,9 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 			t.Fatalf("ShapeText(%q) selected %p, want %p", tc.text, shaped.Clusters[0].Font, tc.want)
 		}
 	}
+	if got := parseSFNTUnicodeRanges("U+0041-005A, U+003F"); len(got) != 2 || got[0].first != 'A' || got[0].last != 'Z' || got[1].first != '?' || got[1].last != '?' {
+		t.Fatalf("CSS interval unicode ranges = %#v", got)
+	}
 	if got := parseSFNTUnicodeRanges("U+4??"); len(got) != 1 || got[0].first != 0x400 || got[0].last != 0x4ff {
 		t.Fatalf("wildcard unicode range = %#v", got)
 	}
