@@ -79911,3 +79911,35 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 		t.Fatalf("explicit wght prevented CSS wdth mapping: %#v", weightExplicit)
 	}
 }
+
+func TestSFNTGraphemeFallbackBreaksAroundControls(t *testing.T) {
+	cases := []struct {
+		name string
+		text string
+		want []string
+	}{
+		{
+			name: "control separates following combining mark",
+			text: "a\u0001\u0301b",
+			want: []string{"a", "\u0001", "\u0301", "b"},
+		},
+		{
+			name: "format control separates both sides",
+			text: "a\u200bb",
+			want: []string{"a", "\u200b", "b"},
+		},
+		{
+			name: "CRLF remains one cluster",
+			text: "a\r\nb",
+			want: []string{"a", "\r\n", "b"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitSFNTGraphemeClusters(tc.text)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", tc.text, got, tc.want)
+			}
+		})
+	}
+}
