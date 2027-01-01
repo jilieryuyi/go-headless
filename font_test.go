@@ -81639,7 +81639,6 @@ func TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority(t *testing.T
 			t.Errorf("ShapeText(%q) selected %+v, want font %p", tc.text, shaped.Clusters, tc.want)
 		}
 	}
-}
 
 	// A preferred family whose unicode-range excludes the current grapheme
 	// must not block the next family in the CSS family list.
