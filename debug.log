@@ -6,13 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   40223181b..725df9df2  main       -> origin/main
-Updating 40223181b..725df9df2
+   001431fc8..a86d4bd86  main       -> origin/main
+Updating 001431fc8..a86d4bd86
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 16 +++++++++--
- page_pipeline.go                                | 20 ++++++++++----
- page_pipeline_test.go                           | 36 +++++++++++++++++++++++++
- 3 files changed, 65 insertions(+), 7 deletions(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 18 ++++++++++++++---
+ font_shaper.go                                  | 26 ++++++++++++++++++-------
+ font_test.go                                    | 25 ++++++++++++++++++++++++
+ 3 files changed, 59 insertions(+), 10 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page_pipeline_test.go =====
 
 ===== exit 0 =====
 
@@ -21,7 +25,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	32.685s
+ok  	github.com/jilieryuyi/go-headless	32.503s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -35,26 +39,18 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page_pipeline_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL|TestFontFaceRegistrationDeduplicatesEquivalentDescriptors|TestFontFaceRegistrationsPreserveUnicodeRange|TestFontFaceConditionsFilterDiscoveryAndRegistration|TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs|TestNavigateRegistersDownloadedCSSFontFace|TestNavigateFetchesCSSFontFaceResources)$' -count=1 -v -timeout=180s =====
-=== RUN   TestNavigateRegistersDownloadedCSSFontFace
---- PASS: TestNavigateRegistersDownloadedCSSFontFace (0.01s)
-=== RUN   TestNavigateFetchesCSSFontFaceResources
---- PASS: TestNavigateFetchesCSSFontFaceResources (0.00s)
-=== RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
---- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
-=== RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
---- PASS: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
-=== RUN   TestFontFaceRegistrationsPreserveUnicodeRange
---- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
-=== RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
---- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
-=== RUN   TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs
---- PASS: TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs|TestSFNTFontSetValidatesAndSelectsFallbackFonts|TestSFNTFontSetMixedScriptFallbackPreservesClusterFont|TestSFNTGrapheme.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs
+--- PASS: TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs (0.00s)
+=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+=== RUN   TestSFNTFontSetMixedScriptFallbackPreservesClusterFont
+--- PASS: TestSFNTFontSetMixedScriptFallbackPreservesClusterFont (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	0.083s
 
 ===== exit 0 =====
