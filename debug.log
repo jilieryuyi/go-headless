@@ -6,13 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   cd4992391..f66e361db  main       -> origin/main
-Updating cd4992391..f66e361db
+   bfe8fda49..76f08c19d  main       -> origin/main
+Updating bfe8fda49..76f08c19d
 Fast-forward
- page.go               |  4 ++--
- page_pipeline.go      | 46 ++++++++++++++++++++++++++++++++++++++--------
- page_pipeline_test.go | 43 +++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 83 insertions(+), 10 deletions(-)
+ css.go                | 28 +++++++++++++++++-----------
+ css_test.go           | 33 ++++++++++++++++++++++++++++++---
+ page_pipeline.go      | 12 +-----------
+ page_pipeline_test.go |  2 +-
+ 4 files changed, 49 insertions(+), 26 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,7 +22,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	33.900s
+ok  	github.com/jilieryuyi/go-headless	34.009s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -45,6 +46,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11
 --- PASS: TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.095s
+ok  	github.com/jilieryuyi/go-headless	0.076s
 
 ===== exit 0 =====
