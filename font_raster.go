@@ -460,6 +460,17 @@ func (s *SFNTFontSet) fontForText(text string) (*FontContainer, error) {
 // sfntVariationCoordinatesForStyle maps CSS font-stretch to the OpenType
 // variable-font width axis when the font exposes a "wdth" axis. Explicit axis
 // coordinates always take precedence over the CSS-derived value.
+func cloneSFNTVariationCoordinates(coordinates map[string]float64) map[string]float64 {
+	if coordinates == nil {
+		return nil
+	}
+	cloned := make(map[string]float64, len(coordinates))
+	for tag, value := range coordinates {
+		cloned[tag] = value
+	}
+	return cloned
+}
+
 func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coordinates map[string]float64) (map[string]float64, error) {
 	if font == nil {
 		return coordinates, nil
@@ -609,6 +620,7 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		result.LineGap = math.Max(result.LineGap, shaped.LineGap)
 		for i := range shaped.Clusters {
 			shaped.Clusters[i].Font = run.font
+			shaped.Clusters[i].VariationCoordinates = cloneSFNTVariationCoordinates(coordinates)
 		}
 		result.Clusters = append(result.Clusters, shaped.Clusters...)
 	}
