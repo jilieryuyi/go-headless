@@ -82993,7 +82993,7 @@ func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 	}
 }
 
-func TestFontContainerNamesDecodesMacintoshEastAsianEncodings(t *testing.T) {
+func TestFontContainerNamesDecodesMacintoshScriptEncodings(t *testing.T) {
 	cases := []struct {
 		name     string
 		encoding uint16
@@ -83004,6 +83004,7 @@ func TestFontContainerNamesDecodesMacintoshEastAsianEncodings(t *testing.T) {
 		{name: "Japanese", encoding: 1, language: 11, value: []byte{0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea}, want: "日本語"},
 		{name: "Traditional Chinese", encoding: 2, language: 19, value: []byte{0xa4, 0xa4, 0xa4, 0xe5}, want: "中文"},
 		{name: "Korean", encoding: 3, language: 23, value: []byte{0xc7, 0xd1, 0xb1, 0xdb}, want: "한글"},
+		{name: "Cyrillic", encoding: 7, language: 32, value: []byte{0x8f, 0xf0, 0xe8, 0xe2, 0xe5, 0xf2}, want: "Привет"},
 		{name: "Simplified Chinese", encoding: 25, language: 33, value: []byte{0xd6, 0xd0, 0xce, 0xc4}, want: "中文"},
 	}
 	for _, tc := range cases {
