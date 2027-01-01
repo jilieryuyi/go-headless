@@ -80165,8 +80165,8 @@ func TestCSSFontStretchRangeCoordinatesPreserveFractions(t *testing.T) {
 		{"semi-condensed", 87.5, 87.5, true},
 		{"normal ultra-expanded", 100, 200, true},
 		{"112.5% 87.5%", 0, 0, false},
-		{"0%", 0, 0, false},
-		{"1000.1%", 0, 0, false},
+		{"0%", 0, 0, true},
+		{"1000.1%", 1000.1, 1000.1, true},
 		{"NaN%", 0, 0, false},
 		{"75% 100% 125%", 0, 0, false},
 	} {
@@ -81094,8 +81094,8 @@ func TestCSSFontStretchCoordinatePreservesFractionalValues(t *testing.T) {
 		{input: "normal", want: 100},
 		{input: "semi-condensed", want: 87.5},
 		{input: "ultra-expanded", want: 200},
-		{input: "0%", want: 100},
-		{input: "1000.1%", want: 100},
+		{input: "0%", want: 0},
+		{input: "1000.1%", want: 1000.1},
 		{input: "NaN%", want: 100},
 		{input: "invalid", want: 100},
 	} {
@@ -81176,6 +81176,7 @@ func TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis(t *testing.T) {
 	binary.BigEndian.PutUint32(fvar[20:24], 0)
 	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
 	binary.BigEndian.PutUint32(fvar[28:32], uint32(2500.25*65536))
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
 	font.data = append(font.data, fvar...)
 	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 
