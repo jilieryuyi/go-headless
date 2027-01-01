@@ -61,3 +61,16 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFN
 The GB9c backward scan now accepts only code points explicitly assigned InCB=Extend or InCB=Linker by Unicode 17.0.0. This avoids treating every generic grapheme extension as an Indic conjunct extension. The generated table contains 409 ranges covering 2217 code points.
 
 **Source:** Unicode 17.0.0 DerivedCoreProperties.txt, section Indic_Conjunct_Break=Extend, official source mirror unicode-org/unicodetools.
+
+
+## Unicode 17 Extended_Pictographic-aware ZWJ fallback — 2027-01-01
+
+- [x] Audit the existing grapheme splitter's unconditional ZWJ-next joining.
+- [x] Add exact Unicode 17.0.0 Extended_Pictographic ranges from emoji-data.txt (source blob SHA: 450252c4df3fc9477f6df6635f7b4aaf61db5a0f); adjacent ranges are coalesced for a compact lookup table.
+- [x] Restrict the post-ZWJ no-break rule to Extended_Pictographic Extend* ZWJ × Extended_Pictographic (GB11).
+- [x] Add emoji ZWJ, modifier/variation-selector, ordinary-letter, and non-pictographic target regressions in the existing font_test.go.
+- [ ] Run gofmt and focused SFNT grapheme/font-set tests locally.
+- [ ] Run the full local Go suite after focused tests pass.
+- [ ] Inspect the next root debug*.log and correlate it with the exact tested commit; ignore CI results.
+
+**Implementation note:** ZWJ itself still attaches to the preceding cluster under the existing GB9 behavior. The following code point now joins only when the full GB11 Extended_Pictographic pattern matches; ordinary text no longer gets merged merely because it follows ZWJ. This is a targeted rule correction, not a claim of complete UAX #29 conformance.
