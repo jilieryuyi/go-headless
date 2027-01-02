@@ -1520,7 +1520,7 @@ func consumeCSSEscape(source string, slash int) int {
 }
 
 func isCSSWhitespace(ch byte) bool {
-	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
+	return cssengine.IsWhitespace(ch)
 }
 
 // validCSSDeclarationValue checks structural token boundaries only; it does
