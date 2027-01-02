@@ -43216,7 +43216,7 @@ func buildVVARMetricsTestFont(vvar []byte) *FontContainer {
 	}
 	vhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(vhea[34:36], 2)
-	vmtx := make([]byte, 8)
+	vmtx := make([]byte, 10)
 	binary.BigEndian.PutUint16(vmtx[0:2], 900)
 	binary.BigEndian.PutUint16(vmtx[2:4], 30)
 	binary.BigEndian.PutUint16(vmtx[4:6], 800)
