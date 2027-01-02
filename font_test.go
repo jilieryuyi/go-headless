@@ -82772,6 +82772,28 @@ func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *test
 	if _, err := nonASCIIFont.Names(); err == nil {
 		t.Fatal("accepted non-ASCII SFNT language tag")
 	}
+
+	// Name strings use UTF-16BE too: reject isolated high and low surrogates
+	// instead of silently replacing malformed code units with U+FFFD.
+	for _, tc := range []struct {
+		name string
+		unit uint16
+	}{
+		{name: "unpaired high surrogate", unit: 0xd800},
+		{name: "unpaired low surrogate", unit: 0xdc00},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			invalidName := append([]byte(nil), fontData...)
+			binary.BigEndian.PutUint16(invalidName[28+stringOffset:28+stringOffset+2], tc.unit)
+			invalidFont, parseErr := ParseFontContainer(invalidName)
+			if parseErr != nil {
+				t.Fatalf("ParseFontContainer: %v", parseErr)
+			}
+			if _, namesErr := invalidFont.Names(); namesErr == nil {
+				t.Fatal("accepted name string containing an unpaired UTF-16 surrogate")
+			}
+		})
+	}
 }
 
 func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
