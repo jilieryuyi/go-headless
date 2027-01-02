@@ -33,8 +33,6 @@ func (f *FontContainer) Metrics() (FontMetrics, error) {
 	return metrics, nil
 }
 
-// GlyphIndex maps a Unicode scalar to a glyph ID using a Unicode cmap.
-// Missing characters map to glyph zero. Formats 4, 10, 12, and 13 are supported.
 // GlyphIndex maps a Unicode scalar to a glyph ID using this font's Unicode cmap.
 // Missing characters map to glyph zero. Formats 4, 10, 12, and 13 are supported.
 func (f *FontContainer) GlyphIndex(r rune) (uint16, error) {
