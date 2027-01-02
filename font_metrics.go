@@ -1,11 +1,8 @@
 package goheadless
 
 import (
-	"encoding/binary"
-
 	fontengine "github.com/jilieryuyi/go-headless/font"
 	"errors"
-	"sort"
 	"strings"
 )
 
