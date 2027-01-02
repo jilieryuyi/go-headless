@@ -83398,3 +83398,33 @@ func TestFontEngineGlyphIndexForVariationOwnsFormat14Lookup(t *testing.T) {
 		t.Fatal("accepted invalid variation selector")
 	}
 }
+
+
+func TestFontEngineKerningOwnsLegacyFormatZeroLookup(t *testing.T) {
+	kern := make([]byte, 26)
+	binary.BigEndian.PutUint16(kern, 0)
+	binary.BigEndian.PutUint16(kern[2:], 1)
+	binary.BigEndian.PutUint16(kern[4:], 0)
+	binary.BigEndian.PutUint16(kern[6:], 22)
+	binary.BigEndian.PutUint16(kern[8:], 1)
+	binary.BigEndian.PutUint16(kern[10:], 0)
+	binary.BigEndian.PutUint16(kern[12:], 1)
+	binary.BigEndian.PutUint16(kern[14:], 6)
+	binary.BigEndian.PutUint16(kern[16:], 0)
+	binary.BigEndian.PutUint16(kern[18:], 0)
+	binary.BigEndian.PutUint32(kern[20:], 0x00010002)
+	binary.BigEndian.PutUint16(kern[24:], 0xfff6)
+
+	if adjustment, err := fontengine.Kerning(kern, 1, 2, 4); err != nil || adjustment != -10 {
+		t.Fatalf("Kerning(1, 2) = %d, err=%v; want -10", adjustment, err)
+	}
+	if adjustment, err := fontengine.Kerning(kern, 1, 3, 4); err != nil || adjustment != 0 {
+		t.Fatalf("missing pair adjustment = %d, err=%v; want 0", adjustment, err)
+	}
+	if _, err := fontengine.Kerning(kern, 4, 2, 4); err == nil {
+		t.Fatal("Kerning accepted out-of-range left glyph")
+	}
+	if adjustment, err := fontengine.Kerning(nil, 1, 2, 4); err != nil || adjustment != 0 {
+		t.Fatalf("missing kern table = %d, err=%v; want 0", adjustment, err)
+	}
+}
