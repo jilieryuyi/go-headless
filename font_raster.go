@@ -2830,13 +2830,29 @@ func sfntObliqueAngle(font *FontContainer) (float64, float64) {
 }
 
 func sfntApplySubfamilyStyleFallback(face *sfntFaceInfo, font *FontContainer) {
-	subfamily := strings.ToLower(face.subfamily)
-	if strings.Contains(subfamily, "oblique") {
+	subfamily := strings.ToLower(strings.TrimSpace(face.subfamily))
+	if sfntSubfamilyHasStyleQualifier(subfamily, "oblique") {
 		face.style = "oblique"
 		face.styleAngleMin, face.styleAngleMax = sfntObliqueAngle(font)
-	} else if strings.Contains(subfamily, "italic") {
+	} else if sfntSubfamilyHasStyleQualifier(subfamily, "italic") {
 		face.style = "italic"
 	}
+}
+
+// sfntSubfamilyHasStyleQualifier avoids treating explicitly negated style words
+// such as "Not Italic" or "Non-Oblique" as positive style metadata.
+func sfntSubfamilyHasStyleQualifier(subfamily, style string) bool {
+	for _, negated := range []string{
+		"not " + style,
+		"non " + style,
+		"non-" + style,
+		"non" + style,
+	} {
+		if strings.Contains(subfamily, negated) {
+			return false
+		}
+	}
+	return strings.Contains(subfamily, style)
 }
 
 func sfntSetFaceStyleCapabilities(face *sfntFaceInfo) {
