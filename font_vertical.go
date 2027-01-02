@@ -5,6 +5,7 @@ import (
 
 	fontengine "github.com/jilieryuyi/go-headless/font"
 	"errors"
+	"strings"
 )
 
 // FontVerticalMetrics is the browser-facing alias for the reusable vertical metrics type.
@@ -12,33 +13,21 @@ type FontVerticalMetrics = fontengine.VerticalMetrics
 
 // VerticalMetrics reads the vertical font-wide metrics from vhea, maxp and vmtx.
 func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
-	var metrics FontVerticalMetrics
 	fontMetrics, err := f.Metrics()
 	if err != nil {
-		return metrics, err
+		return FontVerticalMetrics{}, err
 	}
-	vhea, ok := f.Table("vhea")
-	if !ok || len(vhea) != 36 {
-		return metrics, errors.New("goheadless: invalid vertical header")
+	vhea, hasVhea := f.Table("vhea")
+	vmtx, hasVmtx := f.Table("vmtx")
+	if !hasVhea {
+		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical header")
 	}
-	for _, value := range vhea[24:34] {
-		if value != 0 {
-			return metrics, errors.New("goheadless: invalid vertical header reserved fields")
-		}
-	}
-	glyphCount := fontMetrics.GlyphCount
-	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
-	if longMetrics == 0 || longMetrics > int(glyphCount) {
-		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metric count")
-	}
-	metrics.Ascent = int16(binary.BigEndian.Uint16(vhea[4:6]))
-	metrics.Descent = int16(binary.BigEndian.Uint16(vhea[6:8]))
-	metrics.LineGap = int16(binary.BigEndian.Uint16(vhea[8:10]))
-	metrics.GlyphCount = glyphCount
-	vmtx, ok := f.Table("vmtx")
-	wantLength := 4*longMetrics + 2*(int(glyphCount)-longMetrics)
-	if !ok || len(vmtx) != wantLength {
+	if !hasVmtx {
 		return FontVerticalMetrics{}, errors.New("goheadless: invalid vertical metrics")
+	}
+	metrics, err := fontengine.ParseVerticalMetrics(vhea, vmtx, fontMetrics.GlyphCount)
+	if err != nil {
+		return FontVerticalMetrics{}, errors.New(strings.Replace(err.Error(), "font:", "goheadless:", 1))
 	}
 	return metrics, nil
 }
