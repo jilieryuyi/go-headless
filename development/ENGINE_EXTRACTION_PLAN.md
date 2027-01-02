@@ -28,6 +28,7 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 - Cascade, inheritance, custom properties and computed values.
 - CSS font-face descriptors, including family/style/weight/stretch/unicode-range/src metadata.
 - A DOM-neutral node/attribute adapter contract. HTML DOM and SVG DOM can each implement it.
+- Reusable @font-face source and descriptor data contracts; browser stylesheet parsing remains an adapter until the parser is extracted.
 
 ### `github.com/jilieryuyi/go-headless/font`
 
@@ -36,6 +37,7 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 - Variation axes and variation tables (avar/gvar/HVAR/VVAR/MVAR).
 - Text shaping, glyph outlines and reusable rasterization.
 - Font-face metadata and selection primitives that do not require CSS or browser state.
+- Standalone OpenType table decoders, including VORG vertical-origin lookup.
 
 ### Root browser adapters
 
@@ -58,9 +60,9 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 ## Execution stages
 
 1. CSS DOM adapter contract and independent CSS primitives.
-2. CSS parser, selector, cascade, computed-style, media/supports and font-face extraction; root HTML adapter and compatibility surface.
+2. CSS parser, selector, cascade, computed-style, media/supports and font-face extraction; root HTML adapter and compatibility surface. The @font-face descriptor contracts now live in `css`.
 3. Font dependency inventory and separation of reusable engine logic from CSS/browser integration.
-4. Font SFNT/OpenType, metrics, variation, shaping, outline and rasterization extraction; root compatibility adapters.
+4. Font SFNT/OpenType, metrics, variation, shaping, outline and rasterization extraction; root compatibility adapters. Continue moving standalone table decoders before moving the stateful shaping/raster pipeline.
 5. Package independence, root integration, documentation and Go 1.23 verification.
 6. Resume feature development; then integrate the stable packages into go-svg without breaking its existing font interfaces.
 

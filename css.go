@@ -7710,27 +7710,12 @@ func CSSNumber(value string) (float64, bool) {
 // CSSFontFaceSource describes one source candidate in an @font-face src list.
 // URL is populated for url() sources; Local is populated for local() sources.
 // The parser preserves source order so a later loader can try candidates in order.
-type CSSFontFaceSource struct {
-	URL    string
-	Local  string
-	Format string
-	Tech   []string
-}
+type CSSFontFaceSource = cssengine.FontFaceSource
 
 // CSSFontFace contains the supported descriptors from one @font-face rule.
 // Unsupported descriptors are ignored; source order and the original family
 // spelling are retained for subsequent font matching and resource discovery.
-type CSSFontFace struct {
-	Family       string
-	Sources      []CSSFontFaceSource
-	Style        string
-	Weight       string
-	Stretch      string
-	Display      string
-	UnicodeRange string
-	Media        string
-	Supports     []string
-}
+type CSSFontFace = cssengine.FontFace
 
 // parseCSSFontFaces extracts @font-face rules from a stylesheet without doing
 // network I/O. Nested @media and @supports blocks are traversed; other at-rules

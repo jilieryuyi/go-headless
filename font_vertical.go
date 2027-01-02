@@ -98,29 +98,12 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 		return int16(origin), nil
 	}
 	table, ok := f.Table("VORG")
-	if !ok || len(table) < 8 {
+	if !ok {
 		return 0, errors.New("goheadless: missing or truncated VORG table")
 	}
-	if binary.BigEndian.Uint16(table[0:2]) != 1 || binary.BigEndian.Uint16(table[2:4]) != 0 {
-		return 0, errors.New("goheadless: unsupported VORG version")
-	}
-	defaultOrigin := int16(binary.BigEndian.Uint16(table[4:6]))
-	count := int(binary.BigEndian.Uint16(table[6:8]))
-	if len(table) != 8+4*count {
-		return 0, errors.New("goheadless: invalid VORG record array length")
-	}
-	previous := -1
-	origin := defaultOrigin
-	for i := 0; i < count; i++ {
-		record := table[8+4*i : 12+4*i]
-		index := int(binary.BigEndian.Uint16(record[:2]))
-		if index <= previous || index >= int(fontMetrics.GlyphCount) {
-			return 0, errors.New("goheadless: invalid VORG glyph index order or range")
-		}
-		previous = index
-		if index == int(glyph) {
-			origin = int16(binary.BigEndian.Uint16(record[2:4]))
-		}
+	origin, err := fontengine.ParseVerticalOrigin(table, glyph, fontMetrics.GlyphCount)
+	if err != nil {
+		return 0, errors.New(strings.Replace(err.Error(), "font:", "goheadless:", 1))
 	}
 	return origin, nil
 }
