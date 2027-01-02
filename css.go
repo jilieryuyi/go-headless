@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	cssengine "github.com/jilieryuyi/go-headless/css"
 	"golang.org/x/text/language"
 	"golang.org/x/text/unicode/bidi"
 )
@@ -7723,8 +7724,7 @@ func ParseInlineStyle(source string) map[string]string {
 
 // CSSNumber parses a unitless numeric CSS value.
 func CSSNumber(value string) (float64, bool) {
-	number, err := strconv.ParseFloat(trimCSSWhitespace(value), 64)
-	return number, err == nil
+	return cssengine.CSSNumber(value)
 }
 
 // CSSFontFaceSource describes one source candidate in an @font-face src list.

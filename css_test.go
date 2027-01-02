@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	cssengine "github.com/jilieryuyi/go-headless/css"
 )
 
 func TestComputedStyleCascadeAndInheritance(t *testing.T) {
@@ -33189,5 +33190,16 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+
+func TestCSSNumberDelegatesToIndependentEngine(t *testing.T) {
+	for _, input := range []string{"12.5", "  -3.25\n", "1e3", "", "not-a-number"} {
+		rootValue, rootOK := CSSNumber(input)
+		engineValue, engineOK := cssengine.CSSNumber(input)
+		if rootOK != engineOK || rootValue != engineValue {
+			t.Fatalf("CSSNumber(%q) = (%v, %v), engine = (%v, %v)", input, rootValue, rootOK, engineValue, engineOK)
+		}
 	}
 }
