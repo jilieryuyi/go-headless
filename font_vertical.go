@@ -2,14 +2,13 @@ package goheadless
 
 import (
 	"encoding/binary"
+
+	fontengine "github.com/jilieryuyi/go-headless/font"
 	"errors"
 )
 
-// FontVerticalMetrics contains unscaled vertical font-wide metrics.
-type FontVerticalMetrics struct {
-	Ascent, Descent, LineGap int16
-	GlyphCount uint16
-}
+// FontVerticalMetrics is the browser-facing alias for the reusable vertical metrics type.
+type FontVerticalMetrics = fontengine.VerticalMetrics
 
 // VerticalMetrics reads the vertical font-wide metrics from vhea, maxp and vmtx.
 func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
