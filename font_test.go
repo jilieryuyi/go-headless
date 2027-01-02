@@ -83412,8 +83412,8 @@ func TestFontEngineKerningOwnsLegacyFormatZeroLookup(t *testing.T) {
 	binary.BigEndian.PutUint16(kern[14:], 6)
 	binary.BigEndian.PutUint16(kern[16:], 0)
 	binary.BigEndian.PutUint16(kern[18:], 0)
-	binary.BigEndian.PutUint32(kern[20:], 0x00010002)
-	binary.BigEndian.PutUint16(kern[24:], 0xfff6)
+	binary.BigEndian.PutUint32(kern[18:], 0x00010002)
+	binary.BigEndian.PutUint16(kern[22:], 0xfff6)
 
 	if adjustment, err := fontengine.Kerning(kern, 1, 2, 4); err != nil || adjustment != -10 {
 		t.Fatalf("Kerning(1, 2) = %d, err=%v; want -10", adjustment, err)
