@@ -335,6 +335,8 @@ func (f *FontContainer) Names() (FontNames, error) {
 				decodedBytes, decodeErr = traditionalchinese.Big5.NewDecoder().Bytes(raw)
 			case 3:
 				decodedBytes, decodeErr = korean.EUCKR.NewDecoder().Bytes(raw)
+			case 6:
+				decodedBytes, decodeErr = charmap.MacintoshGreek.NewDecoder().Bytes(raw)
 			case 7:
 				decodedBytes, decodeErr = charmap.MacintoshCyrillic.NewDecoder().Bytes(raw)
 			case 25:
