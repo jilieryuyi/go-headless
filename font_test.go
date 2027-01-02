@@ -83428,3 +83428,29 @@ func TestFontEngineKerningOwnsLegacyFormatZeroLookup(t *testing.T) {
 		t.Fatalf("missing kern table = %d, err=%v; want 0", adjustment, err)
 	}
 }
+
+
+func TestFontEngineParseNamesOwnsSFNTNameTable(t *testing.T) {
+	nameTable := make([]byte, 26)
+	binary.BigEndian.PutUint16(nameTable[0:], 0)
+	binary.BigEndian.PutUint16(nameTable[2:], 1)
+	binary.BigEndian.PutUint16(nameTable[4:], 18)
+	binary.BigEndian.PutUint16(nameTable[6:], 3)
+	binary.BigEndian.PutUint16(nameTable[8:], 1)
+	binary.BigEndian.PutUint16(nameTable[10:], 0x0409)
+	binary.BigEndian.PutUint16(nameTable[12:], 1)
+	binary.BigEndian.PutUint16(nameTable[14:], 8)
+	binary.BigEndian.PutUint16(nameTable[16:], 0)
+	copy(nameTable[18:], []byte{0, 'T', 0, 'e', 0, 's', 0, 't'})
+
+	names, err := fontengine.ParseNames(nameTable)
+	if err != nil {
+		t.Fatalf("ParseNames: %v", err)
+	}
+	if names.Family != "Test" || names.Subfamily != "" || names.PostScriptName != "" {
+		t.Fatalf("ParseNames = %#v; want family Test only", names)
+	}
+	if _, err := fontengine.ParseNames([]byte{0, 0, 0, 1, 0}); err == nil {
+		t.Fatal("ParseNames accepted a truncated name table")
+	}
+}
