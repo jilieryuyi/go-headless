@@ -167,3 +167,13 @@ func TestCSSTrimWhitespaceUsesCSSWhitespaceOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSWhitespaceClassifierMatchesCSSSyntax(t *testing.T) {
+	for value := 0; value < 256; value++ {
+		ch := byte(value)
+		want := ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
+		if got := cssengine.IsWhitespace(ch); got != want {
+			t.Errorf("IsWhitespace(%#02x) = %v, want %v", ch, got, want)
+		}
+	}
+}
