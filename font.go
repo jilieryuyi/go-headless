@@ -181,6 +181,18 @@ func (f *FontContainer) Names() (FontNames, error) {
 		for j := range units {
 			units[j] = binary.BigEndian.Uint16(raw[j*2 : j*2+2])
 		}
+		for j := 0; j < len(units); j++ {
+			unit := units[j]
+			switch {
+			case unit >= 0xd800 && unit <= 0xdbff:
+				if j+1 >= len(units) || units[j+1] < 0xdc00 || units[j+1] > 0xdfff {
+					return "", errors.New("goheadless: invalid UTF-16 surrogate in name string")
+				}
+				j++
+			case unit >= 0xdc00 && unit <= 0xdfff:
+				return "", errors.New("goheadless: invalid UTF-16 surrogate in name string")
+			}
+		}
 		return string(utf16.Decode(units)), nil
 	}
 	decodeLanguageTagUTF16 := func(raw []byte) (string, error) {
