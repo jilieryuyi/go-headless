@@ -1,27 +1,44 @@
-# Engine extraction Stage 0002 — CSS DOM adapter contract
+# CSS / Font Engine Extraction — Stage 0002
 
 **Date:** 2027-01-02  
 **Branch:** `main`  
-**Status:** IMPLEMENTED; local package-build validation pending.
+**Status:** IN_PROGRESS — reusable ComputedStyle moved; local validation pending.
 
 ## Delivered
 
-- Created the importable `github.com/jilieryuyi/go-headless/css` package.
-- Added a DOM-neutral `Node` interface covering node kind, element name, namespace, text, namespace-aware attributes, parent/child/sibling traversal.
-- Added optional `StateProvider` so browser- or renderer-managed pseudo-class states can be supplied without coupling CSS to a particular DOM implementation.
-- Documented the adapter contract and package purpose.
-- No dependencies on root `go-headless` or `internal/html5`; no new test files.
+- Added `css.ComputedStyle` and `css.NewComputedStyle` in `css/computed.go`.
+- Moved ordinary property normalization, case-sensitive custom-property lookup, and defensive property-map copying into the CSS package.
+- Replaced the root package's concrete `ComputedStyle` with a compatibility type alias.
+- Updated `Document.ComputedStyle` to construct the reusable CSS type.
+- Added regression coverage to the existing `css_default_test.go`; no test file added.
 
-## Boundary rationale
+## Commits
 
-The CSS implementation currently reads HTML DOM fields directly in selector matching and cascade traversal. This contract is the seam for the root HTML adapter and a future SVG DOM adapter. The next stage will move a genuinely DOM-independent CSS primitive into this package, then migrate parser/selector/cascade logic behind the adapter incrementally.
+- `a9361889981a92f2bc7cc88bdce74ed4461f5c7b` — reusable CSS ComputedStyle.
+- `e7195fc95b4ae654d84c45fa18934d7c13ef3db1` — root compatibility alias and constructor.
+- `39e737556c7281aee569800d6f5bffca8f596d1a` — direct regression test.
+
+## Constraints
+
+- Direct `main` branch work only.
+- Preserve the root module and Go 1.23 compatibility.
+- Keep `css` independent of browser DOM and `font`.
+- Add tests to existing files; ignore CI results.
 
 ## Next local commands
 
 ```bash
-gofmt -w css/node.go css/doc.go
-go test -p 1 ./css
-go test -p 1 . -run '^TestCSS.*$' -count=1 -v -timeout=180s
+gofmt -w css.go css_default_test.go css/computed.go
 ```
 
-A `[no tests to run]` result for the root regexp is not acceptance; it must execute the existing CSS test suite. Ignore CI results.
+```bash
+go test -p 1 . -run '^(TestCSSComputedStylePackageOwnsValuesDefensively|TestCSSHTMLNodeAdapterExposesDOMNeutralTree|TestCSSDefault.*)$' -count=1 -v -timeout=180s
+```
+
+```bash
+go test -p 1 ./css -count=1 -v -timeout=180s
+```
+
+## Next migration
+
+Continue extracting CSS declaration/tokenizer/parser primitives with no DOM dependency, then migrate selector matching to consume the `css.Node` adapter. Continue Font extraction from table/container and name/metrics APIs into `/font`, preserving root aliases.
