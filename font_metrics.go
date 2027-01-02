@@ -6,12 +6,8 @@ import (
 	"sort"
 )
 
-// FontMetrics contains unscaled font design units.
-type FontMetrics struct {
-	UnitsPerEm               uint16
-	Ascent, Descent, LineGap int16
-	GlyphCount               uint16
-}
+// FontMetrics is the browser-facing alias for the reusable font metrics type.
+type FontMetrics = fontengine.Metrics
 
 // Metrics reads the horizontal font-wide metrics from head, hhea and maxp.
 func (f *FontContainer) Metrics() (FontMetrics, error) {
