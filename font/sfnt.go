@@ -1,6 +1,7 @@
 package font
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"sort"
