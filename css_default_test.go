@@ -125,3 +125,29 @@ func TestCSSHTMLNodeAdapterExposesDOMNeutralTree(t *testing.T) {
 		t.Fatal("nil HTML node should adapt to nil")
 	}
 }
+
+func TestCSSComputedStylePackageOwnsValuesDefensively(t *testing.T) {
+	input := map[string]string{
+		"color": "red",
+		"--Theme": "dark",
+	}
+	style := cssengine.NewComputedStyle(input)
+	input["color"] = "blue"
+	input["--Theme"] = "light"
+
+	if got, ok := style.Get(" COLOR "); !ok || got != "red" {
+		t.Fatalf("Get(COLOR) = %q, %v; want red, true", got, ok)
+	}
+	if got, ok := style.Get("--Theme"); !ok || got != "dark" {
+		t.Fatalf("Get(--Theme) = %q, %v; want dark, true", got, ok)
+	}
+	if _, ok := style.Get("--theme"); ok {
+		t.Fatal("custom property lookup unexpectedly changed case")
+	}
+
+	properties := style.Properties()
+	properties["color"] = "green"
+	if got, ok := style.Get("color"); !ok || got != "red" {
+		t.Fatalf("mutating Properties result changed style: %q, %v", got, ok)
+	}
+}
