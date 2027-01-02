@@ -381,12 +381,26 @@ func (f *FontContainer) Names() (FontNames, error) {
 		}
 	}
 	preferredPairRank := -1
-	// Select the best locale/platform represented by any family or
-	// subfamily record, including legacy-only fonts (IDs 1 and 2).
-	for _, nameID := range []uint16{16, 17, 1, 2} {
+	// A family name anchors the locale/platform pair. A higher-ranked
+	// subfamily-only record must not suppress a usable family from another
+	// locale; once a family pair is selected, never borrow a subfamily from
+	// a different pair. Legacy family ID 1 is equivalent when ID 16 is absent.
+	for _, nameID := range []uint16{16, 1} {
 		for pairRank := range candidates[nameID] {
 			if pairRank > preferredPairRank {
 				preferredPairRank = pairRank
+			}
+		}
+	}
+	// Some malformed or deliberately minimal fonts contain subfamily names
+	// without any family name. Preserve the best available subfamily in that
+	// case rather than dropping all name metadata.
+	if preferredPairRank < 0 {
+		for _, nameID := range []uint16{17, 2} {
+			for pairRank := range candidates[nameID] {
+				if pairRank > preferredPairRank {
+					preferredPairRank = pairRank
+				}
 			}
 		}
 	}
