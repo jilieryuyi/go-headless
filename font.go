@@ -1,8 +1,7 @@
 package goheadless
 
-import fontengine "github.com/jilieryuyi/go-headless/font"
-
 import (
+	fontengine "github.com/jilieryuyi/go-headless/font"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -37,10 +36,6 @@ type FontContainer struct {
 	data   []byte
 	tables map[string]FontTable
 }
-
-// ParseFontContainer accepts single-face TrueType and OpenType fonts.
-// Collections and compressed web fonts are not supported.
-
 
 // Table returns a copy so callers cannot mutate the stored font.
 func (f *FontContainer) Table(tag string) ([]byte, bool) {
