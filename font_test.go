@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	fontengine "github.com/jilieryuyi/go-headless/font"
 	"github.com/go-fonts/dejavu/dejavusans"
 	gobold "golang.org/x/image/font/gofont/gobold"
 	gobolditalic "golang.org/x/image/font/gofont/gobolditalic"
@@ -208,6 +209,13 @@ func TestFontContainer(t *testing.T) {
 	binary.BigEndian.PutUint32(data[20:24], 28)
 	binary.BigEndian.PutUint32(data[24:28], 4)
 	copy(data[28:], "test")
+	directory, err := fontengine.ParseSFNTDirectory(data)
+	if err != nil {
+		t.Fatalf("parse reusable SFNT directory: %v", err)
+	}
+	if got := directory["head"]; got != (fontengine.Table{Offset: 28, Length: 4}) {
+		t.Fatalf("reusable SFNT directory head table = %+v", got)
+	}
 	f, err := ParseFontContainer(data)
 	if err != nil {
 		t.Fatal(err)
