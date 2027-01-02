@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   5b3fdadbf..f4a20687b  main       -> origin/main
-Updating 5b3fdadbf..f4a20687b
+   af2599ae6..83bb5f0b4  main       -> origin/main
+Updating af2599ae6..83bb5f0b4
 Fast-forward
- development/2027-01-02-font-stage-4627.md | 14 ++---------
- development/2027-01-02-font-stage-4628.md | 41 +++++++++++++++++++++++++++++++
- font_raster.go                            |  6 ++---
- font_test.go                              | 13 ++++++++--
- 4 files changed, 57 insertions(+), 17 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4628.md
+ development/2027-01-02-font-stage-4628.md | 14 ++---------
+ development/2027-01-02-font-stage-4629.md | 40 +++++++++++++++++++++++++++++++
+ font_raster.go                            | 22 ++++++++++++++---
+ font_test.go                              | 25 +++++++++++++++----
+ 4 files changed, 81 insertions(+), 20 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4629.md
 
 ===== exit 0 =====
 
@@ -58,6 +58,6 @@ Fast-forward
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.735s
+ok  	github.com/jilieryuyi/go-headless	0.343s
 
 ===== exit 0 =====
