@@ -77,3 +77,12 @@ Both import paths `github.com/jilieryuyi/go-headless/css` and `github.com/jilier
 - Moved the supported CSS initial-value catalog and inherited-property classification into `css`.
 - Root CSS cascade code now delegates these rules to the package and retains only its compatibility-facing internal wrapper.
 - This remains an incremental extraction: the selector/cascade/parser implementation is still browser-coupled and is not yet fully independent. Do not mark CSS extraction complete until those dependencies have been removed and package-level tests cover the public engine API.
+
+
+## Test migration and root cleanup policy
+
+- New tests for package-owned CSS primitives live in `css`; new tests for package-owned SFNT/VORG primitives live in `font`.
+- Existing root `css*_test.go` suites exercise browser integration, HTML selector matching, stylesheet loading, form states, media/layout interaction, and root-private helpers. They remain root integration tests until those features are moved behind the CSS node/resource interfaces.
+- Existing root `font*_test.go` suites exercise `FontContainer`, `SFNTShaper`, variation/outline/raster integration, and root-private glyph helpers. They remain root integration tests until the full engine and its public API are moved.
+- Root implementation files must only be deleted after their implementation and corresponding unit tests have moved and repository-wide references are eliminated. Deleting them earlier would remove active browser-facing behavior rather than complete extraction.
+- Completion requires package tests to cover the extracted public behavior, root integration tests to cover adapters, and no duplicate root-owned engine implementation.
