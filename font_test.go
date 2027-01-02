@@ -83102,6 +83102,24 @@ func TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired(t *testing.T) {
 		t.Fatalf("Names(mismatched locales) = %#v, want US Family / empty subfamily", mismatchedNames)
 	}
 
+	// A preferred-locale subfamily without a family must not displace a
+	// complete family group from a lower-ranked locale.
+	subfamilyOnlyPreferred := []struct {
+		platform, encoding, language, nameID uint16
+		value                                string
+	}{
+		{3, 1, 0x0409, 17, "US Subfamily"},
+		{3, 1, 0x0809, 16, "British Family"},
+		{3, 1, 0x0809, 17, "British Subfamily"},
+	}
+	fallbackNames, err := build(subfamilyOnlyPreferred).Names()
+	if err != nil {
+		t.Fatalf("Names(subfamily-only preferred locale): %v", err)
+	}
+	if fallbackNames.Family != "British Family" || fallbackNames.Subfamily != "British Subfamily" {
+		t.Fatalf("Names(subfamily-only preferred locale) = %#v, want British family/subfamily pair", fallbackNames)
+	}
+
 	for _, reverse := range []bool{false, true} {
 		ordered := append([]struct {
 			platform, encoding, language, nameID uint16
