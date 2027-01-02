@@ -17,28 +17,8 @@ import (
 	"golang.org/x/text/unicode/bidi"
 )
 
-// ComputedStyle contains the supported, cascaded CSS property values for an element.
-// It is intentionally a small CSS subset, not a complete CSSOM implementation.
-type ComputedStyle struct{ values map[string]string }
-
-// Get returns a computed property value and whether it is present.
-func (s ComputedStyle) Get(property string) (string, bool) {
-	property = trimCSSWhitespace(property)
-	if !strings.HasPrefix(property, "--") {
-		property = asciiLower(property)
-	}
-	value, ok := s.values[property]
-	return value, ok
-}
-
-// Properties returns a defensive copy of the computed property map.
-func (s ComputedStyle) Properties() map[string]string {
-	result := make(map[string]string, len(s.values))
-	for key, value := range s.values {
-		result[key] = value
-	}
-	return result
-}
+// ComputedStyle is the browser-facing alias for the reusable CSS engine type.
+type ComputedStyle = cssengine.ComputedStyle
 
 type cssDeclaration struct {
 	value     string
@@ -146,7 +126,7 @@ func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 	if node == nil {
 		return ComputedStyle{}, errors.New("goheadless: selector did not match an element")
 	}
-	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d))}, nil
+	return cssengine.NewComputedStyle(computeNodeStyle(node, collectCSSRules(d))), nil
 }
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
