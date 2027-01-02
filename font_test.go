@@ -83320,3 +83320,34 @@ func TestFontEngineParsesHorizontalAndVerticalMetrics(t *testing.T) {
 		t.Fatalf("ParseVerticalMetrics = %+v", vertical)
 	}
 }
+
+
+func TestFontEngineGlyphIndexOwnsCmapLookup(t *testing.T) {
+	cmap := make([]byte, 28)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 10)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	sub := cmap[12:]
+	binary.BigEndian.PutUint16(sub, 12)
+	binary.BigEndian.PutUint32(sub[4:], 16)
+	binary.BigEndian.PutUint32(sub[12:], 1)
+	binary.BigEndian.PutUint32(sub[16:], 'A')
+	binary.BigEndian.PutUint32(sub[20:], 'A')
+	binary.BigEndian.PutUint32(sub[24:], 1)
+
+	glyph, err := fontengine.GlyphIndex(cmap, 'A', 2)
+	if err != nil || glyph != 1 {
+		t.Fatalf("GlyphIndex('A') = %d, err=%v; want 1", glyph, err)
+	}
+	glyph, err = fontengine.GlyphIndex(cmap, 'B', 2)
+	if err != nil || glyph != 0 {
+		t.Fatalf("GlyphIndex('B') = %d, err=%v; want missing glyph 0", glyph, err)
+	}
+	if _, err := fontengine.GlyphIndex(cmap, 0xd800, 2); err == nil {
+		t.Fatal("GlyphIndex accepted a surrogate")
+	}
+	if _, err := fontengine.GlyphIndex(cmap, 'A', 0); err == nil {
+		t.Fatal("GlyphIndex accepted zero glyph count")
+	}
+}
