@@ -86,3 +86,11 @@ Both import paths `github.com/jilieryuyi/go-headless/css` and `github.com/jilier
 - Existing root `font*_test.go` suites exercise `FontContainer`, `SFNTShaper`, variation/outline/raster integration, and root-private glyph helpers. They remain root integration tests until the full engine and its public API are moved.
 - Root implementation files must only be deleted after their implementation and corresponding unit tests have moved and repository-wide references are eliminated. Deleting them earlier would remove active browser-facing behavior rather than complete extraction.
 - Completion requires package tests to cover the extracted public behavior, root integration tests to cover adapters, and no duplicate root-owned engine implementation.
+
+
+## 2027-01-02 continuation — horizontal metrics
+
+- Extracted the pure hhea/hmtx glyph-metric decoder into `font.GlyphHorizontalMetrics`.
+- The root `FontContainer` remains responsible for table ownership, glyph-location validation, and TrueType composite `USE_MY_METRICS` resolution, then delegates the table-level decode to `font`.
+- Added package tests for long-metric and trailing-bearing lookup, malformed hmtx, and reserved hhea fields.
+- This is a deliberate split between a reusable table decoder and the browser/container adapter; the root file cannot be deleted until the remaining composite-outline dependency is moved or exposed through an appropriate font package API.

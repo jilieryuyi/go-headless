@@ -1,8 +1,10 @@
 package goheadless
 
 import (
- "encoding/binary"
  "errors"
+ "strings"
+
+ fontengine "github.com/jilieryuyi/go-headless/font"
 )
 
 // GlyphHorizontalMetrics returns advance width and left side bearing in design units.
@@ -10,15 +12,11 @@ func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16, int16, err
 	m, err := f.Metrics()
 	if err != nil { return 0, 0, err }
 	if glyph >= m.GlyphCount { return 0, 0, errors.New("goheadless: invalid glyph index") }
-	hhea, ok := f.Table("hhea")
-	if !ok || len(hhea) != 36 { return 0, 0, errors.New("goheadless: invalid horizontal header") }
-	for _, v := range hhea[24:34] {
-		if v != 0 { return 0, 0, errors.New("goheadless: invalid horizontal header reserved fields") }
+	hhea, hasHhea := f.Table("hhea")
+	hmtx, hasHmtx := f.Table("hmtx")
+	if !hasHhea || !hasHmtx {
+		return 0, 0, errors.New("goheadless: invalid horizontal metrics")
 	}
-	n := int(binary.BigEndian.Uint16(hhea[34:36]))
-	if n == 0 || n > int(m.GlyphCount) { return 0, 0, errors.New("goheadless: invalid horizontal metric count") }
-	hmtx, ok := f.Table("hmtx")
-	if !ok || len(hmtx) != 4*n+2*(int(m.GlyphCount)-n) { return 0, 0, errors.New("goheadless: invalid horizontal metrics") }
 
 	metricGlyph := glyph
 	// CFF fonts have no glyf/loca outline data and always use their own hmtx
@@ -32,11 +30,11 @@ func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16, int16, err
 		metricGlyph, err = f.compositeMetricGlyph(glyph, make(map[uint16]bool), 0)
 		if err != nil { return 0, 0, err }
 	}
-	i := int(metricGlyph)
-	if i < n {
-		return binary.BigEndian.Uint16(hmtx[4*i:]), int16(binary.BigEndian.Uint16(hmtx[4*i+2:])), nil
+	advance, bearing, err := fontengine.GlyphHorizontalMetrics(hhea, hmtx, metricGlyph, m.GlyphCount)
+	if err != nil {
+		return 0, 0, errors.New(strings.Replace(err.Error(), "font:", "goheadless:", 1))
 	}
-	return binary.BigEndian.Uint16(hmtx[4*(n-1):]), int16(binary.BigEndian.Uint16(hmtx[4*n+2*(i-n):])), nil
+	return advance, bearing, nil
 }
 
 // compositeMetricGlyph follows USE_MY_METRICS through nested composites.

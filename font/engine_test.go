@@ -65,3 +65,34 @@ func TestParseVerticalOriginRejectsUnsortedRecords(t *testing.T) {
 		t.Fatal("ParseVerticalOrigin() accepted unsorted glyph records")
 	}
 }
+
+
+func TestGlyphHorizontalMetrics(t *testing.T) {
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:36], 1)
+	hmtx := make([]byte, 6)
+	binary.BigEndian.PutUint16(hmtx[0:2], 600)
+	binary.BigEndian.PutUint16(hmtx[2:4], 25)
+	binary.BigEndian.PutUint16(hmtx[4:6], 40)
+
+	advance, bearing, err := GlyphHorizontalMetrics(hhea, hmtx, 0, 2)
+	if err != nil || advance != 600 || bearing != 25 {
+		t.Fatalf("first glyph metrics = %d, %d, %v; want 600, 25, nil", advance, bearing, err)
+	}
+	advance, bearing, err = GlyphHorizontalMetrics(hhea, hmtx, 1, 2)
+	if err != nil || advance != 600 || bearing != 40 {
+		t.Fatalf("last glyph metrics = %d, %d, %v; want 600, 40, nil", advance, bearing, err)
+	}
+}
+
+func TestGlyphHorizontalMetricsRejectsInvalidTables(t *testing.T) {
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:36], 1)
+	if _, _, err := GlyphHorizontalMetrics(hhea, []byte{0, 1, 0, 2}, 0, 1); err == nil {
+		t.Fatal("GlyphHorizontalMetrics() accepted truncated hmtx")
+	}
+	hhea[24] = 1
+	if _, _, err := GlyphHorizontalMetrics(hhea, make([]byte, 4), 0, 1); err == nil {
+		t.Fatal("GlyphHorizontalMetrics() accepted non-zero reserved hhea field")
+	}
+}
