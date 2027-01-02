@@ -4113,7 +4113,7 @@ func TestSFNTRasterizer(t *testing.T) {
 	binary.BigEndian.PutUint16(maxp[4:], 1)
 	hmtx := make([]byte, 4)
 	binary.BigEndian.PutUint16(hmtx, 600)
-	cmap := make([]byte, 28)
+	cmap := make([]byte, 40)
 	binary.BigEndian.PutUint16(cmap[2:], 1)
 	binary.BigEndian.PutUint16(cmap[4:], 3)
 	binary.BigEndian.PutUint16(cmap[6:], 10)
@@ -7732,7 +7732,7 @@ func TestFontCmap12AcceptsEmptyGroupArray(t *testing.T) {
 	binary.BigEndian.PutUint32(cmap[8:], 12)
 	sub := cmap[12:]
 	binary.BigEndian.PutUint16(sub, 12)
-	binary.BigEndian.PutUint32(sub[4:], 16)
+	binary.BigEndian.PutUint32(sub[4:], 28)
 	binary.BigEndian.PutUint32(sub[12:], 0)
 
 	tables := []struct {
