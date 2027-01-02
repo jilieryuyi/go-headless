@@ -2,7 +2,11 @@ package goheadless
 
 import (
 	"strings"
+
+	cssengine "github.com/jilieryuyi/go-headless/css"
 	"testing"
+
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestCSSDefaultSubmitButtonUsesFormOwnerAcrossTree(t *testing.T) {
@@ -80,5 +84,44 @@ func TestCSSDefaultCheckedAndSelectedContentAttributes(t *testing.T) {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
 		}
+	}
+}
+
+func TestCSSHTMLNodeAdapterExposesDOMNeutralTree(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><section id="target" data-kind="sample">hello<span> world</span></section></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var target interface{ }
+	walk(doc.root, func(node *xhtml.Node) {
+		if node.Type == xhtml.ElementNode && node.Data == "section" {
+			target = node
+		}
+	})
+	if target == nil {
+		t.Fatal("section node not found")
+	}
+	adapted := adaptHTMLCSSNode(target.(*xhtml.Node))
+	if adapted.Kind() != cssengine.NodeElement || adapted.Name() != "section" {
+		t.Fatalf("adapted element = kind %v name %q", adapted.Kind(), adapted.Name())
+	}
+	attributes := adapted.Attributes()
+	if len(attributes) != 2 || attributes[0] != (cssengine.Attribute{Name: "id", Value: "target"}) || attributes[1] != (cssengine.Attribute{Name: "data-kind", Value: "sample"}) {
+		t.Fatalf("attributes = %+v", attributes)
+	}
+	body := adapted.Parent()
+	if body == nil || body.Name() != "body" || body.FirstChild() == nil || body.FirstChild().Name() != "section" {
+		t.Fatalf("parent/child adapter relationship is incorrect: parent=%v", body)
+	}
+	textNode := adapted.FirstChild()
+	if textNode == nil || textNode.Kind() != cssengine.NodeText || textNode.Text() != "hello" {
+		t.Fatalf("text adapter = %#v", textNode)
+	}
+	span := textNode.NextSibling()
+	if span == nil || span.Name() != "span" || span.PreviousSibling().Text() != "hello" {
+		t.Fatalf("sibling adapter relationship is incorrect: %#v", span)
+	}
+	if adaptHTMLCSSNode(nil) != nil {
+		t.Fatal("nil HTML node should adapt to nil")
 	}
 }
