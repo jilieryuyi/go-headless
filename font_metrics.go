@@ -6,6 +6,7 @@ import (
 	fontengine "github.com/jilieryuyi/go-headless/font"
 	"errors"
 	"sort"
+	"strings"
 )
 
 // FontMetrics is the browser-facing alias for the reusable font metrics type.
@@ -13,28 +14,23 @@ type FontMetrics = fontengine.Metrics
 
 // Metrics reads the horizontal font-wide metrics from head, hhea and maxp.
 func (f *FontContainer) Metrics() (FontMetrics, error) {
-	var m FontMetrics
-	head, ok := f.Table("head")
-	if !ok || len(head) < 20 {
-		return m, errors.New("goheadless: invalid head table")
+	head, hasHead := f.Table("head")
+	hhea, hasHhea := f.Table("hhea")
+	maxp, hasMaxp := f.Table("maxp")
+	if !hasHead {
+		return FontMetrics{}, errors.New("goheadless: invalid head table")
 	}
-	hhea, ok := f.Table("hhea")
-	if !ok || len(hhea) < 10 {
-		return m, errors.New("goheadless: invalid hhea table")
+	if !hasHhea {
+		return FontMetrics{}, errors.New("goheadless: invalid hhea table")
 	}
-	maxp, ok := f.Table("maxp")
-	if !ok || len(maxp) < 6 {
-		return m, errors.New("goheadless: invalid maxp table")
+	if !hasMaxp {
+		return FontMetrics{}, errors.New("goheadless: invalid maxp table")
 	}
-	m.UnitsPerEm = binary.BigEndian.Uint16(head[18:20])
-	m.Ascent = int16(binary.BigEndian.Uint16(hhea[4:6]))
-	m.Descent = int16(binary.BigEndian.Uint16(hhea[6:8]))
-	m.LineGap = int16(binary.BigEndian.Uint16(hhea[8:10]))
-	m.GlyphCount = binary.BigEndian.Uint16(maxp[4:6])
-	if m.UnitsPerEm < 16 || m.UnitsPerEm > 16384 || m.GlyphCount == 0 {
-		return FontMetrics{}, errors.New("goheadless: invalid font metrics")
+	metrics, err := fontengine.ParseMetrics(head, hhea, maxp)
+	if err != nil {
+		return FontMetrics{}, errors.New(strings.Replace(err.Error(), "font:", "goheadless:", 1))
 	}
-	return m, nil
+	return metrics, nil
 }
 
 // GlyphIndex maps a Unicode scalar to a glyph ID using a Unicode cmap.
