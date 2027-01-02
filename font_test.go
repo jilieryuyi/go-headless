@@ -83266,3 +83266,24 @@ func TestFontContainerNamesDecodesMacintoshScriptEncodings(t *testing.T) {
 		})
 	}
 }
+
+func TestFontMetricsAliasesReusablePackageTypes(t *testing.T) {
+	var metrics FontMetrics = fontengine.Metrics{
+		UnitsPerEm: 1000,
+		Ascent:     800,
+		Descent:    -200,
+		GlyphCount: 12,
+	}
+	if metrics.UnitsPerEm != 1000 || metrics.Ascent != 800 || metrics.Descent != -200 || metrics.GlyphCount != 12 {
+		t.Fatalf("font metrics alias did not preserve values: %+v", metrics)
+	}
+	var vertical FontVerticalMetrics = fontengine.VerticalMetrics{
+		Ascent:    900,
+		Descent:   -100,
+		LineGap:   20,
+		GlyphCount: 12,
+	}
+	if vertical.Ascent != 900 || vertical.Descent != -100 || vertical.LineGap != 20 || vertical.GlyphCount != 12 {
+		t.Fatalf("vertical metrics alias did not preserve values: %+v", vertical)
+	}
+}
