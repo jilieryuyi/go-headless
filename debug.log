@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6386e09db..ebc31fbae  main       -> origin/main
-Updating 6386e09db..ebc31fbae
+   14805c4bc..adf6ce284  main       -> origin/main
+Updating 14805c4bc..adf6ce284
 Fast-forward
- development/2027-01-02-font-stage-4629.md | 11 ++++++--
- development/2027-01-02-font-stage-4630.md | 45 +++++++++++++++++++++++++++++++
- font.go                                   | 20 +++++++++++---
- font_test.go                              | 18 +++++++++++++
- 4 files changed, 89 insertions(+), 5 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4630.md
+ development/2027-01-02-font-stage-4630.md |  9 ++++++-
+ development/2027-01-02-font-stage-4631.md | 45 +++++++++++++++++++++++++++++++
+ font.go                                   | 12 +++++++++
+ font_test.go                              | 22 +++++++++++++++
+ 4 files changed, 87 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-02-font-stage-4631.md
 
 ===== exit 0 =====
 
@@ -86,6 +86,6 @@ Fast-forward
     --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Cyrillic (0.00s)
     --- PASS: TestFontContainerNamesDecodesMacintoshScriptEncodings/Simplified_Chinese (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.226s
+ok  	github.com/jilieryuyi/go-headless	0.166s
 
 ===== exit 0 =====
