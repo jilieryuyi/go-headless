@@ -83287,3 +83287,36 @@ func TestFontMetricsAliasesReusablePackageTypes(t *testing.T) {
 		t.Fatalf("vertical metrics alias did not preserve values: %+v", vertical)
 	}
 }
+
+func TestFontEngineParsesHorizontalAndVerticalMetrics(t *testing.T) {
+	head := make([]byte, 20)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	binary.BigEndian.PutUint16(hhea[4:6], 800)
+	binary.BigEndian.PutUint16(hhea[6:8], uint16(int16(-200)))
+	binary.BigEndian.PutUint16(hhea[8:10], 20)
+	binary.BigEndian.PutUint16(maxp[4:6], 3)
+
+	metrics, err := fontengine.ParseMetrics(head, hhea, maxp)
+	if err != nil {
+		t.Fatalf("ParseMetrics: %v", err)
+	}
+	if metrics.UnitsPerEm != 1000 || metrics.Ascent != 800 || metrics.Descent != -200 || metrics.LineGap != 20 || metrics.GlyphCount != 3 {
+		t.Fatalf("ParseMetrics = %+v", metrics)
+	}
+
+	vhea := make([]byte, 36)
+	vmtx := make([]byte, 8)
+	binary.BigEndian.PutUint16(vhea[4:6], 900)
+	binary.BigEndian.PutUint16(vhea[6:8], uint16(int16(-100)))
+	binary.BigEndian.PutUint16(vhea[8:10], 30)
+	binary.BigEndian.PutUint16(vhea[34:36], 2)
+	vertical, err := fontengine.ParseVerticalMetrics(vhea, vmtx, 3)
+	if err != nil {
+		t.Fatalf("ParseVerticalMetrics: %v", err)
+	}
+	if vertical.Ascent != 900 || vertical.Descent != -100 || vertical.LineGap != 30 || vertical.GlyphCount != 3 {
+		t.Fatalf("ParseVerticalMetrics = %+v", vertical)
+	}
+}
