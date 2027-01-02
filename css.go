@@ -85,33 +85,11 @@ type cssCandidate struct {
 	sourceURL        *neturl.URL
 }
 
-// initialCSSValues contains initial values for the CSS properties whose
-// defaults are modeled by this package. Unknown properties remain absent.
-var initialCSSValues = map[string]string{
-	"display": "inline", "direction": "ltr", "color": "black", "background-color": "transparent", "font-family": "serif",
-	"font-size": "16px", "font-style": "normal", "font-weight": "normal", "font-stretch": "normal", "font-optical-sizing": "auto", "font-variation-settings": "normal", "font-kerning": "auto",
-	"line-height": "normal", "visibility": "visible", "text-align": "start",
-	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
-	"text-indent": "0", "text-transform": "none", "margin": "0", "padding": "0",
-	"margin-top": "0", "margin-right": "0", "margin-bottom": "0", "margin-left": "0",
-	"padding-top": "0", "padding-right": "0", "padding-bottom": "0", "padding-left": "0",
-	"opacity": "1", "position": "static", "overflow": "visible",
-	"background-origin": "padding-box", "background-clip": "border-box", "background-attachment": "scroll",
-	"overflow-x": "visible", "overflow-y": "visible", "container-type": "normal",
-}
-
-var inheritedCSSProperties = map[string]bool{
-	"direction": true, "color": true, "font-family": true, "font-size": true, "font-style": true,
-	"font-weight": true, "font-stretch": true, "font-optical-sizing": true, "font-variation-settings": true, "font-kerning": true, "line-height": true, "text-align": true, "text-indent": true,
-	"text-transform": true, "visibility": true, "white-space": true,
-	"letter-spacing": true, "word-spacing": true,
-}
+// Initial values and inheritance rules are owned by the reusable CSS engine.
+var initialCSSValues = cssengine.InitialValues()
 
 func isInheritedCSSProperty(property string) bool {
-	// Custom properties inherit by default, unlike most ordinary CSS
-	// properties. Their guaranteed-invalid initial value is represented by
-	// absence from the computed-style map.
-	return inheritedCSSProperties[property] || strings.HasPrefix(property, "--")
+	return cssengine.IsInheritedProperty(property)
 }
 
 // ComputedStyle returns the computed style of the first element matching selector.

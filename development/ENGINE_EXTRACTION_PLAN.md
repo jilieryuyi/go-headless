@@ -23,6 +23,7 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 ### `github.com/jilieryuyi/go-headless/css`
 
 - CSS tokenization and parsing.
+- Initial property values and inherited-property classification (now owned by the reusable CSS engine).
 - Stylesheet/rule representation, imports, namespaces, media and supports conditions.
 - Selector parsing and matching.
 - Cascade, inheritance, custom properties and computed values.
@@ -60,7 +61,7 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 ## Execution stages
 
 1. CSS DOM adapter contract and independent CSS primitives.
-2. CSS parser, selector, cascade, computed-style, media/supports and font-face extraction; root HTML adapter and compatibility surface. The @font-face descriptor contracts now live in `css`.
+2. CSS parser, selector, cascade, computed-style, media/supports and font-face extraction; root HTML adapter and compatibility surface. The @font-face descriptor contracts now live in `css`. The modeled initial-property values and inherited-property rules also live in `css`; the root package retains a compatibility lookup wrapper.
 3. Font dependency inventory and separation of reusable engine logic from CSS/browser integration.
 4. Font SFNT/OpenType, metrics, variation, shaping, outline and rasterization extraction; root compatibility adapters. Continue moving standalone table decoders before moving the stateful shaping/raster pipeline.
 5. Package independence, root integration, documentation and Go 1.23 verification.
@@ -69,3 +70,10 @@ The `css` and `font` packages must not import the root `go-headless` package. CS
 ## Acceptance
 
 Both import paths `github.com/jilieryuyi/go-headless/css` and `github.com/jilieryuyi/go-headless/font` compile independently, have documented reusable APIs, and do not import the root browser package. Existing browser behavior remains covered by local tests. Only after this point may ordinary feature work resume.
+
+
+## 2027-01-02 continuation
+
+- Moved the supported CSS initial-value catalog and inherited-property classification into `css`.
+- Root CSS cascade code now delegates these rules to the package and retains only its compatibility-facing internal wrapper.
+- This remains an incremental extraction: the selector/cascade/parser implementation is still browser-coupled and is not yet fully independent. Do not mark CSS extraction complete until those dependencies have been removed and package-level tests cover the public engine API.
