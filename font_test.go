@@ -82375,15 +82375,30 @@ func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
 	}{
 		{subfamily: "Italic", want: "italic"},
 		{subfamily: "Oblique", want: "oblique", font: obliqueFont},
+		{subfamily: "Not Italic", want: "normal"},
+		{subfamily: "NonItalic", want: "normal"},
+		{subfamily: "Non-Oblique", want: "normal"},
+		{subfamily: "Not Oblique", want: "normal"},
 	} {
 		face := sfntFaceInfo{subfamily: tc.subfamily, style: "normal"}
 		sfntApplySubfamilyStyleFallback(&face, tc.font)
 		sfntSetFaceStyleCapabilities(&face)
-		if face.styleNormal || (tc.want == "italic" && !face.styleItalic) || (tc.want == "oblique" && !face.styleOblique) {
-			t.Fatalf("subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
-		}
-		if tc.want == "oblique" && (face.styleAngleMin != wantAngleMin || face.styleAngleMax != wantAngleMax) {
-			t.Fatalf("oblique subfamily angle range = [%g, %g], want post-table range [%g, %g]", face.styleAngleMin, face.styleAngleMax, wantAngleMin, wantAngleMax)
+		switch tc.want {
+		case "normal":
+			if !face.styleNormal || face.styleItalic || face.styleOblique {
+				t.Fatalf("negated subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
+			}
+		case "italic":
+			if face.styleNormal || !face.styleItalic || face.styleOblique {
+				t.Fatalf("italic subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
+			}
+		case "oblique":
+			if face.styleNormal || face.styleItalic || !face.styleOblique {
+				t.Fatalf("oblique subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
+			}
+			if face.styleAngleMin != wantAngleMin || face.styleAngleMax != wantAngleMax {
+				t.Fatalf("oblique subfamily angle range = [%g, %g], want post-table range [%g, %g]", face.styleAngleMin, face.styleAngleMax, wantAngleMin, wantAngleMax)
+			}
 		}
 	}
 }
