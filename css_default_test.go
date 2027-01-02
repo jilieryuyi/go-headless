@@ -151,3 +151,19 @@ func TestCSSComputedStylePackageOwnsValuesDefensively(t *testing.T) {
 		t.Fatalf("mutating Properties result changed style: %q, %v", got, ok)
 	}
 }
+
+func TestCSSTrimWhitespaceUsesCSSWhitespaceOnly(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want  string
+	}{
+		{" \t\nvalue\r\f ", "value"},
+		{"\u00a0value\u00a0", "\u00a0value\u00a0"},
+		{"", ""},
+		{" \t\r\n\f ", ""},
+	} {
+		if got := cssengine.TrimWhitespace(tc.input); got != tc.want {
+			t.Errorf("TrimWhitespace(%q) = %q, want %q", tc.input, got, tc.want)
+		}
+	}
+}
