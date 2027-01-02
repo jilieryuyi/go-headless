@@ -1,0 +1,69 @@
+# Reusable CSS and Font engine extraction plan
+
+**Priority:** This work must finish before ordinary feature development resumes.  
+**Branch:** `main`  
+**Module baseline:** Go 1.23.0; keep the existing single root module during extraction.
+
+## Target dependency graph
+
+```text
+go-headless browser/root
+  ├── css
+  └── font
+
+go-svg (future consumer)
+  ├── css
+  └── font
+```
+
+The `css` and `font` packages must not import the root `go-headless` package. CSS must not depend on `internal/html5`; the browser supplies an adapter implementing the CSS DOM contract. Font must not depend on CSS or browser rendering types.
+
+## Package responsibilities
+
+### `github.com/jilieryuyi/go-headless/css`
+
+- CSS tokenization and parsing.
+- Stylesheet/rule representation, imports, namespaces, media and supports conditions.
+- Selector parsing and matching.
+- Cascade, inheritance, custom properties and computed values.
+- CSS font-face descriptors, including family/style/weight/stretch/unicode-range/src metadata.
+- A DOM-neutral node/attribute adapter contract. HTML DOM and SVG DOM can each implement it.
+
+### `github.com/jilieryuyi/go-headless/font`
+
+- SFNT container and table validation, names, cmap and metrics.
+- OpenType GDEF, GSUB and GPOS parsing/execution.
+- Variation axes and variation tables (avar/gvar/HVAR/VVAR/MVAR).
+- Text shaping, glyph outlines and reusable rasterization.
+- Font-face metadata and selection primitives that do not require CSS or browser state.
+
+### Root browser adapters
+
+- HTML DOM adapter and page/document integration.
+- Stylesheet fetching, resource lifecycle and URL resolution.
+- Mapping computed CSS font properties and @font-face descriptors to font registrations.
+- Browser render configuration, paint/display-list integration and compatibility wrappers for existing root APIs.
+
+## Migration rules
+
+1. Move behavior without redesigning algorithms; preserve current semantics and errors.
+2. Keep existing public root APIs working through adapters/wrappers where practical.
+3. Do not create nested go.mod files in this phase.
+4. Keep the Go 1.23.0 baseline.
+5. Reuse existing CSS/font test files; avoid increasing test-file count.
+6. Work directly on main; ignore CI results.
+7. Every implementation stage records focused local test commands. Inspect all root `debug*.log` files and only accept evidence that runs the intended tests against the matching source commit.
+8. Do not use shell output redirection.
+
+## Execution stages
+
+1. CSS DOM adapter contract and independent CSS primitives.
+2. CSS parser, selector, cascade, computed-style, media/supports and font-face extraction; root HTML adapter and compatibility surface.
+3. Font dependency inventory and separation of reusable engine logic from CSS/browser integration.
+4. Font SFNT/OpenType, metrics, variation, shaping, outline and rasterization extraction; root compatibility adapters.
+5. Package independence, root integration, documentation and Go 1.23 verification.
+6. Resume feature development; then integrate the stable packages into go-svg without breaking its existing font interfaces.
+
+## Acceptance
+
+Both import paths `github.com/jilieryuyi/go-headless/css` and `github.com/jilieryuyi/go-headless/font` compile independently, have documented reusable APIs, and do not import the root browser package. Existing browser behavior remains covered by local tests. Only after this point may ordinary feature work resume.
