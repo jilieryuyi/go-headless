@@ -2,19 +2,9 @@ package goheadless
 
 import (
 	fontengine "github.com/jilieryuyi/go-headless/font"
-	"encoding/binary"
 	"errors"
-	"fmt"
-	"sort"
 	"strings"
-	"unicode/utf16"
 
-	"golang.org/x/text/encoding/charmap"
-	"golang.org/x/text/encoding/japanese"
-	"golang.org/x/text/encoding/korean"
-	"golang.org/x/text/encoding/simplifiedchinese"
-	"golang.org/x/text/encoding/traditionalchinese"
-	"golang.org/x/text/language"
 )
 
 // FontTable describes a table in a single-face SFNT font.
