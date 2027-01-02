@@ -2,7 +2,7 @@
 
 **Date:** 2027-01-02  
 **Branch:** `main`  
-**Status:** IN_PROGRESS — dependency inventory and package contracts recorded; source extraction not yet complete.
+**Status:** IN_PROGRESS — first reusable Font parser slice and HTML DOM adapter committed; local validation pending.
 
 ## User direction
 
@@ -44,3 +44,24 @@ Extract CSS into `/css` and font-related functionality into `/font` before conti
 ## Next work
 
 Implement the CSS DOM adapter contract first, then move a first self-contained CSS primitive/API slice into `/css`. Preserve the existing root API while the migration is incremental.
+
+
+## Delivered source extraction
+
+- Added `/font` package documentation and extracted SFNT directory validation into `font.ParseSFNTDirectory`.
+- Kept the root `FontContainer` and `ParseFontContainer` API as a compatibility facade backed by the new package; `FontTable` aliases `font.Table`.
+- Added direct package API coverage to the existing `font_test.go`.
+- Added `css_adapter.go` in the root package, adapting `internal/html5.Node` to the existing `css.Node` contract without adding an HTML dependency to `/css`.
+- Added adapter regression coverage to the existing `css_default_test.go`.
+- The existing `/css` package currently exposes `Node`, `StateProvider`, and `CSSNumber`; the full stylesheet parser/cascade remains in root `css.go` and is not claimed as migrated.
+
+## Relevant commits
+
+- Font package and SFNT parser: `8525b1c157fe0aa663b0550b115ec01838a77f15`, `171ffae8335701947c97c8fe6968fb51f71f8725`.
+- SFNT parser import/facade fixes: `e0e6ae4c6d7aca82ab05dad08f4bc785d5969586`, `940946d98b7b336fb916d7a638b67a75bf023764`.
+- Direct Font API test: `9811139ccc03ea0816542ca174216ec8183020fd`.
+- HTML CSS adapter and regression: `a426b5fd47520574fd73aedd8feb99ae97921a40`, `7374ba0fdf4c6f6524ba800ab725e7333a167627`.
+
+## Next work
+
+Run formatting and focused tests for the Font compatibility facade, direct `/font` package API, and HTML CSS adapter. After local validation, continue with self-contained CSS tokenizer/parser primitives and the Font parser layers. Preserve the existing root API while the migration is incremental.
