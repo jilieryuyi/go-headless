@@ -19,7 +19,8 @@
 - `ffbc5d3fc710287a9da5869f86b5a4bbc5547417` — extract cmap glyph lookup into the font package.
 - `67de6672a7e7e51dd5a4e8437c61994503e420b2` — preserve the root FontContainer wrapper through delegation.
 - `d264f9c4f6c045a3b293461517aa544fa1947e3c` — add direct cmap API regression coverage.
-- Latest follow-up — correct the format-12 fixture to include its complete 28-byte subtable.
+- `58c88e2593aabfadc2b4b0339a3e06279d061074` — correct the format-12 fixture to include its complete 28-byte subtable.
+- `2c905fceabfb75d45d2fecb85503a1df50044691` — remove duplicated wrapper documentation.
 
 ## Constraints
 
