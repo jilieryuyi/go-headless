@@ -83294,7 +83294,7 @@ func TestFontEngineParsesHorizontalAndVerticalMetrics(t *testing.T) {
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
 	binary.BigEndian.PutUint16(hhea[4:6], 800)
-	binary.BigEndian.PutUint16(hhea[6:8], uint16(int16(-200)))
+	binary.BigEndian.PutUint16(hhea[6:8], 0xff38)
 	binary.BigEndian.PutUint16(hhea[8:10], 20)
 	binary.BigEndian.PutUint16(maxp[4:6], 3)
 
@@ -83309,7 +83309,7 @@ func TestFontEngineParsesHorizontalAndVerticalMetrics(t *testing.T) {
 	vhea := make([]byte, 36)
 	vmtx := make([]byte, 8)
 	binary.BigEndian.PutUint16(vhea[4:6], 900)
-	binary.BigEndian.PutUint16(vhea[6:8], uint16(int16(-100)))
+	binary.BigEndian.PutUint16(vhea[6:8], 0xff9c)
 	binary.BigEndian.PutUint16(vhea[8:10], 30)
 	binary.BigEndian.PutUint16(vhea[34:36], 2)
 	vertical, err := fontengine.ParseVerticalMetrics(vhea, vmtx, 3)
