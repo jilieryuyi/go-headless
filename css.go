@@ -7323,7 +7323,7 @@ func defaultDisplay(tag string) string {
 // trimCSSWhitespace trims only CSS whitespace (space, tab, LF, CR, and FF).
 // Unicode whitespace such as NBSP remains part of the authored token.
 func trimCSSWhitespace(value string) string {
-	return strings.Trim(value, " \t\n\r\f")
+	return cssengine.TrimWhitespace(value)
 }
 
 // hasCSSNumberPrefix reports whether source begins with a CSS number token.
